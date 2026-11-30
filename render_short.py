@@ -14,6 +14,8 @@ Features:
   - Auto-exports per-scene PNG previews and ready-to-paste YouTube metadata.txt
 """
 
+from __future__ import annotations
+
 import argparse
 import asyncio
 import json
@@ -58,9 +60,32 @@ PALETTE = {
     "muted_dark": (40, 52, 74),
 }
 
-FONT_REGULAR = "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"
-FONT_BOLD = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
-FONT_MONO = "/usr/share/fonts/truetype/liberation/LiberationMono-Bold.ttf"
+
+def _pick_font(candidates: list[str]) -> str:
+    for p in candidates:
+        if os.path.exists(p):
+            return p
+    return candidates[0]
+
+
+FONT_REGULAR = _pick_font([
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    "/System/Library/Fonts/Supplemental/Arial.ttf",
+    "/System/Library/Fonts/Helvetica.ttc",
+])
+FONT_BOLD = _pick_font([
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+    "/System/Library/Fonts/Helvetica.ttc",
+])
+FONT_MONO = _pick_font([
+    "/usr/share/fonts/truetype/liberation/LiberationMono-Bold.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf",
+    "/System/Library/Fonts/Supplemental/Courier New Bold.ttf",
+    "/System/Library/Fonts/Menlo.ttc",
+])
 
 _font_cache: dict[tuple[str, int], ImageFont.FreeTypeFont] = {}
 

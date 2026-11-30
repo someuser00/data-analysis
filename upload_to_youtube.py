@@ -16,6 +16,8 @@ Authentication modes:
      Set env vars YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, YOUTUBE_REFRESH_TOKEN.
 """
 
+from __future__ import annotations
+
 import argparse
 import json
 import os

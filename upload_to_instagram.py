@@ -18,6 +18,8 @@ Features:
        (Note: Instagram Graph API requires `cover_url` to be a publicly reachable HTTPS JPEG URL.)
 """
 
+from __future__ import annotations
+
 import argparse
 import json
 import os
