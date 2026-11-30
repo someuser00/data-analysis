@@ -23,6 +23,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   publish-daily-short:
@@ -81,3 +82,12 @@ jobs:
             git commit -m "chore: record daily MovingData Short publish [skip ci]"
             git push
           fi
+
+      - name: Alert on Failure (opens GitHub Issue -> sends email notification)
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue create \
+            --title "MovingData Daily Pipeline Failed (Run #${{ github.run_number }})" \
+            --body "The scheduled 4:00 PM IST MovingData Shorts pipeline failed.\n\n**Run logs:** ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\n\nPlease check token expiry (YouTube/Instagram) or episode JSON formatting."
