@@ -838,7 +838,7 @@ def main():
 
     print("2/3 Rendering 1080x1920 frames...")
     base_bg = build_base_background()
-    container = av.open(str(out_video), mode="w")
+    container = av.open(str(out_video), mode="w", options={"movflags": "faststart"})
 
     vstream = container.add_stream("libx264", rate=FPS)
     vstream.width, vstream.height, vstream.pix_fmt = WIDTH, HEIGHT, "yuv420p"

@@ -143,20 +143,21 @@ def create_reel_container(
 
     file_size = video_path.stat().st_size
     print(f"Uploading {video_path.name} ({file_size / (1024 * 1024):.2f} MB) via Meta Resumable Upload...")
-    with video_path.open("rb") as fh:
-        up_resp = requests.post(
-            upload_uri,
-            headers={
-                "Authorization": f"OAuth {access_token}",
-                "offset": "0",
-                "file_size": str(file_size),
-                "Content-Type": "application/octet-stream",
-            },
-            data=fh,
-            timeout=300,
-        )
-    up_resp.raise_for_status()
-    print(f"Uploaded video bytes to container {container_id}.")
+    video_bytes = video_path.read_bytes()
+    up_resp = requests.post(
+        upload_uri,
+        headers={
+            "Authorization": f"OAuth {access_token}",
+            "offset": "0",
+            "file_size": str(file_size),
+        },
+        data=video_bytes,
+        timeout=300,
+    )
+    if not up_resp.ok:
+        print(f"Meta rupload error ({up_resp.status_code}): {up_resp.text}")
+        up_resp.raise_for_status()
+    print(f"Uploaded video bytes to container {container_id}: {up_resp.text}")
     return container_id
 
 
