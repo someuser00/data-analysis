@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""
+MovingData — YouTube Data API v3 Uploader for Shorts
+
+Uploads a rendered MP4 directly to your YouTube channel using the official
+YouTube Data API v3 (`youtube.upload` scope).
+
+Authentication modes:
+  1. Local OAuth (first run opens a browser to authorize your `movingdata` channel):
+     Place `client_secrets.json` (downloaded from Google Cloud Console) in `./credentials/`
+     and run:
+       python3 upload_to_youtube.py --spec episodes/ep01_ai_sentiment.json --video output/ep01_ai_sentiment.mp4
+     A reusable refresh token is saved to `./credentials/youtube_token.json`.
+
+  2. Headless / CI (GitHub Actions):
+     Set env vars YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, YOUTUBE_REFRESH_TOKEN.
+"""
+
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+
+from google.auth.transport.requests import Request
+from google.oauth2.credentials import Credentials
+from google_auth_oauthlib.flow import InstalledAppFlow
+from googleapiclient.discovery import build
+from googleapiclient.http import MediaFileUpload
+
+SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
+DEFAULT_CREDS_DIR = Path(__file__).resolve().parent / "credentials"
+
+
+def get_credentials(client_secrets: Path, token_file: Path) -> Credentials:
+    # 1. Headless / CI mode via environment variables
+    env_cid = os.environ.get("YOUTUBE_CLIENT_ID")
+    env_csec = os.environ.get("YOUTUBE_CLIENT_SECRET")
+    env_rtok = os.environ.get("YOUTUBE_REFRESH_TOKEN")
+    if env_cid and env_csec and env_rtok:
+        creds = Credentials(
+            token=None,
+            refresh_token=env_rtok,
+            token_uri="https://oauth2.googleapis.com/token",
+            client_id=env_cid,
+            client_secret=env_csec,
+            scopes=SCOPES,
+        )
+        creds.refresh(Request())
+        return creds
+
+    # 2. Local cached OAuth token
+    creds = None
+    if token_file.exists():
+        creds = Credentials.from_authorized_user_file(str(token_file), SCOPES)
+
+    if not creds or not creds.valid:
+        if creds and creds.expired and creds.refresh_token:
+            creds.refresh(Request())
+        else:
+            if not client_secrets.exists():
+                sys.exit(
+                    f"Missing {client_secrets}.\n"
+                    "Download OAuth Desktop Client credentials from Google Cloud Console\n"
+                    "(APIs & Services -> Credentials -> Create OAuth Client ID -> Desktop app)\n"
+                    f"and save them to: {client_secrets}"
+                )
+            flow = InstalledAppFlow.from_client_secrets_file(str(client_secrets), SCOPES)
+            creds = flow.run_local_server(port=0)
+
+        token_file.parent.mkdir(parents=True, exist_ok=True)
+        token_file.write_text(creds.to_json(), encoding="utf-8")
+        print(f"Saved reusable YouTube OAuth token to {token_file}")
+
+    return creds
+
+
+def upload_short(
+    video_path: Path,
+    title: str,
+    description: str,
+    tags: list[str],
+    category_id: str,
+    privacy: str,
+    publish_at: str | None,
+    creds: Credentials,
+) -> str:
+    youtube = build("youtube", "v3", credentials=creds)
+
+    status_body: dict = {
+        "privacyStatus": "private" if publish_at else privacy,
+        "selfDeclaredMadeForKids": False,
+    }
+    if publish_at:
+        status_body["publishAt"] = publish_at  # ISO 8601 UTC, e.g. 2026-12-01T15:00:00Z
+
+    body = {
+        "snippet": {
+            "title": title[:100],
+            "description": description[:5000],
+            "tags": tags,
+            "categoryId": category_id,
+        },
+        "status": status_body,
+    }
+
+    media = MediaFileUpload(str(video_path), mimetype="video/mp4", chunksize=4 * 1024 * 1024, resumable=True)
+    request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
+
+    print(f"Uploading {video_path.name} ({video_path.stat().st_size / (1024 * 1024):.2f} MB)...")
+    response = None
+    while response is None:
+        status, response = request.next_chunk()
+        if status:
+            print(f"  Upload progress: {int(status.progress() * 100)}%")
+
+    video_id = response["id"]
+    print(f"Uploaded! Video ID: {video_id}")
+    print(f"YouTube Shorts URL: https://youtube.com/shorts/{video_id}")
+    print(f"Studio Edit URL:    https://studio.youtube.com/video/{video_id}/edit")
+    return video_id
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Upload a rendered MovingData Short to YouTube.")
+    parser.add_argument("--spec", required=True, help="Episode JSON spec with youtube metadata")
+    parser.add_argument("--video", required=True, help="Path to rendered MP4 file")
+    parser.add_argument("--privacy", choices=["private", "unlisted", "public"], default="private", help="Video privacy (default: private)")
+    parser.add_argument("--publish-at", default=None, help="Optional ISO-8601 UTC scheduled publish time (forces private until scheduled)")
+    parser.add_argument("--client-secrets", default=str(DEFAULT_CREDS_DIR / "client_secrets.json"))
+    parser.add_argument("--token-file", default=str(DEFAULT_CREDS_DIR / "youtube_token.json"))
+    args = parser.parse_args()
+
+    spec = json.loads(Path(args.spec).read_text(encoding="utf-8"))
+    video_path = Path(args.video).resolve()
+    if not video_path.exists():
+        sys.exit(f"Video file not found: {video_path}")
+
+    yt = spec.get("youtube", {})
+    hashtags = " ".join(yt.get("hashtags", ["#Shorts", "#MovingData"]))
+    description = f"{yt.get('description', '').strip()}\n\n{hashtags}".strip()
+
+    creds = get_credentials(Path(args.client_secrets), Path(args.token_file))
+    upload_short(
+        video_path=video_path,
+        title=yt.get("title", f"{spec.get('slug', 'MovingData')} #shorts"),
+        description=description,
+        tags=yt.get("tags", ["MovingData", "DataVisualization", "Shorts"]),
+        category_id=str(yt.get("category_id", "28")),
+        privacy=args.privacy,
+        publish_at=args.publish_at,
+        creds=creds,
+    )
+
+
+if __name__ == "__main__":
+    main()

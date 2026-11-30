@@ -1,0 +1,122 @@
+{
+  "slug": "ep01_ai_sentiment",
+  "voice": "en-US-AndrewNeural",
+  "voice_rate": "+6%",
+  "music_gain": 0.22,
+  "source_footer": "Source: Our World in Data (Nov 2026) · Pew · Gallup · Quinnipiac · Ipsos",
+  "youtube": {
+    "title": "How Do Americans Really Feel About AI? (2026 Data) #shorts",
+    "description": "Everyone online is hyping up AI—but what do regular Americans actually think?\n\nOur World in Data analyzed four major 2026 probability-sample US surveys (Pew Research, Gallup/Bentley, Quinnipiac, and ABC/WaPo/Ipsos), and the verdict is consistent: negative sentiment outweighs positive no matter how you ask.\n\nKey numbers:\n• Pew (Jun 2026): 52% more concerned vs. 9% more excited (>5-to-1 ratio)\n• Partisan flip: Democrats jumped +25 pts since 2021 (31% → 56%), overtaking Republicans (49%)\n• Quinnipiac (Sep 2026): 73% concerned future AI could threaten human survival\n• Ipsos (Oct 2026): 17% say AI is 'extremely bad' for society vs. 2% 'extremely good'\n\nSource: Our World in Data (Max Roser, Nov 2026) — ourworldindata.org\n\nAre you excited or concerned about AI? Drop your take in the comments!",
+    "hashtags": ["#AI", "#DataVisualization", "#OurWorldInData", "#MovingData", "#TechTrends", "#Shorts"],
+    "tags": ["AI", "Artificial Intelligence", "Our World in Data", "Data Visualization", "Public Opinion", "MovingData", "Shorts"],
+    "category_id": "28"
+  },
+  "scenes": [
+    {
+      "type": "title",
+      "accent": "neg",
+      "eyebrow": "OUR WORLD IN DATA  ·  2026 POLLS",
+      "headline_lines": ["How Do", "Americans", "Feel About AI?"],
+      "pills": [
+        "Pew Research (n=3,488)",
+        "Gallup / Bentley (n=3,270)",
+        "Quinnipiac (n=1,397)",
+        "ABC / WaPo / Ipsos (n=2,545)"
+      ],
+      "summary_label": "THE VERDICT",
+      "summary": "No matter how you ask, more Americans are negative than positive about AI.",
+      "narration": "Everyone online is hyping up AI. So how do regular Americans actually feel? Our World in Data analyzed four major 2026 polls, and the answer is brutally clear."
+    },
+    {
+      "type": "stacked_bars",
+      "accent": "neg",
+      "eyebrow": "4 MAJOR US SURVEYS · 2026",
+      "title": "Negative Views Win Every Time",
+      "legend": [
+        ["neg", "Negative / Harm"],
+        ["neutral", "Neutral / Equal"],
+        ["pos", "Positive / Good"]
+      ],
+      "bars": [
+        {"name": "Pew Research", "sub": "Jun 2026 · AI in daily life", "neg": 52, "mid": 37, "pos": 9},
+        {"name": "Gallup / Bentley", "sub": "May 2026 · Harm vs. good", "neg": 39, "mid": 52, "pos": 9},
+        {"name": "Quinnipiac Univ.", "sub": "Mar 2026 · Day-to-day life", "neg": 55, "mid": 11, "pos": 34},
+        {"name": "ABC / WaPo / Ipsos", "sub": "Oct 2026 · Impact on society", "neg": 57, "mid": 1, "pos": 42}
+      ],
+      "summary_label": "SUMMARY",
+      "summary": "Pew 2026: 52% more concerned vs. just 9% more excited — a >5-to-1 negative ratio.",
+      "narration": "In Pew's 2026 survey, 52 percent are more concerned than excited, and just 9 percent are more excited. That's over five to one. Gallup, Quinnipiac, and Ipsos all show the exact same pattern: negative views win, no matter how you ask."
+    },
+    {
+      "type": "dual_lines",
+      "accent": "blue",
+      "eyebrow": "PEW RESEARCH · 2021–2026 TREND",
+      "title": "Concern Surged — And Parties Flipped",
+      "panels": [
+        {
+          "title": "All US Adults: Concerned vs. Excited",
+          "x_labels": ["2021", "2022", "2023", "2024", "2025", "2026"],
+          "y_max": 68,
+          "y_ticks": [0, 20, 40, 60],
+          "y_suffix": "%",
+          "series": [
+            {"color": "neg", "values": [37, 38, 52, 51, 50, 52], "pill": "Concerned: 37% -> 52%"},
+            {"color": "pos", "values": [18, 15, 10, 11, 10, 9], "pill": "Excited: 18% -> 9%"}
+          ]
+        },
+        {
+          "title": "The Partisan Flip (% More Concerned)",
+          "x_labels": ["2021", "2022", "2023", "2024", "2025", "2026"],
+          "y_max": 68,
+          "y_ticks": [0, 20, 40, 60],
+          "y_suffix": "%",
+          "highlight_index": 4,
+          "series": [
+            {"color": "blue", "values": [31, 31, 46, 46, 51, 56], "pill": "Democrats: 31% -> 56% (+25)"},
+            {"color": "orange", "values": [45, 45, 59, 55, 50, 49], "pill": "Republicans: 45% -> 49%"}
+          ]
+        }
+      ],
+      "summary_label": "SUMMARY",
+      "summary": "Concern jumped in 2023 — and Democrats surged +25 pts to overtake Republicans.",
+      "narration": "It wasn't always this lopsided. Concern surged in 2023 and never came back down. And here's the twist: Democrats jumped 25 points since 2021, overtaking Republicans for the first time."
+    },
+    {
+      "type": "donut_and_cards",
+      "accent": "neg",
+      "eyebrow": "EXISTENTIAL RISK · SEP 2026 POLL",
+      "title": "73% Worry AI Could Threaten Survival",
+      "donut_subtitle": "Quinnipiac Univ. (n = 1,202): \"Threat to human survival?\"",
+      "center_pct": 73,
+      "center_label": "CONCERNED",
+      "slices": [
+        {"label": "Very concerned", "pct": 38, "color": "neg_dark"},
+        {"label": "Somewhat concerned", "pct": 35, "color": "neg"},
+        {"label": "Not so concerned", "pct": 14, "color": "neutral"},
+        {"label": "Not concerned at all", "pct": 11, "color": "pos"},
+        {"label": "No answer", "pct": 2, "color": "muted_dark"}
+      ],
+      "mini_cards": [
+        {"stat": "8.5x", "color": "neg", "text": "17% 'extremely bad' vs. 2% 'extremely good' (Ipsos)"},
+        {"stat": "47%", "color": "amber", "text": "Gen Z (18–29) say AI does more harm (+11 pts YoY)"}
+      ],
+      "summary_label": "SUMMARY",
+      "summary": "73% worry about survival risks — and strong feelings skew 8.5x more negative.",
+      "narration": "Even more striking: in a September 2026 Quinnipiac poll, 73 percent of Americans are concerned future AI could threaten human survival. And 17 percent call AI extremely bad for society, versus just 2 percent extremely good."
+    },
+    {
+      "type": "recap_cta",
+      "accent": "amber",
+      "eyebrow": "THE BOTTOM LINE · 2026",
+      "title": "High Usage, Low Public Trust",
+      "recap": [
+        {"stat": ">5 : 1", "color": "neg", "text": "Concerned vs. excited in Pew's 2026 survey (52% vs. 9%)"},
+        {"stat": "+25 pts", "color": "blue", "text": "Surge in Democrat concern since 2021, overtaking Republicans"},
+        {"stat": "73%", "color": "amber", "text": "Americans concerned future AI could threaten human survival"}
+      ],
+      "cta_label": "JOIN THE DEBATE",
+      "cta_text": "Are you EXCITED or CONCERNED about AI? Drop your take in the comments!",
+      "narration": "The takeaway? People use AI every day, yet public trust is deeply negative. Where do you stand — excited or concerned? Drop your thoughts in the comments."
+    }
+  ]
+}

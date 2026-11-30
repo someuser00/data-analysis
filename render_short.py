@@ -1,0 +1,792 @@
+#!/usr/bin/env python3
+"""
+MovingData — Reusable JSON-Driven YouTube Shorts Engine (9:16 · 1080x1920 · 30fps)
+
+Usage:
+    python3 render_short.py --spec episodes/ep01_ai_sentiment.json
+    python3 render_short.py --spec episodes/ep01_ai_sentiment.json --out output/custom.mp4
+
+Features:
+  - Data-driven 5-scene templates: title, stacked_bars, dual_lines, donut_and_cards, recap_cta
+  - Neural voiceover via edge-tts with automatic caching & retry
+  - Click-free cosine-faded voice + auto-ducked royalty-free ambient music + transition whoosh/chime SFX
+  - Native planar float32 (fltp) 1024-sample AAC encoding + H.264 yuv420p video
+  - Auto-exports per-scene PNG previews and ready-to-paste YouTube metadata.txt
+"""
+
+import argparse
+import asyncio
+import json
+import math
+import os
+from pathlib import Path
+
+import av
+import edge_tts
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+# ---------------------------------------------------------------------------
+# Canvas & Safe-Zone Constants (YouTube Shorts 9:16)
+# ---------------------------------------------------------------------------
+WIDTH, HEIGHT = 1080, 1920
+FPS = 30
+PAD_L = 64
+PAD_R = 110
+CONTENT_W = WIDTH - PAD_L - PAD_R  # 906 px
+
+# Palette
+BG_TOP = (10, 15, 28)
+BG_BOT = (15, 23, 42)
+CARD_BG = (22, 32, 54)
+CARD_BORDER = (48, 66, 102)
+GRID_DOT = (34, 47, 74)
+
+TEXT_PRIMARY = (248, 250, 252)
+TEXT_SECONDARY = (160, 174, 196)
+TEXT_MUTED = (100, 116, 139)
+
+PALETTE = {
+    "neg": (244, 63, 94),       # Coral-red
+    "neg_dark": (190, 18, 60),  # Crimson
+    "neutral": (71, 85, 105),   # Slate
+    "pos": (16, 185, 129),      # Emerald
+    "amber": (245, 158, 11),    # Amber
+    "blue": (59, 130, 246),     # Blue
+    "orange": (249, 115, 22),   # Orange
+    "purple": (168, 85, 247),   # Purple
+    "muted_dark": (40, 52, 74),
+}
+
+FONT_REGULAR = "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"
+FONT_BOLD = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
+FONT_MONO = "/usr/share/fonts/truetype/liberation/LiberationMono-Bold.ttf"
+
+_font_cache: dict[tuple[str, int], ImageFont.FreeTypeFont] = {}
+
+
+def resolve_color(name_or_rgb) -> tuple[int, int, int]:
+    if isinstance(name_or_rgb, (list, tuple)) and len(name_or_rgb) == 3:
+        return (int(name_or_rgb[0]), int(name_or_rgb[1]), int(name_or_rgb[2]))
+    return PALETTE.get(str(name_or_rgb), PALETTE["neg"])
+
+
+def get_font(path: str, size: int) -> ImageFont.FreeTypeFont:
+    key = (path, size)
+    if key not in _font_cache:
+        _font_cache[key] = ImageFont.truetype(path, size)
+    return _font_cache[key]
+
+
+def clamp(v: float, lo: float = 0.0, hi: float = 1.0) -> float:
+    return max(lo, min(hi, v))
+
+
+def ease_out_cubic(t: float) -> float:
+    t = clamp(t)
+    return 1.0 - (1.0 - t) ** 3
+
+
+def ease_in_out_cubic(t: float) -> float:
+    t = clamp(t)
+    return 4 * t * t * t if t < 0.5 else 1 - ((-2 * t + 2) ** 3) / 2
+
+
+def seg_progress(t: float, start: float, end: float) -> float:
+    if end <= start:
+        return 1.0 if t >= end else 0.0
+    return clamp((t - start) / (end - start))
+
+
+def blend_color(c1, c2, alpha: float):
+    a = clamp(alpha)
+    return (
+        int(c1[0] + (c2[0] - c1[0]) * a),
+        int(c1[1] + (c2[1] - c1[1]) * a),
+        int(c1[2] + (c2[2] - c1[2]) * a),
+    )
+
+
+def wrap_text(draw: ImageDraw.ImageDraw, text: str, font, max_w: int) -> list[str]:
+    words = text.split()
+    lines, cur = [], ""
+    for w in words:
+        test = (cur + " " + w).strip()
+        if draw.textbbox((0, 0), test, font=font)[2] <= max_w:
+            cur = test
+        else:
+            if cur:
+                lines.append(cur)
+            cur = w
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def draw_rounded_rect(draw, xy, radius: int, fill=None, outline=None, width: int = 1):
+    draw.rounded_rectangle(xy, radius=radius, fill=fill, outline=outline, width=width)
+
+
+def draw_pill(draw, x: int, y: int, text: str, bg, fg, font, pad_x=18, pad_y=9):
+    bbox = draw.textbbox((0, 0), text, font=font)
+    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+    h = th + pad_y * 2
+    draw_rounded_rect(draw, (x, y, x + tw + pad_x * 2, y + h), radius=h // 2, fill=bg)
+    draw.text((x + pad_x, y + pad_y - bbox[1]), text, font=font, fill=fg)
+    return x + tw + pad_x * 2
+
+
+def build_base_background() -> Image.Image:
+    img = Image.new("RGB", (WIDTH, HEIGHT), BG_TOP)
+    draw = ImageDraw.Draw(img)
+    for y in range(HEIGHT):
+        draw.line([(0, y), (WIDTH, y)], fill=blend_color(BG_TOP, BG_BOT, y / HEIGHT))
+    for gx in range(45, WIDTH, 45):
+        for gy in range(45, HEIGHT, 45):
+            draw.ellipse((gx - 1, gy - 1, gx + 1, gy + 1), fill=GRID_DOT)
+    return img
+
+
+def draw_chrome(draw, eyebrow: str, title: str, source_footer: str, alpha: float, total_p: float):
+    draw.rectangle((0, 0, WIDTH, 10), fill=(25, 35, 58))
+    bw = int(WIDTH * clamp(total_p))
+    if bw > 0:
+        draw.rectangle((0, 0, bw, 10), fill=PALETTE["neg"])
+
+    y_off = int((1.0 - ease_out_cubic(alpha)) * 22)
+    draw.text((PAD_L, 125 + y_off), eyebrow, font=get_font(FONT_MONO, 22), fill=blend_color(BG_TOP, PALETTE["amber"], alpha))
+
+    f_title = get_font(FONT_BOLD, 54)
+    lines = wrap_text(draw, title, f_title, CONTENT_W)
+    for i, ln in enumerate(lines[:2]):
+        draw.text((PAD_L, 165 + i * 64 + y_off), ln, font=f_title, fill=blend_color(BG_TOP, TEXT_PRIMARY, alpha))
+
+    draw.text(
+        (PAD_L, 1645),
+        source_footer,
+        font=get_font(FONT_REGULAR, 21),
+        fill=blend_color(BG_BOT, TEXT_MUTED, alpha),
+    )
+
+
+def draw_summary_box(draw, label: str, summary_text: str, accent, alpha: float, y_top: int = 1415):
+    if alpha <= 0.02:
+        return
+    shift = int((1.0 - ease_out_cubic(alpha)) * 24)
+    y0 = y_top + shift
+    h = 195
+    draw_rounded_rect(
+        draw,
+        (PAD_L, y0, PAD_L + CONTENT_W, y0 + h),
+        radius=20,
+        fill=blend_color(BG_BOT, (24, 34, 58), alpha),
+        outline=blend_color(BG_BOT, accent, alpha * 0.85),
+        width=3,
+    )
+    draw_rounded_rect(
+        draw,
+        (PAD_L, y0 + 22, PAD_L + 10, y0 + h - 22),
+        radius=5,
+        fill=blend_color(BG_BOT, accent, alpha),
+    )
+    draw.text((PAD_L + 34, y0 + 22), label, font=get_font(FONT_MONO, 21), fill=blend_color(BG_BOT, accent, alpha))
+    f_sum = get_font(FONT_BOLD, 31)
+    for i, ln in enumerate(wrap_text(draw, summary_text, f_sum, CONTENT_W - 60)[:3]):
+        draw.text((PAD_L + 34, y0 + 58 + i * 42), ln, font=f_sum, fill=blend_color(BG_BOT, TEXT_PRIMARY, alpha))
+
+
+# ---------------------------------------------------------------------------
+# Studio Audio Engine (edge-tts + Auto-Ducked Ambient Music + Transition SFX)
+# ---------------------------------------------------------------------------
+async def _gen_all_tts(scenes: list[dict], voice: str, rate: str, audio_dir: Path) -> list[Path]:
+    audio_dir.mkdir(parents=True, exist_ok=True)
+    paths = []
+    for idx, sc in enumerate(scenes):
+        out_mp3 = audio_dir / f"scene{idx + 1}.mp3"
+        if out_mp3.exists() and out_mp3.stat().st_size > 1024:
+            paths.append(out_mp3)
+            continue
+        last_err = None
+        for attempt in range(4):
+            try:
+                comm = edge_tts.Communicate(sc["narration"], voice, rate=rate)
+                await comm.save(str(out_mp3))
+                if out_mp3.exists() and out_mp3.stat().st_size > 1024:
+                    break
+            except Exception as exc:
+                last_err = exc
+                await asyncio.sleep(1.5 * (attempt + 1))
+        else:
+            raise RuntimeError(f"Failed to generate TTS for scene {idx + 1}: {last_err}")
+        await asyncio.sleep(0.5)
+        paths.append(out_mp3)
+    return paths
+
+
+def decode_mp3_to_stereo_f32(mp3_path: Path, target_rate: int = 44100) -> np.ndarray:
+    container = av.open(str(mp3_path))
+    resampler = av.AudioResampler(format="fltp", layout="stereo", rate=target_rate)
+    chunks = []
+    for frame in container.decode(audio=0):
+        for rframe in resampler.resample(frame):
+            chunks.append(rframe.to_ndarray())
+    for rframe in resampler.resample(None):
+        chunks.append(rframe.to_ndarray())
+    container.close()
+
+    audio = np.concatenate(chunks, axis=1).astype(np.float32)
+    audio -= np.mean(audio, axis=1, keepdims=True)
+
+    n = audio.shape[1]
+    fade_in = min(int(0.030 * target_rate), n // 4)
+    fade_out = min(int(0.045 * target_rate), n // 4)
+    if fade_in > 0:
+        audio[:, :fade_in] *= 0.5 * (1.0 - np.cos(np.linspace(0.0, np.pi, fade_in, dtype=np.float32)))
+    if fade_out > 0:
+        audio[:, -fade_out:] *= 0.5 * (1.0 + np.cos(np.linspace(0.0, np.pi, fade_out, dtype=np.float32)))
+
+    peak = float(np.max(np.abs(audio)))
+    if peak > 1e-4:
+        audio *= 0.80 / peak
+    return audio
+
+
+def synthesize_ambient_music(total_samples: int, sample_rate: int = 44100, music_gain: float = 0.22) -> np.ndarray:
+    t = np.arange(total_samples, dtype=np.float32) / sample_rate
+    left = np.zeros(total_samples, dtype=np.float32)
+    right = np.zeros(total_samples, dtype=np.float32)
+
+    chords = [
+        [110.00, 164.81, 220.00, 261.63, 329.63, 493.88],  # Am9
+        [87.31,  130.81, 174.61, 220.00, 261.63, 392.00],  # Fmaj9
+        [130.81, 196.00, 261.63, 329.63, 392.00, 587.33],  # Cmaj9
+        [98.00,  146.83, 196.00, 246.94, 329.63, 440.00],  # G6
+    ]
+    chord_samples = int(4.0 * sample_rate)
+    xfade = int(0.85 * sample_rate)
+
+    for start in range(0, total_samples, chord_samples):
+        end = min(total_samples, start + chord_samples + xfade)
+        seg_n = end - start
+        freqs = chords[(start // chord_samples) % len(chords)]
+        ts = t[start:end]
+
+        env = np.ones(seg_n, dtype=np.float32)
+        fi = min(xfade, seg_n // 2)
+        fo = min(xfade, seg_n - fi)
+        if fi > 0 and start > 0:
+            env[:fi] = 0.5 * (1.0 - np.cos(np.linspace(0.0, np.pi, fi, dtype=np.float32)))
+        if fo > 0 and end < total_samples:
+            env[-fo:] = 0.5 * (1.0 + np.cos(np.linspace(0.0, np.pi, fo, dtype=np.float32)))
+
+        pad_l = np.zeros(seg_n, dtype=np.float32)
+        pad_r = np.zeros(seg_n, dtype=np.float32)
+        for fi_idx, f in enumerate(freqs):
+            w = 0.24 if fi_idx == 0 else (0.14 if fi_idx < 3 else 0.08)
+            detune = 0.35 if fi_idx % 2 == 0 else -0.35
+            pad_l += w * np.sin(2.0 * np.pi * (f + detune) * ts) + (w * 0.18) * np.sin(4.0 * np.pi * f * ts)
+            pad_r += w * np.sin(2.0 * np.pi * (f - detune) * ts) + (w * 0.18) * np.sin(4.0 * np.pi * f * ts)
+
+        left[start:end] += pad_l * env
+        right[start:end] += pad_r * env
+
+    step_n = int((60.0 / 96.0 / 2.0) * sample_rate)
+    note_n = int(0.28 * sample_rate)
+    nt = np.arange(note_n, dtype=np.float32) / sample_rate
+    pluck_env = (1.0 - np.exp(-nt / 0.008)) * np.exp(-nt / 0.085)
+
+    for step_idx, start in enumerate(range(0, total_samples - note_n, step_n)):
+        arp = chords[(start // chord_samples) % len(chords)][2:]
+        f = arp[step_idx % len(arp)] * (1.0 if step_idx % 4 != 3 else 2.0)
+        vel = 0.055 if step_idx % 2 == 0 else 0.032
+        tone = vel * pluck_env * (np.sin(2.0 * np.pi * f * nt) + 0.25 * np.sin(4.0 * np.pi * f * nt))
+        pan = 0.5 + 0.28 * math.sin(step_idx * 0.9)
+        left[start : start + note_n] += tone * (1.0 - pan)
+        right[start : start + note_n] += tone * pan
+
+    music = np.stack([left, right], axis=0)
+    fi = min(int(1.2 * sample_rate), total_samples // 4)
+    fo = min(int(1.8 * sample_rate), total_samples // 4)
+    music[:, :fi] *= np.linspace(0.0, 1.0, fi, dtype=np.float32)
+    music[:, -fo:] *= np.linspace(1.0, 0.0, fo, dtype=np.float32)
+
+    peak = float(np.max(np.abs(music)))
+    if peak > 1e-4:
+        music *= music_gain / peak
+    return music
+
+
+def synthesize_transition_sfx(sample_rate: int = 44100, pitch_shift: float = 1.0) -> np.ndarray:
+    dur = 0.44
+    n = int(dur * sample_rate)
+    t = np.arange(n, dtype=np.float32) / sample_rate
+
+    rng = np.random.default_rng(42)
+    noise = rng.standard_normal(n).astype(np.float32)
+    kernel = np.ones(28, dtype=np.float32) / 28.0
+    for _ in range(3):
+        noise = np.convolve(noise, kernel, mode="same")
+    whoosh = noise * (np.sin(np.pi * t / dur) ** 2)
+    w_peak = float(np.max(np.abs(whoosh)))
+    if w_peak > 1e-5:
+        whoosh *= 0.26 / w_peak
+
+    pan = np.linspace(0.25, 0.75, n, dtype=np.float32)
+    sfx_l = whoosh * (1.0 - pan)
+    sfx_r = whoosh * pan
+
+    chime_env = (1.0 - np.exp(-t / 0.015)) * np.exp(-t / 0.13)
+    chime = 0.095 * chime_env * (
+        np.sin(2.0 * np.pi * (523.25 * pitch_shift) * t)
+        + 0.55 * np.sin(2.0 * np.pi * (783.99 * pitch_shift) * t)
+    )
+    sfx_l += chime * 0.9
+    sfx_r += chime * 1.0
+
+    edge = int(0.015 * sample_rate)
+    sfx_l[:edge] *= np.linspace(0.0, 1.0, edge, dtype=np.float32)
+    sfx_r[:edge] *= np.linspace(0.0, 1.0, edge, dtype=np.float32)
+    sfx_l[-edge:] *= np.linspace(1.0, 0.0, edge, dtype=np.float32)
+    sfx_r[-edge:] *= np.linspace(1.0, 0.0, edge, dtype=np.float32)
+    return np.stack([sfx_l, sfx_r], axis=0)
+
+
+def build_master_audio_and_timings(spec: dict, audio_dir: Path, sample_rate: int = 44100):
+    voice = spec.get("voice", "en-US-AndrewNeural")
+    rate = spec.get("voice_rate", "+6%")
+    music_gain = float(spec.get("music_gain", 0.22))
+    scenes = spec["scenes"]
+
+    mp3_paths = asyncio.run(_gen_all_tts(scenes, voice, rate, audio_dir))
+
+    lead_in_s, gap_s, tail_s = 0.25, 0.42, 0.90
+    voice_clips = [decode_mp3_to_stereo_f32(p, sample_rate) for p in mp3_paths]
+
+    cursor = int(lead_in_s * sample_rate)
+    placements, timings = [], []
+    for idx, clip in enumerate(voice_clips):
+        n = clip.shape[1]
+        dur = n / sample_rate
+        start_s = (cursor / sample_rate) - (lead_in_s if idx == 0 else gap_s * 0.5)
+        placements.append((cursor, clip))
+        cursor += n
+        if idx < len(voice_clips) - 1:
+            cursor += int(gap_s * sample_rate)
+            end_s = (cursor / sample_rate) - gap_s * 0.5
+        else:
+            cursor += int(tail_s * sample_rate)
+            end_s = cursor / sample_rate
+        timings.append((start_s, end_s))
+        print(f"  Scene {idx + 1} ({scenes[idx]['type']}): {dur:.2f}s -> [{start_s:.2f}s, {end_s:.2f}s]")
+
+    total_samples = cursor
+    total_dur = total_samples / sample_rate
+
+    voice_track = np.zeros((2, total_samples), dtype=np.float32)
+    duck_mask = np.ones(total_samples, dtype=np.float32)
+    for start_samp, clip in placements:
+        n = clip.shape[1]
+        voice_track[:, start_samp : start_samp + n] += clip
+        duck_mask[start_samp : start_samp + n] = 0.50
+
+    smooth_k = np.ones(int(0.25 * sample_rate), dtype=np.float32)
+    smooth_k /= smooth_k.sum()
+    duck_env = np.convolve(duck_mask, smooth_k, mode="same").astype(np.float32)
+
+    music_track = synthesize_ambient_music(total_samples, sample_rate, music_gain) * duck_env[None, :]
+
+    sfx_track = np.zeros((2, total_samples), dtype=np.float32)
+    pitches = [1.0, 1.122, 1.26, 1.0]
+    for idx in range(len(timings) - 1):
+        trans_samp = int(timings[idx][1] * sample_rate)
+        sfx = synthesize_transition_sfx(sample_rate, pitch_shift=pitches[idx % len(pitches)])
+        half = sfx.shape[1] // 2
+        s0 = max(0, trans_samp - half)
+        s1 = min(total_samples, s0 + sfx.shape[1])
+        sfx_track[:, s0:s1] += sfx[:, : s1 - s0]
+
+    mix = np.tanh((voice_track + music_track + sfx_track) * 0.95).astype(np.float32)
+    return mix, timings, total_dur
+
+
+# ---------------------------------------------------------------------------
+# Reusable Scene Templates
+# ---------------------------------------------------------------------------
+def render_title_scene(img: Image.Image, sc: dict, source_footer: str, lt: float, dur: float, total_p: float):
+    draw = ImageDraw.Draw(img)
+    fade_in = ease_out_cubic(seg_progress(lt, 0.0, 0.65))
+    fade_out = 1.0 - ease_in_out_cubic(seg_progress(lt, dur - 0.45, dur))
+    alpha = fade_in * fade_out
+    accent = resolve_color(sc.get("accent", "neg"))
+
+    draw.rectangle((0, 0, WIDTH, 10), fill=(25, 35, 58))
+    draw.rectangle((0, 0, int(WIDTH * total_p), 10), fill=accent)
+
+    p_eye = ease_out_cubic(seg_progress(lt, 0.1, 0.7)) * fade_out
+    if p_eye > 0.02:
+        draw_pill(
+            draw, PAD_L, 340 + int((1 - p_eye) * 20), sc["eyebrow"],
+            bg=blend_color(BG_TOP, (52, 22, 40), p_eye),
+            fg=blend_color(BG_TOP, accent, p_eye),
+            font=get_font(FONT_MONO, 24), pad_x=22, pad_y=12,
+        )
+
+    p_h = ease_out_cubic(seg_progress(lt, 0.25, 0.95)) * fade_out
+    f_huge = get_font(FONT_BOLD, 92)
+    y_h = 445 + int((1 - p_h) * 32)
+    lines = sc["headline_lines"]
+    for i, ln in enumerate(lines[:3]):
+        col = accent if i == len(lines[:3]) - 1 else TEXT_PRIMARY
+        draw.text((PAD_L, y_h + i * 108), ln, font=f_huge, fill=blend_color(BG_TOP, col, p_h))
+
+    bar_w = int(340 * ease_out_cubic(seg_progress(lt, 0.55, 1.2)) * fade_out)
+    if bar_w > 2:
+        draw_rounded_rect(draw, (PAD_L, y_h + 345, PAD_L + bar_w, y_h + 355), radius=5, fill=PALETTE["amber"])
+
+    f_p = get_font(FONT_BOLD, 24)
+    for i, p_txt in enumerate(sc.get("pills", [])[:4]):
+        pp = ease_out_cubic(seg_progress(lt, 1.1 + i * 0.22, 1.7 + i * 0.22)) * fade_out
+        if pp > 0.02:
+            px = PAD_L + (i % 2) * 455
+            py = 965 + (i // 2) * 80 + int((1 - pp) * 18)
+            draw_pill(draw, px, py, p_txt, bg=blend_color(BG_BOT, CARD_BG, pp), fg=blend_color(BG_BOT, TEXT_PRIMARY, pp), font=f_p, pad_x=22, pad_y=14)
+
+    draw_summary_box(draw, sc.get("summary_label", "THE VERDICT"), sc["summary"], accent, ease_out_cubic(seg_progress(lt, 1.4, 2.2)) * fade_out)
+    draw.text((PAD_L, 1645), source_footer, font=get_font(FONT_REGULAR, 21), fill=blend_color(BG_BOT, TEXT_MUTED, alpha))
+
+
+def render_stacked_bars_scene(img: Image.Image, sc: dict, source_footer: str, lt: float, dur: float, total_p: float):
+    draw = ImageDraw.Draw(img)
+    fade_in = ease_out_cubic(seg_progress(lt, 0.0, 0.55))
+    fade_out = 1.0 - ease_in_out_cubic(seg_progress(lt, dur - 0.45, dur))
+    alpha = fade_in * fade_out
+
+    draw_chrome(draw, sc["eyebrow"], sc["title"], source_footer, alpha, total_p)
+
+    ly = 320
+    f_leg = get_font(FONT_BOLD, 22)
+    lx = PAD_L
+    legend = sc.get("legend", [["neg", "Negative"], ["neutral", "Neutral"], ["pos", "Positive"]])
+    for col_key, lbl in legend:
+        col = resolve_color(col_key)
+        draw_rounded_rect(draw, (lx, ly + 3, lx + 20, ly + 23), radius=5, fill=blend_color(BG_TOP, col, alpha))
+        draw.text((lx + 28, ly), lbl, font=f_leg, fill=blend_color(BG_TOP, TEXT_SECONDARY, alpha))
+        lx += draw.textbbox((0, 0), lbl, font=f_leg)[2] + 62
+
+    start_y, row_gap, bar_h = 395, 235, 84
+    f_name, f_sub, f_pct = get_font(FONT_BOLD, 34), get_font(FONT_REGULAR, 23), get_font(FONT_BOLD, 30)
+
+    for idx, bar in enumerate(sc["bars"][:4]):
+        ry = start_y + idx * row_gap
+        p_row = ease_out_cubic(seg_progress(lt, 0.25 + idx * 0.55, 1.55 + idx * 0.55))
+        a_row = clamp(seg_progress(lt, 0.15 + idx * 0.55, 0.65 + idx * 0.55)) * fade_out
+
+        draw.text((PAD_L, ry), bar["name"], font=f_name, fill=blend_color(BG_BOT, TEXT_PRIMARY, a_row))
+        draw.text((PAD_L, ry + 42), bar.get("sub", ""), font=f_sub, fill=blend_color(BG_BOT, TEXT_SECONDARY, a_row))
+
+        by = ry + 84
+        draw_rounded_rect(draw, (PAD_L, by, PAD_L + CONTENT_W, by + bar_h), radius=16, fill=blend_color(BG_BOT, CARD_BG, a_row), outline=blend_color(BG_BOT, CARD_BORDER, a_row), width=2)
+
+        cx = PAD_L
+        for seg_idx, (val, col_key) in enumerate([(bar["neg"], legend[0][0]), (bar["mid"], legend[1][0]), (bar["pos"], legend[2][0])]):
+            w = int(CONTENT_W * (val * p_row / 100.0))
+            if w > 6:
+                rad = 10 if seg_idx == 1 else 14
+                draw_rounded_rect(draw, (cx, by, cx + w, by + bar_h), radius=rad, fill=blend_color(BG_BOT, resolve_color(col_key), fade_out))
+                if w > 65:
+                    draw.text((cx + 16, by + 24), f"{int(round(val * p_row))}%", font=f_pct, fill=blend_color(BG_BOT, TEXT_PRIMARY, a_row))
+                cx += w + 4
+
+    draw_summary_box(draw, sc.get("summary_label", "SUMMARY"), sc["summary"], resolve_color(sc.get("accent", "neg")), ease_out_cubic(seg_progress(lt, 1.0, 1.8)) * fade_out)
+
+
+def _draw_polyline(draw, pts, progress, color, width=7, dot_r=9):
+    if progress <= 0 or len(pts) < 2:
+        return
+    n_segs = len(pts) - 1
+    exact = progress * n_segs
+    full = int(math.floor(exact))
+    frac = exact - full
+    drawn = pts[: min(full + 1, len(pts))]
+    if full < n_segs and frac > 0:
+        x0, y0 = pts[full]
+        x1, y1 = pts[full + 1]
+        drawn.append((x0 + (x1 - x0) * frac, y0 + (y1 - y0) * frac))
+    if len(drawn) >= 2:
+        draw.line(drawn, fill=color, width=width, joint="curve")
+    for i in range(min(full + 1, len(pts))):
+        px, py = pts[i]
+        draw.ellipse((px - dot_r, py - dot_r, px + dot_r, py + dot_r), fill=color, outline=CARD_BG, width=2)
+    lx, ly = drawn[-1]
+    draw.ellipse((lx - dot_r - 2, ly - dot_r - 2, lx + dot_r + 2, ly + dot_r + 2), fill=color, outline=TEXT_PRIMARY, width=2)
+
+
+def render_dual_lines_scene(img: Image.Image, sc: dict, source_footer: str, lt: float, dur: float, total_p: float):
+    draw = ImageDraw.Draw(img)
+    fade_in = ease_out_cubic(seg_progress(lt, 0.0, 0.55))
+    fade_out = 1.0 - ease_in_out_cubic(seg_progress(lt, dur - 0.45, dur))
+    alpha = fade_in * fade_out
+
+    draw_chrome(draw, sc["eyebrow"], sc["title"], source_footer, alpha, total_p)
+
+    f_card_t, f_axis, f_val = get_font(FONT_BOLD, 30), get_font(FONT_MONO, 20), get_font(FONT_BOLD, 23)
+    card_specs = [(325, 835, 0.35, 3.6), (868, 1380, 2.2, 6.2)]
+
+    for ci, panel in enumerate(sc["panels"][:2]):
+        cy0, cy1, t_start, t_end = card_specs[ci]
+        draw_rounded_rect(draw, (PAD_L, cy0, PAD_L + CONTENT_W, cy1), radius=20, fill=blend_color(BG_BOT, CARD_BG, alpha), outline=blend_color(BG_BOT, CARD_BORDER, alpha), width=2)
+        draw.text((PAD_L + 30, cy0 + 24), panel["title"], font=f_card_t, fill=blend_color(BG_BOT, TEXT_PRIMARY, alpha))
+
+        x0, y0, x1, y1 = PAD_L + 95, cy0 + 88, PAD_L + CONTENT_W - 42, cy1 - 98
+        y_max = float(panel.get("y_max", 68))
+        y_ticks = panel.get("y_ticks", [0, 20, 40, 60])
+        suffix = panel.get("y_suffix", "%")
+
+        for tick in y_ticks:
+            gy = int(y1 - (tick / y_max) * (y1 - y0))
+            draw.line([(x0, gy), (x1, gy)], fill=blend_color(CARD_BG, (42, 56, 86), alpha), width=1)
+            draw.text((x0 - 66, gy - 11), f"{tick}{suffix}", font=f_axis, fill=blend_color(CARD_BG, TEXT_MUTED, alpha))
+
+        x_labels = panel["x_labels"]
+        n_pts = len(x_labels)
+        xs = [int(x0 + (i / max(1, n_pts - 1)) * (x1 - x0)) for i in range(n_pts)]
+        for i, xl in enumerate(x_labels):
+            draw.text((xs[i] - 26, y1 + 14), str(xl), font=f_axis, fill=blend_color(CARD_BG, TEXT_SECONDARY, alpha))
+
+        s1, s2 = panel["series"][0], panel["series"][1]
+        pts1 = [(xs[i], int(y1 - (s1["values"][i] / y_max) * (y1 - y0))) for i in range(n_pts)]
+        pts2 = [(xs[i], int(y1 - (s2["values"][i] / y_max) * (y1 - y0))) for i in range(n_pts)]
+
+        p_anim = ease_in_out_cubic(seg_progress(lt, t_start, t_end))
+        c1 = blend_color(CARD_BG, resolve_color(s1["color"]), alpha)
+        c2 = blend_color(CARD_BG, resolve_color(s2["color"]), alpha)
+
+        _draw_polyline(draw, pts2, p_anim, c2)
+        _draw_polyline(draw, pts1, p_anim, c1)
+
+        reached = int(math.floor(p_anim * (n_pts - 1)))
+        for i in range(min(reached + 1, n_pts)):
+            xo = -4 if i == 0 else -22
+            dy1 = -38 if s1["values"][i] >= s2["values"][i] else 16
+            dy2 = -38 if s2["values"][i] > s1["values"][i] else 16
+            draw.text((pts1[i][0] + xo, pts1[i][1] + dy1), f"{s1['values'][i]}{suffix}", font=f_val, fill=c1)
+            draw.text((pts2[i][0] + xo, pts2[i][1] + dy2), f"{s2['values'][i]}{suffix}", font=f_val, fill=c2)
+
+        if "highlight_index" in panel:
+            hi = int(panel["highlight_index"])
+            p_hi = ease_out_cubic(seg_progress(lt, t_end - 1.0, t_end - 0.2)) * fade_out
+            if p_hi > 0.02 and 0 <= hi < n_pts:
+                hx, hy = xs[hi], int((pts1[hi][1] + pts2[hi][1]) / 2)
+                draw.ellipse((hx - 18, hy - 18, hx + 18, hy + 18), outline=blend_color(CARD_BG, PALETTE["amber"], p_hi), width=4)
+
+        pill_y = cy1 - 56
+        nx = draw_pill(draw, PAD_L + 30, pill_y, s1["pill"], bg=blend_color(CARD_BG, (30, 38, 62), alpha), fg=c1, font=get_font(FONT_BOLD, 20), pad_x=16, pad_y=7)
+        draw_pill(draw, nx + 24, pill_y, s2["pill"], bg=blend_color(CARD_BG, (30, 38, 62), alpha), fg=c2, font=get_font(FONT_BOLD, 20), pad_x=16, pad_y=7)
+
+    draw_summary_box(draw, sc.get("summary_label", "SUMMARY"), sc["summary"], resolve_color(sc.get("accent", "blue")), ease_out_cubic(seg_progress(lt, 2.0, 2.8)) * fade_out)
+
+
+def render_donut_and_cards_scene(img: Image.Image, sc: dict, source_footer: str, lt: float, dur: float, total_p: float):
+    draw = ImageDraw.Draw(img)
+    fade_in = ease_out_cubic(seg_progress(lt, 0.0, 0.55))
+    fade_out = 1.0 - ease_in_out_cubic(seg_progress(lt, dur - 0.45, dur))
+    alpha = fade_in * fade_out
+
+    draw_chrome(draw, sc["eyebrow"], sc["title"], source_footer, alpha, total_p)
+
+    draw_rounded_rect(draw, (PAD_L, 330, PAD_L + CONTENT_W, 1130), radius=24, fill=blend_color(BG_BOT, CARD_BG, alpha), outline=blend_color(BG_BOT, CARD_BORDER, alpha), width=2)
+    draw.text((PAD_L + 36, 360), sc["donut_subtitle"], font=get_font(FONT_REGULAR, 24), fill=blend_color(BG_BOT, TEXT_SECONDARY, alpha))
+
+    cx, cy, r_out, ring_w = PAD_L + CONTENT_W // 2, 675, 225, 58
+    bbox = (cx - r_out, cy - r_out, cx + r_out, cy + r_out)
+    draw.arc(bbox, start=0, end=360, fill=blend_color(CARD_BG, (34, 46, 72), alpha), width=ring_w)
+
+    p_sweep = ease_out_cubic(seg_progress(lt, 0.35, 2.9))
+    total_deg = 360.0 * p_sweep
+    cur_angle = -90.0
+    for sl in sc["slices"]:
+        s_deg = (sl["pct"] / 100.0) * 360.0
+        d_deg = min(s_deg, max(0.0, total_deg - (cur_angle + 90.0)))
+        if d_deg > 0.5:
+            draw.arc(bbox, start=cur_angle, end=cur_angle + d_deg - 1.2, fill=blend_color(CARD_BG, resolve_color(sl["color"]), alpha), width=ring_w)
+        cur_angle += s_deg
+
+    center_val = int(round(sc["center_pct"] * p_sweep))
+    num_str = f"{center_val}%"
+    f_huge = get_font(FONT_BOLD, 108)
+    nb = draw.textbbox((0, 0), num_str, font=f_huge)
+    draw.text((cx - (nb[2] - nb[0]) // 2, cy - (nb[3] - nb[1]) // 2 - 28), num_str, font=f_huge, fill=blend_color(CARD_BG, resolve_color(sc.get("accent", "neg")), alpha))
+    lbl_c = sc.get("center_label", "CONCERNED")
+    sb = draw.textbbox((0, 0), lbl_c, font=get_font(FONT_MONO, 24))
+    draw.text((cx - (sb[2] - sb[0]) // 2, cy + 52), lbl_c, font=get_font(FONT_MONO, 24), fill=blend_color(CARD_BG, TEXT_PRIMARY, alpha))
+
+    leg_pos = [(PAD_L + 55, 965), (PAD_L + 475, 965), (PAD_L + 55, 1030), (PAD_L + 475, 1030)]
+    f_dl = get_font(FONT_BOLD, 24)
+    for i, sl in enumerate(sc["slices"][:4]):
+        lx, ly = leg_pos[i]
+        draw_rounded_rect(draw, (lx, ly + 4, lx + 20, ly + 24), radius=5, fill=blend_color(CARD_BG, resolve_color(sl["color"]), alpha))
+        draw.text((lx + 32, ly), f"{sl['pct']}% {sl['label']}", font=f_dl, fill=blend_color(CARD_BG, TEXT_PRIMARY, alpha))
+
+    p_cards = ease_out_cubic(seg_progress(lt, 2.8, 3.8)) * fade_out
+    if p_cards > 0.02:
+        y_mc = 1165 + int((1 - p_cards) * 20)
+        half_w = (CONTENT_W - 24) // 2
+        for i, card in enumerate(sc.get("mini_cards", [])[:2]):
+            mx0 = PAD_L + i * (half_w + 24)
+            draw_rounded_rect(draw, (mx0, y_mc, mx0 + half_w, y_mc + 215), radius=20, fill=blend_color(BG_BOT, CARD_BG, p_cards), outline=blend_color(BG_BOT, CARD_BORDER, p_cards), width=2)
+            draw.text((mx0 + 26, y_mc + 22), card["stat"], font=get_font(FONT_BOLD, 56), fill=blend_color(BG_BOT, resolve_color(card["color"]), p_cards))
+            for li, ln in enumerate(wrap_text(draw, card["text"], get_font(FONT_REGULAR, 22), half_w - 50)[:3]):
+                draw.text((mx0 + 26, y_mc + 100 + li * 31), ln, font=get_font(FONT_REGULAR, 22), fill=blend_color(BG_BOT, TEXT_SECONDARY, p_cards))
+
+    draw_summary_box(draw, sc.get("summary_label", "SUMMARY"), sc["summary"], resolve_color(sc.get("accent", "neg")), ease_out_cubic(seg_progress(lt, 1.0, 1.8)) * fade_out)
+
+
+def render_recap_cta_scene(img: Image.Image, sc: dict, source_footer: str, lt: float, dur: float, total_p: float):
+    draw = ImageDraw.Draw(img)
+    fade_in = ease_out_cubic(seg_progress(lt, 0.0, 0.55))
+    fade_out = 1.0 - ease_in_out_cubic(seg_progress(lt, dur - 0.5, dur))
+    alpha = fade_in * fade_out
+
+    draw_chrome(draw, sc["eyebrow"], sc["title"], source_footer, alpha, total_p)
+
+    ry0, rh, rgap = 365, 235, 36
+    for i, item in enumerate(sc["recap"][:3]):
+        pr = ease_out_cubic(seg_progress(lt, 0.25 + i * 0.4, 1.05 + i * 0.4)) * fade_out
+        if pr <= 0.02:
+            continue
+        cy0 = ry0 + i * (rh + rgap)
+        sx = int((1 - pr) * 45)
+        acc = resolve_color(item["color"])
+        draw_rounded_rect(draw, (PAD_L + sx, cy0, PAD_L + CONTENT_W + sx, cy0 + rh), radius=22, fill=blend_color(BG_BOT, CARD_BG, pr), outline=blend_color(BG_BOT, CARD_BORDER, pr), width=2)
+        draw_rounded_rect(draw, (PAD_L + sx, cy0 + 26, PAD_L + sx + 10, cy0 + rh - 26), radius=5, fill=blend_color(BG_BOT, acc, pr))
+        draw.text((PAD_L + sx + 38, cy0 + 76), item["stat"], font=get_font(FONT_BOLD, 66), fill=blend_color(BG_BOT, acc, pr))
+        tx = PAD_L + sx + 315
+        for li, ln in enumerate(wrap_text(draw, item["text"], get_font(FONT_BOLD, 28), CONTENT_W - 345)[:3]):
+            draw.text((tx, cy0 + 62 + li * 40), ln, font=get_font(FONT_BOLD, 28), fill=blend_color(BG_BOT, TEXT_PRIMARY, pr))
+
+    draw_summary_box(draw, sc.get("cta_label", "JOIN THE DEBATE"), sc["cta_text"], resolve_color(sc.get("accent", "amber")), ease_out_cubic(seg_progress(lt, 1.4, 2.2)) * fade_out, y_top=1240)
+
+
+SCENE_RENDERERS = {
+    "title": render_title_scene,
+    "stacked_bars": render_stacked_bars_scene,
+    "dual_lines": render_dual_lines_scene,
+    "donut_and_cards": render_donut_and_cards_scene,
+    "recap_cta": render_recap_cta_scene,
+}
+
+
+# ---------------------------------------------------------------------------
+# Main CLI Pipeline
+# ---------------------------------------------------------------------------
+def write_metadata_file(spec: dict, out_video: Path):
+    meta_path = out_video.with_name(f"{out_video.stem}_metadata.txt")
+    yt = spec.get("youtube", {})
+    tags = " ".join(yt.get("hashtags", ["#Shorts", "#MovingData"]))
+    content = (
+        f"TITLE:\n{yt.get('title', spec.get('slug', 'MovingData Short'))}\n\n"
+        f"DESCRIPTION:\n{yt.get('description', '').strip()}\n\n{tags}\n"
+    )
+    meta_path.write_text(content, encoding="utf-8")
+    return meta_path
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Render a MovingData YouTube Short from a JSON episode spec.")
+    parser.add_argument("--spec", required=True, help="Path to episode JSON spec (e.g. episodes/ep01_ai_sentiment.json)")
+    parser.add_argument("--out", default=None, help="Optional output MP4 path (defaults to output/<slug>.mp4)")
+    parser.add_argument("--force-tts", action="store_true", help="Re-generate TTS clips even if cached")
+    args = parser.parse_args()
+
+    spec_path = Path(args.spec).resolve()
+    spec = json.loads(spec_path.read_text(encoding="utf-8"))
+    slug = spec.get("slug", spec_path.stem)
+    source_footer = spec.get("source_footer", "Source: Our World in Data")
+
+    out_dir = Path(__file__).resolve().parent / "output"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_video = Path(args.out).resolve() if args.out else (out_dir / f"{slug}.mp4")
+    audio_dir = out_dir / "voice_cache" / slug
+
+    if args.force_tts and audio_dir.exists():
+        for f in audio_dir.glob("*.mp3"):
+            f.unlink()
+
+    print(f"=== Rendering MovingData Short: {slug} ===")
+    print("1/3 Building studio audio mix (neural voiceover + ambient music + transition SFX)...")
+    sample_rate = 44100
+    master_audio, timings, total_dur = build_master_audio_and_timings(spec, audio_dir, sample_rate)
+    total_frames = int(math.ceil(total_dur * FPS))
+    print(f"    Total synced duration: {total_dur:.2f}s ({total_frames} frames @ {FPS}fps)")
+
+    print("2/3 Rendering 1080x1920 frames...")
+    base_bg = build_base_background()
+    container = av.open(str(out_video), mode="w")
+
+    vstream = container.add_stream("libx264", rate=FPS)
+    vstream.width, vstream.height, vstream.pix_fmt = WIDTH, HEIGHT, "yuv420p"
+    vstream.options = {"crf": "18", "preset": "medium"}
+
+    astream = container.add_stream("aac", rate=sample_rate)
+    astream.layout = "stereo"
+    astream.bit_rate = 192000
+
+    preview_map = {int((s + (e - s) * 0.55) * FPS): f"{slug}_scene{i + 1}.png" for i, (s, e) in enumerate(timings)}
+    scenes = spec["scenes"]
+
+    for frame_idx in range(total_frames):
+        t = frame_idx / FPS
+        total_p = frame_idx / max(1, total_frames - 1)
+        frame_img = base_bg.copy()
+
+        scene_idx = len(timings) - 1
+        for i, (s, e) in enumerate(timings):
+            if t < e:
+                scene_idx = i
+                break
+        s_start, s_end = timings[scene_idx]
+        sc = scenes[scene_idx]
+        renderer = SCENE_RENDERERS[sc["type"]]
+        renderer(frame_img, sc, source_footer, max(0.0, t - s_start), s_end - s_start, total_p)
+
+        if frame_idx in preview_map:
+            frame_img.save(out_dir / preview_map[frame_idx])
+
+        vframe = av.VideoFrame.from_image(frame_img)
+        for pkt in vstream.encode(vframe):
+            container.mux(pkt)
+
+        if (frame_idx + 1) % 200 == 0 or frame_idx == total_frames - 1:
+            print(f"    Video: {frame_idx + 1}/{total_frames} frames ({100.0 * (frame_idx + 1) / total_frames:.0f}%)")
+
+    for pkt in vstream.encode():
+        container.mux(pkt)
+
+    print("3/3 Encoding and muxing mastered AAC audio (fltp 1024-sample frames)...")
+    chunk_samples = 1024
+    rem = master_audio.shape[1] % chunk_samples
+    if rem != 0:
+        master_audio = np.concatenate([master_audio, np.zeros((2, chunk_samples - rem), dtype=np.float32)], axis=1)
+
+    pts = 0
+    for offset in range(0, master_audio.shape[1], chunk_samples):
+        chunk = np.ascontiguousarray(master_audio[:, offset : offset + chunk_samples], dtype=np.float32)
+        aframe = av.AudioFrame.from_ndarray(chunk, format="fltp", layout="stereo")
+        aframe.sample_rate = sample_rate
+        aframe.pts = pts
+        pts += chunk_samples
+        for pkt in astream.encode(aframe):
+            container.mux(pkt)
+
+    for pkt in astream.encode():
+        container.mux(pkt)
+
+    container.close()
+    meta_path = write_metadata_file(spec, out_video)
+    size_mb = os.path.getsize(out_video) / (1024 * 1024)
+    print(f"Done! Video: {out_video} ({size_mb:.2f} MB, {total_dur:.1f}s)")
+    print(f"      Metadata: {meta_path}")
+
+
+if __name__ == "__main__":
+    main()
