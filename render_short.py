@@ -563,12 +563,14 @@ def render_dual_lines_scene(img: Image.Image, sc: dict, source_footer: str, lt: 
         draw.text((PAD_L + 30, cy0 + 24), panel["title"], font=f_card_t, fill=blend_color(BG_BOT, TEXT_PRIMARY, alpha))
 
         x0, y0, x1, y1 = PAD_L + 95, cy0 + 88, PAD_L + CONTENT_W - 42, cy1 - 98
+        y_min = float(panel.get("y_min", 0))
         y_max = float(panel.get("y_max", 68))
+        y_span = max(1e-6, y_max - y_min)
         y_ticks = panel.get("y_ticks", [0, 20, 40, 60])
         suffix = panel.get("y_suffix", "%")
 
         for tick in y_ticks:
-            gy = int(y1 - (tick / y_max) * (y1 - y0))
+            gy = int(y1 - ((tick - y_min) / y_span) * (y1 - y0))
             draw.line([(x0, gy), (x1, gy)], fill=blend_color(CARD_BG, (42, 56, 86), alpha), width=1)
             draw.text((x0 - 66, gy - 11), f"{tick}{suffix}", font=f_axis, fill=blend_color(CARD_BG, TEXT_MUTED, alpha))
 
@@ -579,8 +581,8 @@ def render_dual_lines_scene(img: Image.Image, sc: dict, source_footer: str, lt: 
             draw.text((xs[i] - 26, y1 + 14), str(xl), font=f_axis, fill=blend_color(CARD_BG, TEXT_SECONDARY, alpha))
 
         s1, s2 = panel["series"][0], panel["series"][1]
-        pts1 = [(xs[i], int(y1 - (s1["values"][i] / y_max) * (y1 - y0))) for i in range(n_pts)]
-        pts2 = [(xs[i], int(y1 - (s2["values"][i] / y_max) * (y1 - y0))) for i in range(n_pts)]
+        pts1 = [(xs[i], int(y1 - ((s1["values"][i] - y_min) / y_span) * (y1 - y0))) for i in range(n_pts)]
+        pts2 = [(xs[i], int(y1 - ((s2["values"][i] - y_min) / y_span) * (y1 - y0))) for i in range(n_pts)]
 
         p_anim = ease_in_out_cubic(seg_progress(lt, t_start, t_end))
         c1 = blend_color(CARD_BG, resolve_color(s1["color"]), alpha)

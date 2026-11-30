@@ -1,0 +1,132 @@
+{
+  "slug": "ep02_pisa_scores",
+  "voice": "en-US-AndrewNeural",
+  "voice_rate": "+8%",
+  "music_gain": 0.22,
+  "source_footer": "Source: Our World in Data (Nov 2026) · OECD PISA 2025 (n = 760,000+)",
+  "youtube": {
+    "title": "Global Teen Test Scores Just Hit Record Lows (PISA 2025 Data) #shorts",
+    "description": "More than 760,000 15-year-olds across 91 countries took the OECD PISA 2025 exam — and the averages for reading, math, and science all hit their lowest recorded levels since the test began in 2000.\n\nKey verified numbers (Our World in Data / OECD PISA 2025):\n• Reading fell from 489 (2015) to 461 (2025) — down 28 points (~1.5 years of schooling)\n• Math fell from 485 (2015) to 463 (2025) — down 22 points (over 1 year of schooling)\n• 1 in 5 teens (20%) across the OECD are now low performers in ALL three subjects\n• In the US, 35% of 15-year-olds scored below baseline math proficiency vs. 8% top performers\n\nSource: Our World in Data (Tuna Acisu, Nov 2026) — ourworldindata.org\n\nWhat do you think is driving the drop: smartphones, AI, or post-pandemic learning loss? Comment below!",
+    "hashtags": ["#Education", "#PISA2025", "#DataVisualization", "#OurWorldInData", "#MovingData", "#Shorts"],
+    "tags": ["PISA 2025", "Education", "Our World in Data", "OECD", "Data Visualization", "MovingData", "Shorts"],
+    "category_id": "27"
+  },
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "OUR WORLD IN DATA · PISA 2025",
+    "hero_stat": "-28 pts",
+    "hero_sub": "READING DROP SINCE 2015",
+    "headline": "Global Teen Test Scores Hit All-Time Lows",
+    "accent": "amber"
+  },
+  "instagram": {
+    "caption": "760,000+ teenagers across 91 countries just took the world's biggest education exam — and OECD scores hit their lowest levels ever recorded.\n\n• Reading dropped 28 points since 2015 (~1.5 years of learning lost)\n• Math dropped 22 points since 2015 (over 1 year lost)\n• 1 in 5 OECD teens now struggle across reading, math, AND science\n• In the US, 35% scored below baseline math proficiency vs. 8% top performers\n\nWhat's the biggest cause — smartphones, AI, or school systems? Drop your take below!",
+    "hashtags": ["#Education", "#PISA2025", "#DataVisualization", "#OurWorldInData", "#MovingData", "#Reels", "#Infographics"]
+  },
+  "scenes": [
+    {
+      "type": "title",
+      "accent": "amber",
+      "eyebrow": "OUR WORLD IN DATA  ·  PISA 2025",
+      "headline_lines": ["Global Teen", "Test Scores Hit", "All-Time Lows"],
+      "pills": [
+        "760,000+ Students Tested",
+        "91 Countries & Economies",
+        "Reading: 461 (Record Low)",
+        "Math: 463 (Record Low)"
+      ],
+      "summary_label": "THE HEADLINE",
+      "summary": "OECD averages for reading, math, and science all fell to their lowest levels ever recorded by PISA.",
+      "narration": "Over 760,000 fifteen-year-olds across 91 countries just took the world's biggest education test. And Our World in Data's new PISA 2025 update shows scores hitting all-time lows."
+    },
+    {
+      "type": "dual_lines",
+      "accent": "neg",
+      "eyebrow": "OECD AVERAGES · 2015 TO 2025",
+      "title": "A Decade-Long Slide Across Subjects",
+      "panels": [
+        {
+          "title": "Reading & Math (OECD Average Score)",
+          "x_labels": ["2015", "2018", "2022", "2025"],
+          "y_min": 450,
+          "y_max": 502,
+          "y_ticks": [455, 470, 485, 500],
+          "y_suffix": "",
+          "series": [
+            {"color": "neg", "values": [489, 487, 476, 461], "pill": "Reading: 489 -> 461 (-28)"},
+            {"color": "blue", "values": [485, 489, 472, 463], "pill": "Math: 485 -> 463 (-22)"}
+          ]
+        },
+        {
+          "title": "Science Held Steadier, Still At Record Low",
+          "x_labels": ["2015", "2018", "2022", "2025"],
+          "y_min": 450,
+          "y_max": 502,
+          "y_ticks": [455, 470, 485, 500],
+          "y_suffix": "",
+          "series": [
+            {"color": "pos", "values": [493, 489, 485, 482], "pill": "Science: 493 -> 482 (-11)"},
+            {"color": "amber", "values": [489, 487, 476, 461], "pill": "Reading vs. Science Gap"}
+          ]
+        }
+      ],
+      "summary_label": "WHAT 20 POINTS MEANS",
+      "summary": "According to the OECD, a 20-point drop equals roughly ONE FULL YEAR of lost schooling.",
+      "narration": "Between 2015 and 2025, OECD reading scores plunged 28 points, and math fell 22 points. Since 20 points equals roughly one year of schooling, that's over a full year of learning lost."
+    },
+    {
+      "type": "stacked_bars",
+      "accent": "blue",
+      "eyebrow": "PROFICIENCY BREAKDOWN · PISA 2025",
+      "title": "Where Students Stand Today",
+      "legend": [
+        ["neg", "Below Baseline"],
+        ["neutral", "Mid-Level"],
+        ["pos", "Top Performers"]
+      ],
+      "bars": [
+        {"name": "US Math Proficiency", "sub": "NCES PISA 2025 · 15-year-olds", "neg": 35, "mid": 57, "pos": 8},
+        {"name": "Scotland Math", "sub": "National PISA 2025 Report", "neg": 32, "mid": 61, "pos": 7},
+        {"name": "Scotland Science", "sub": "National PISA 2025 Report", "neg": 21, "mid": 71, "pos": 8},
+        {"name": "OECD All-3 Low Perf.", "sub": "Low in Reading, Math & Science", "neg": 20, "mid": 80, "pos": 0}
+      ],
+      "summary_label": "THE PROFICIENCY GAP",
+      "summary": "In the US, 35% of 15-year-olds scored below baseline math proficiency — vs. just 8% at the top.",
+      "narration": "Look at proficiency levels. In the United States, 35 percent of 15-year-olds scored below baseline math proficiency, while just 8 percent reached the top tier."
+    },
+    {
+      "type": "donut_and_cards",
+      "accent": "neg",
+      "eyebrow": "STRUGGLING ACROSS THE BOARD · OECD",
+      "title": "1 in 5 Teens Struggle in All 3 Subjects",
+      "donut_subtitle": "OECD 15-year-olds scoring below baseline in Reading, Math & Science",
+      "center_pct": 20,
+      "center_label": "LOW IN ALL 3",
+      "slices": [
+        {"label": "Low in all 3 (2025)", "pct": 20, "color": "neg"},
+        {"label": "Baseline+ in at least 1", "pct": 80, "color": "blue"}
+      ],
+      "mini_cards": [
+        {"stat": "16 -> 20%", "color": "neg", "text": "Jump in OECD students low in all 3 subjects since 2022"},
+        {"stat": "502 vs 482", "color": "pos", "text": "US beat the OECD average in Science (502) and Reading (490)"}
+      ],
+      "summary_label": "NOT EVERY COUNTRY FELL",
+      "summary": "Singapore and China led all 3 subjects — while Turkiye surged +18 pts in Science since 2022.",
+      "narration": "Across the OECD, nearly 1 in 5 teens now score below baseline in all three subjects, up from 16 percent in 2022. Yet Singapore and China still topped the charts, and Turkiye surged 18 points in science."
+    },
+    {
+      "type": "recap_cta",
+      "accent": "amber",
+      "eyebrow": "THE BOTTOM LINE · PISA 2025",
+      "title": "Education Is At a Turning Point",
+      "recap": [
+        {"stat": "-28 pts", "color": "neg", "text": "OECD reading drop since 2015 — nearly 1.5 years of schooling"},
+        {"stat": "1 in 5", "color": "blue", "text": "OECD teens now low performers in reading, math, and science"},
+        {"stat": "91", "color": "amber", "text": "Countries tested — including Kenya, Rwanda, and Armenia for the first time"}
+      ],
+      "cta_label": "WHAT DO YOU THINK?",
+      "cta_text": "What's driving the drop — smartphones, AI, or school systems? Comment below!",
+      "narration": "So what's behind the global slide — smartphones, AI shortcuts, or broken school systems? Drop your take in the comments, and follow MovingData for more."
+    }
+  ]
+}
