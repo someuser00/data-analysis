@@ -1,17 +1,13 @@
 #!/usr/bin/env python3
 """
-MovingData — Zero-Touch Daily Publisher (runs at 4:00 PM IST / 10:30 UTC via GitHub Actions)
+MovingData — Zero-Touch Daily Publisher (4:00 PM IST / 10:30 UTC via GitHub Actions)
 
-Workflow:
-  1. Reads `published_log.json` to see which episode slugs have already been uploaded.
-  2. Picks the next unpublished spec in `episodes/*.json` (sorted alphabetically).
-     - Optional: if the queue is empty and GEMINI_API_KEY is set, fetches the latest
-       unpublished Our World in Data insight from https://ourworldindata.org/atom.xml
-       and generates a new episode spec automatically.
-  3. Renders the 1080x1920 MP4 + thumbnail + metadata via `render_short.py`.
-  4. Uploads to YouTube via `upload_to_youtube.py` (using YOUTUBE_* secrets).
-  5. Optionally uploads to Instagram Reels if INSTAGRAM_ACCESS_TOKEN & INSTAGRAM_USER_ID are set.
-  6. Records the published episode in `published_log.json` so it is never duplicated.
+Tracks YouTube and Instagram publish status independently per episode in `published_log.json`
+so a failure on one platform NEVER causes a duplicate upload on the other.
+
+For Instagram Reels, stages the MP4 + 1080x1920 cover thumbnail as assets on a rolling
+`media-staging` GitHub Release (when GH_TOKEN + GITHUB_REPOSITORY are available) to provide
+Meta's Graph API with fast, reliable public HTTPS `video_url` and `cover_url` links.
 """
 
 from __future__ import annotations
@@ -44,20 +40,32 @@ def save_log(data: dict):
     LOG_FILE.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
-def pick_next_queued_episode(published: dict) -> Path | None:
+def _needs_publish(entry: dict | None, ig_enabled: bool) -> bool:
+    if not entry:
+        return True
+    # Backward compat: old entries without explicit youtube/instagram booleans count as fully done
+    if "youtube" not in entry and "instagram" not in entry:
+        return False
+    if not entry.get("youtube", False):
+        return True
+    if ig_enabled and not entry.get("instagram", False):
+        return True
+    return False
+
+
+def pick_next_queued_episode(published: dict, ig_enabled: bool) -> Path | None:
     for spec_path in sorted(EPISODES_DIR.glob("*.json")):
         try:
             spec = json.loads(spec_path.read_text(encoding="utf-8"))
         except Exception:
             continue
         slug = spec.get("slug", spec_path.stem)
-        if slug not in published:
+        if _needs_publish(published.get(slug), ig_enabled):
             return spec_path
     return None
 
 
 def auto_generate_from_owid_rss(published: dict) -> Path | None:
-    """If queue is empty and GEMINI_API_KEY is set, generate a new episode from OWID's latest RSS feed."""
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         return None
@@ -118,6 +126,35 @@ def auto_generate_from_owid_rss(published: dict) -> Path | None:
     return out_spec
 
 
+def stage_assets_on_github_release(video_path: Path, thumb_path: Path) -> tuple[str | None, str | None]:
+    """Upload MP4 + thumbnail to a rolling `media-staging` GitHub Release to get public HTTPS URLs for Instagram."""
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    gh_token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if not repo or not gh_token:
+        return None, None
+
+    tag = "media-staging"
+    env = {**os.environ, "GH_TOKEN": gh_token}
+    # Ensure release exists
+    check = subprocess.run(["gh", "release", "view", tag, "--repo", repo], env=env, capture_output=True)
+    if check.returncode != 0:
+        subprocess.run(
+            ["gh", "release", "create", tag, "--repo", repo, "--title", "Media Staging (Instagram Reels)", "--notes", "Automated public HTTPS staging for MovingData Reels & thumbnails."],
+            env=env,
+            check=True,
+        )
+
+    files = [str(video_path)]
+    if thumb_path.exists():
+        files.append(str(thumb_path))
+    subprocess.run(["gh", "release", "upload", tag, *files, "--repo", repo, "--clobber"], env=env, check=True)
+
+    video_url = f"https://github.com/{repo}/releases/download/{tag}/{video_path.name}"
+    cover_url = f"https://github.com/{repo}/releases/download/{tag}/{thumb_path.name}" if thumb_path.exists() else None
+    print(f"Staged public HTTPS URLs for Instagram:\n  video_url: {video_url}\n  cover_url: {cover_url}")
+    return video_url, cover_url
+
+
 def run_cmd(cmd: list[str]):
     print(f"+ {' '.join(cmd)}")
     subprocess.run(cmd, cwd=str(ROOT), check=True)
@@ -129,10 +166,11 @@ def main():
     parser.add_argument("--dry-run", action="store_true", help="Render and validate without uploading")
     args = parser.parse_args()
 
+    ig_enabled = bool(os.environ.get("INSTAGRAM_ACCESS_TOKEN") and os.environ.get("INSTAGRAM_USER_ID"))
     log = load_log()
     published = log.setdefault("published", {})
 
-    spec_path = pick_next_queued_episode(published)
+    spec_path = pick_next_queued_episode(published, ig_enabled)
     if spec_path is None:
         spec_path = auto_generate_from_owid_rss(published)
 
@@ -144,40 +182,56 @@ def main():
     slug = spec.get("slug", spec_path.stem)
     video_path = OUTPUT_DIR / f"{slug}.mp4"
     thumb_path = OUTPUT_DIR / f"{slug}_thumbnail.jpg"
+    entry = published.get(slug, {
+        "spec": str(spec_path.relative_to(ROOT)),
+        "privacy": args.privacy,
+        "youtube": False,
+        "instagram": False,
+    })
 
-    print(f"=== Daily MovingData Pipeline: {slug} ===")
+    print(f"=== Daily MovingData Pipeline: {slug} (yt_done={entry.get('youtube')}, ig_done={entry.get('instagram')}) ===")
     run_cmd([sys.executable, "render_short.py", "--spec", str(spec_path)])
 
-    yt_cmd = [
-        sys.executable,
-        "upload_to_youtube.py",
-        "--spec", str(spec_path),
-        "--video", str(video_path),
-        "--thumbnail", str(thumb_path),
-        "--privacy", args.privacy,
-    ]
-    if args.dry_run:
-        yt_cmd.append("--dry-run")
-    run_cmd(yt_cmd)
-
-    # Optional Instagram Reels publish if credentials are configured
-    if not args.dry_run and os.environ.get("INSTAGRAM_ACCESS_TOKEN") and os.environ.get("INSTAGRAM_USER_ID"):
-        ig_cmd = [
+    # 1. YouTube Shorts upload (skipped if already uploaded)
+    if not entry.get("youtube", False):
+        yt_cmd = [
             sys.executable,
-            "upload_to_instagram.py",
+            "upload_to_youtube.py",
             "--spec", str(spec_path),
             "--video", str(video_path),
+            "--thumbnail", str(thumb_path),
+            "--privacy", args.privacy,
         ]
-        run_cmd(ig_cmd)
+        if args.dry_run:
+            yt_cmd.append("--dry-run")
+        run_cmd(yt_cmd)
+        if not args.dry_run:
+            entry["youtube"] = True
+            entry["published_at_utc"] = dt.datetime.now(dt.timezone.utc).isoformat()
+            published[slug] = entry
+            save_log(log)
+            print(f"Recorded YouTube publish for {slug} in {LOG_FILE}.")
+    else:
+        print(f"Skipping YouTube — {slug} already published to YouTube.")
 
-    if not args.dry_run:
-        published[slug] = {
-            "spec": str(spec_path.relative_to(ROOT)),
-            "privacy": args.privacy,
-            "published_at_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
-        }
+    # 2. Instagram Reels upload (uses public HTTPS GitHub Release URLs + custom cover thumbnail!)
+    if not args.dry_run and ig_enabled and not entry.get("instagram", False):
+        video_url, cover_url = stage_assets_on_github_release(video_path, thumb_path)
+        ig_cmd = [sys.executable, "upload_to_instagram.py", "--spec", str(spec_path)]
+        if video_url:
+            ig_cmd += ["--video-url", video_url]
+            if cover_url:
+                ig_cmd += ["--cover-url", cover_url]
+        else:
+            ig_cmd += ["--video", str(video_path)]
+        run_cmd(ig_cmd)
+        entry["instagram"] = True
+        entry["published_at_utc"] = dt.datetime.now(dt.timezone.utc).isoformat()
+        published[slug] = entry
         save_log(log)
-        print(f"Updated {LOG_FILE} with {slug}.")
+        print(f"Recorded Instagram publish for {slug} in {LOG_FILE}.")
+    elif entry.get("instagram", False):
+        print(f"Skipping Instagram — {slug} already published to Instagram.")
 
 
 if __name__ == "__main__":

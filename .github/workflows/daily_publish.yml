@@ -46,6 +46,7 @@ jobs:
 
       - name: Render & Upload Today's MovingData Short
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
@@ -73,7 +74,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Commit published_log.json (and any auto-generated spec)
-        if: inputs.dry_run != true
+        if: always() && inputs.dry_run != true
         run: |
           git config user.name "movingdata-bot"
           git config user.email "movingdata-bot@users.noreply.github.com"

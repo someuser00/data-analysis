@@ -831,7 +831,7 @@ def main():
 
     print(f"=== Rendering MovingData Short: {slug} ===")
     print("1/3 Building studio audio mix (neural voiceover + ambient music + transition SFX)...")
-    sample_rate = 44100
+    sample_rate = 48000
     master_audio, timings, total_dur = build_master_audio_and_timings(spec, audio_dir, sample_rate)
     total_frames = int(math.ceil(total_dur * FPS))
     print(f"    Total synced duration: {total_dur:.2f}s ({total_frames} frames @ {FPS}fps)")

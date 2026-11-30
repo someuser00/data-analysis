@@ -129,14 +129,18 @@ def create_reel_container(
     if video_url:
         params["video_url"] = video_url
         resp = requests.post(f"{GRAPH_API}/{ig_user_id}/media", data=params, timeout=60)
-        resp.raise_for_status()
+        if not resp.ok:
+            print(f"Meta container error ({resp.status_code}): {resp.text}")
+            resp.raise_for_status()
         return resp.json()["id"]
 
     # Local MP4 via Meta's official Resumable Upload API
     assert video_path is not None
     params["upload_type"] = "resumable"
     init_resp = requests.post(f"{GRAPH_API}/{ig_user_id}/media", data=params, timeout=60)
-    init_resp.raise_for_status()
+    if not init_resp.ok:
+        print(f"Meta init error ({init_resp.status_code}): {init_resp.text}")
+        init_resp.raise_for_status()
     init_data = init_resp.json()
     container_id = init_data["id"]
     upload_uri = init_data["uri"]
@@ -150,6 +154,7 @@ def create_reel_container(
             "Authorization": f"OAuth {access_token}",
             "offset": "0",
             "file_size": str(file_size),
+            "Content-Type": "application/octet-stream",
         },
         data=video_bytes,
         timeout=300,
