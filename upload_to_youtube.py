@@ -32,6 +32,20 @@ SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
 DEFAULT_CREDS_DIR = Path(__file__).resolve().parent / "credentials"
 
 
+def sanitize_youtube_text(text: str) -> str:
+    """YouTube Data API v3 rejects '<' and '>' in video titles and descriptions."""
+    return text.replace(">", "over ").replace("<", "under ")
+
+
+def resolve_cred_path(explicit: str | None, candidates: list[Path]) -> Path:
+    if explicit:
+        return Path(explicit).expanduser().resolve()
+    for p in candidates:
+        if p.exists():
+            return p
+    return candidates[0]
+
+
 def get_credentials(client_secrets: Path, token_file: Path) -> Credentials:
     # 1. Headless / CI mode via environment variables
     env_cid = os.environ.get("YOUTUBE_CLIENT_ID")
@@ -61,12 +75,10 @@ def get_credentials(client_secrets: Path, token_file: Path) -> Credentials:
             if not client_secrets.exists():
                 sys.exit(
                     f"Missing {client_secrets}.\n"
-                    "Download OAuth Desktop Client credentials from Google Cloud Console\n"
-                    "(APIs & Services -> Credentials -> Create OAuth Client ID -> Desktop app)\n"
-                    f"and save them to: {client_secrets}"
+                    "Place youtube_client_secret.json (or token.json) in ./credentials/ and re-run."
                 )
             flow = InstalledAppFlow.from_client_secrets_file(str(client_secrets), SCOPES)
-            creds = flow.run_local_server(port=0)
+            creds = flow.run_local_server(port=0, access_type="offline", prompt="consent")
 
         token_file.parent.mkdir(parents=True, exist_ok=True)
         token_file.write_text(creds.to_json(), encoding="utf-8")
@@ -97,8 +109,8 @@ def upload_short(
 
     body = {
         "snippet": {
-            "title": title[:100],
-            "description": description[:5000],
+            "title": sanitize_youtube_text(title)[:100],
+            "description": sanitize_youtube_text(description)[:5000],
             "tags": tags,
             "categoryId": category_id,
         },
@@ -141,8 +153,9 @@ def main():
     parser.add_argument("--thumbnail", default=None, help="Optional JPEG/PNG thumbnail (defaults to <video_stem>_thumbnail.jpg)")
     parser.add_argument("--privacy", choices=["private", "unlisted", "public"], default="private", help="Video privacy (default: private)")
     parser.add_argument("--publish-at", default=None, help="Optional ISO-8601 UTC scheduled publish time (forces private until scheduled)")
-    parser.add_argument("--client-secrets", default=str(DEFAULT_CREDS_DIR / "client_secrets.json"))
-    parser.add_argument("--token-file", default=str(DEFAULT_CREDS_DIR / "youtube_token.json"))
+    parser.add_argument("--client-secrets", default=None, help="Path to youtube_client_secret.json")
+    parser.add_argument("--token-file", default=None, help="Path to saved OAuth token.json")
+    parser.add_argument("--dry-run", action="store_true", help="Validate spec, files, and sanitized payload without uploading")
     args = parser.parse_args()
 
     spec = json.loads(Path(args.spec).read_text(encoding="utf-8"))
@@ -158,16 +171,45 @@ def main():
 
     yt = spec.get("youtube", {})
     hashtags = " ".join(yt.get("hashtags", ["#Shorts", "#MovingData"]))
-    description = f"{yt.get('description', '').strip()}\n\n{hashtags}".strip()
+    title = sanitize_youtube_text(yt.get("title", f"{spec.get('slug', 'MovingData')} #shorts"))[:100]
+    description = sanitize_youtube_text(f"{yt.get('description', '').strip()}\n\n{hashtags}".strip())[:5000]
 
-    creds = get_credentials(Path(args.client_secrets), Path(args.token_file))
+    upload_dir = Path("/home/antigravity/upload")
+    client_secrets = resolve_cred_path(
+        args.client_secrets,
+        [
+            DEFAULT_CREDS_DIR / "youtube_client_secret.json",
+            DEFAULT_CREDS_DIR / "client_secrets.json",
+            upload_dir / "youtube_client_secret.json",
+        ],
+    )
+    token_file = resolve_cred_path(
+        args.token_file,
+        [
+            DEFAULT_CREDS_DIR / "token.json",
+            DEFAULT_CREDS_DIR / "youtube_token.json",
+            upload_dir / "token.json",
+        ],
+    )
+
+    if args.dry_run:
+        print("=== DRY RUN OK ===")
+        print(f"Video:          {video_path} ({video_path.stat().st_size / (1024 * 1024):.2f} MB)")
+        print(f"Thumbnail:      {thumb_path if thumb_path else 'None'}")
+        print(f"Title ({len(title)}ch):   {title}")
+        print(f"Privacy:        {'private (scheduled ' + args.publish_at + ')' if args.publish_at else args.privacy}")
+        print(f"Client secrets: {client_secrets} (exists={client_secrets.exists()})")
+        print(f"Token file:     {token_file} (exists={token_file.exists()})")
+        return
+
+    creds = get_credentials(client_secrets, token_file)
     upload_short(
         video_path=video_path,
         thumbnail_path=thumb_path,
-        title=yt.get("title", f"{spec.get('slug', 'MovingData')} #shorts"),
+        title=title,
         description=description,
         tags=yt.get("tags", ["MovingData", "DataVisualization", "Shorts"]),
-        category_id=str(yt.get("category_id", "28")),
+        category_id=str(yt.get("category_id", "27")),
         privacy=args.privacy,
         publish_at=args.publish_at,
         creds=creds,
