@@ -77,6 +77,7 @@ def get_credentials(client_secrets: Path, token_file: Path) -> Credentials:
 
 def upload_short(
     video_path: Path,
+    thumbnail_path: Path | None,
     title: str,
     description: str,
     tags: list[str],
@@ -116,6 +117,18 @@ def upload_short(
 
     video_id = response["id"]
     print(f"Uploaded! Video ID: {video_id}")
+
+    if thumbnail_path and thumbnail_path.exists():
+        try:
+            mime = "image/jpeg" if thumbnail_path.suffix.lower() in (".jpg", ".jpeg") else "image/png"
+            youtube.thumbnails().set(
+                videoId=video_id,
+                media_body=MediaFileUpload(str(thumbnail_path), mimetype=mime),
+            ).execute()
+            print(f"Uploaded custom thumbnail: {thumbnail_path.name}")
+        except Exception as exc:
+            print(f"Warning: could not set custom thumbnail (verify channel phone in YouTube Studio): {exc}")
+
     print(f"YouTube Shorts URL: https://youtube.com/shorts/{video_id}")
     print(f"Studio Edit URL:    https://studio.youtube.com/video/{video_id}/edit")
     return video_id
@@ -125,6 +138,7 @@ def main():
     parser = argparse.ArgumentParser(description="Upload a rendered MovingData Short to YouTube.")
     parser.add_argument("--spec", required=True, help="Episode JSON spec with youtube metadata")
     parser.add_argument("--video", required=True, help="Path to rendered MP4 file")
+    parser.add_argument("--thumbnail", default=None, help="Optional JPEG/PNG thumbnail (defaults to <video_stem>_thumbnail.jpg)")
     parser.add_argument("--privacy", choices=["private", "unlisted", "public"], default="private", help="Video privacy (default: private)")
     parser.add_argument("--publish-at", default=None, help="Optional ISO-8601 UTC scheduled publish time (forces private until scheduled)")
     parser.add_argument("--client-secrets", default=str(DEFAULT_CREDS_DIR / "client_secrets.json"))
@@ -136,6 +150,12 @@ def main():
     if not video_path.exists():
         sys.exit(f"Video file not found: {video_path}")
 
+    if args.thumbnail:
+        thumb_path = Path(args.thumbnail).resolve()
+    else:
+        auto_thumb = video_path.with_name(f"{video_path.stem}_thumbnail.jpg")
+        thumb_path = auto_thumb if auto_thumb.exists() else None
+
     yt = spec.get("youtube", {})
     hashtags = " ".join(yt.get("hashtags", ["#Shorts", "#MovingData"]))
     description = f"{yt.get('description', '').strip()}\n\n{hashtags}".strip()
@@ -143,6 +163,7 @@ def main():
     creds = get_credentials(Path(args.client_secrets), Path(args.token_file))
     upload_short(
         video_path=video_path,
+        thumbnail_path=thumb_path,
         title=yt.get("title", f"{spec.get('slug', 'MovingData')} #shorts"),
         description=description,
         tags=yt.get("tags", ["MovingData", "DataVisualization", "Shorts"]),

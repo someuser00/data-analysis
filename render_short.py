@@ -677,25 +677,108 @@ SCENE_RENDERERS = {
 
 
 # ---------------------------------------------------------------------------
+# High-CTR Vertical Thumbnail Generator (1080x1920, 1:1 center-crop safe for IG)
+# ---------------------------------------------------------------------------
+def render_thumbnail(spec: dict, out_video: Path) -> Path:
+    """Generate a bold 1080x1920 JPEG thumbnail (<2MB) safe for both Shorts & IG Reels."""
+    thumb_path = out_video.with_name(f"{out_video.stem}_thumbnail.jpg")
+    th = spec.get("thumbnail", {})
+    title_sc = next((s for s in spec["scenes"] if s["type"] == "title"), spec["scenes"][0])
+
+    accent = resolve_color(th.get("accent", title_sc.get("accent", "neg")))
+    hero_stat = th.get("hero_stat", "73%")
+    hero_sub = th.get("hero_sub", "CONCERNED ABOUT AI")
+    headline = th.get("headline", " ".join(title_sc.get("headline_lines", ["MovingData"])))
+    kicker = th.get("kicker", "OUR WORLD IN DATA · 2026")
+    brand = th.get("brand", "MOVINGDATA")
+
+    img = build_base_background()
+    draw = ImageDraw.Draw(img)
+
+    # Bold top & bottom accent bars
+    draw.rectangle((0, 0, WIDTH, 16), fill=accent)
+    draw.rectangle((0, HEIGHT - 16, WIDTH, HEIGHT), fill=accent)
+
+    # Center-safe card (y: 410..1510 -> fits cleanly inside Instagram's 1080x1080 grid crop!)
+    cx0, cy0, cx1, cy1 = 72, 410, WIDTH - 72, 1510
+    draw_rounded_rect(draw, (cx0, cy0, cx1, cy1), radius=34, fill=CARD_BG, outline=accent, width=5)
+
+    # Top brand & kicker pills inside safe square
+    f_mono = get_font(FONT_MONO, 26)
+    draw_pill(draw, cx0 + 44, cy0 + 46, brand, bg=accent, fg=TEXT_PRIMARY, font=f_mono, pad_x=24, pad_y=12)
+    draw.text((cx0 + 44, cy0 + 124), kicker, font=get_font(FONT_MONO, 24), fill=PALETTE["amber"])
+
+    # Giant Hero Stat
+    f_stat = get_font(FONT_BOLD, 210)
+    sb = draw.textbbox((0, 0), hero_stat, font=f_stat)
+    sw = sb[2] - sb[0]
+    draw.text(((WIDTH - sw) // 2, cy0 + 185), hero_stat, font=f_stat, fill=accent)
+
+    # Hero Stat Subtitle Pill
+    f_hsub = get_font(FONT_BOLD, 34)
+    hsb = draw.textbbox((0, 0), hero_sub, font=f_hsub)
+    hsw = hsb[2] - hsb[0]
+    draw_pill(
+        draw,
+        (WIDTH - hsw - 56) // 2,
+        cy0 + 435,
+        hero_sub,
+        bg=(48, 22, 38),
+        fg=TEXT_PRIMARY,
+        font=f_hsub,
+        pad_x=28,
+        pad_y=14,
+    )
+
+    # Divider line
+    draw_rounded_rect(draw, (cx0 + 44, cy0 + 545, cx1 - 44, cy0 + 553), radius=4, fill=CARD_BORDER)
+
+    # Big bold wrapped headline
+    f_head = get_font(FONT_BOLD, 76)
+    lines = wrap_text(draw, headline, f_head, (cx1 - cx0) - 88)
+    hy = cy0 + 595
+    for i, ln in enumerate(lines[:3]):
+        lb = draw.textbbox((0, 0), ln, font=f_head)
+        lw = lb[2] - lb[0]
+        draw.text(((WIDTH - lw) // 2, hy + i * 94), ln, font=f_head, fill=TEXT_PRIMARY)
+
+    # Bottom footer inside card
+    footer_txt = spec.get("source_footer", "Source: Our World in Data")
+    f_foot = get_font(FONT_REGULAR, 24)
+    fb = draw.textbbox((0, 0), footer_txt, font=f_foot)
+    draw.text(((WIDTH - (fb[2] - fb[0])) // 2, cy1 - 74), footer_txt, font=f_foot, fill=TEXT_SECONDARY)
+
+    img.save(thumb_path, format="JPEG", quality=92, optimize=True)
+    return thumb_path
+
+
+# ---------------------------------------------------------------------------
 # Main CLI Pipeline
 # ---------------------------------------------------------------------------
 def write_metadata_file(spec: dict, out_video: Path):
     meta_path = out_video.with_name(f"{out_video.stem}_metadata.txt")
     yt = spec.get("youtube", {})
-    tags = " ".join(yt.get("hashtags", ["#Shorts", "#MovingData"]))
+    ig = spec.get("instagram", {})
+    yt_tags = " ".join(yt.get("hashtags", ["#Shorts", "#MovingData"]))
+    ig_tags = " ".join(ig.get("hashtags", ["#Reels", "#DataVisualization", "#MovingData"]))
+    ig_caption = ig.get("caption", yt.get("description", "")).strip()
     content = (
+        f"=== YOUTUBE SHORTS ===\n"
         f"TITLE:\n{yt.get('title', spec.get('slug', 'MovingData Short'))}\n\n"
-        f"DESCRIPTION:\n{yt.get('description', '').strip()}\n\n{tags}\n"
+        f"DESCRIPTION:\n{yt.get('description', '').strip()}\n\n{yt_tags}\n\n"
+        f"=== INSTAGRAM REELS ===\n"
+        f"CAPTION:\n{ig_caption}\n\n{ig_tags}\n"
     )
     meta_path.write_text(content, encoding="utf-8")
     return meta_path
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Render a MovingData YouTube Short from a JSON episode spec.")
+    parser = argparse.ArgumentParser(description="Render a MovingData YouTube Short / IG Reel from a JSON episode spec.")
     parser.add_argument("--spec", required=True, help="Path to episode JSON spec (e.g. episodes/ep01_ai_sentiment.json)")
     parser.add_argument("--out", default=None, help="Optional output MP4 path (defaults to output/<slug>.mp4)")
     parser.add_argument("--force-tts", action="store_true", help="Re-generate TTS clips even if cached")
+    parser.add_argument("--thumbnail-only", action="store_true", help="Only render the 1080x1920 JPEG thumbnail and metadata")
     args = parser.parse_args()
 
     spec_path = Path(args.spec).resolve()
@@ -707,6 +790,13 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
     out_video = Path(args.out).resolve() if args.out else (out_dir / f"{slug}.mp4")
     audio_dir = out_dir / "voice_cache" / slug
+
+    thumb_path = render_thumbnail(spec, out_video)
+    meta_path = write_metadata_file(spec, out_video)
+    print(f"Generated thumbnail: {thumb_path} ({os.path.getsize(thumb_path) / 1024:.0f} KB)")
+    if args.thumbnail_only:
+        print(f"Generated metadata:  {meta_path}")
+        return
 
     if args.force_tts and audio_dir.exists():
         for f in audio_dir.glob("*.mp3"):
@@ -782,10 +872,10 @@ def main():
         container.mux(pkt)
 
     container.close()
-    meta_path = write_metadata_file(spec, out_video)
     size_mb = os.path.getsize(out_video) / (1024 * 1024)
-    print(f"Done! Video: {out_video} ({size_mb:.2f} MB, {total_dur:.1f}s)")
-    print(f"      Metadata: {meta_path}")
+    print(f"Done! Video:     {out_video} ({size_mb:.2f} MB, {total_dur:.1f}s)")
+    print(f"      Thumbnail: {thumb_path}")
+    print(f"      Metadata:  {meta_path}")
 
 
 if __name__ == "__main__":

@@ -11,6 +11,18 @@
     "tags": ["AI", "Artificial Intelligence", "Our World in Data", "Data Visualization", "Public Opinion", "MovingData", "Shorts"],
     "category_id": "28"
   },
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "OUR WORLD IN DATA · 2026 POLLS",
+    "hero_stat": "73%",
+    "hero_sub": "WORRY ABOUT AI SURVIVAL RISK",
+    "headline": "How Do Americans Really Feel About AI?",
+    "accent": "neg"
+  },
+  "instagram": {
+    "caption": "Everyone online is hyping up AI — so how do regular Americans actually feel?\n\nOur World in Data combined four major 2026 probability-sample US surveys (Pew, Gallup/Bentley, Quinnipiac, and ABC/WaPo/Ipsos), and negative views win in every single one:\n\n• 52% more concerned vs. 9% more excited (Pew — >5:1 ratio)\n• Democrats jumped +25 pts since 2021, overtaking Republicans\n• 73% worry future AI could threaten human survival (Quinnipiac)\n• 17% call AI 'extremely bad' for society vs. 2% 'extremely good' (Ipsos)\n\nAre you excited or concerned about AI? Drop your take below!",
+    "hashtags": ["#AI", "#DataVisualization", "#OurWorldInData", "#MovingData", "#TechTrends", "#Reels", "#Infographics"]
+  },
   "scenes": [
     {
       "type": "title",
