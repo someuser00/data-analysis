@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — MovingData Pipeline</title>
+  <style>
+    :root {
+      --bg: #0a0f1c;
+      --card: #162036;
+      --border: #2d3e5f;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 56px 24px;
+    }
+    h1 { font-size: 2.2rem; margin: 0 0 8px; }
+    .updated { color: var(--muted); font-size: 0.95rem; margin-bottom: 32px; }
+    h2 { font-size: 1.3rem; margin-top: 32px; color: var(--text); }
+    p, li { color: var(--muted); font-size: 1rem; }
+    ul { padding-left: 20px; }
+    li { margin-bottom: 8px; }
+    a { color: var(--amber); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 32px;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <p><a href="./">&larr; Back to MovingData Pipeline</a></p>
+    <div class="card">
+      <h1>Privacy Policy</h1>
+      <p class="updated">Last updated: November 30, 2026</p>
+
+      <p>
+        This Privacy Policy explains how <strong>MovingData Pipeline</strong> ("the App", operated by
+        Shikhar) collects, uses, stores, and protects information when interacting with Google
+        APIs, specifically the YouTube Data API v3.
+      </p>
+
+      <h2>1. Data We Access &amp; Collect</h2>
+      <p>
+        MovingData Pipeline is a single-creator publishing automation tool. When you authorize the
+        App via Google OAuth 2.0, it requests only the minimum required scope:
+      </p>
+      <ul>
+        <li>
+          <strong><code>https://www.googleapis.com/auth/youtube.upload</code></strong>: Used
+          exclusively to upload rendered MP4 video files, video metadata (title, description, tags,
+          category, privacy status), and custom thumbnails to the YouTube channel you select during
+          consent.
+        </li>
+      </ul>
+      <p>
+        The App does <strong>not</strong> request read access to your private YouTube watch
+        history, subscriptions, comments, Gmail, Google Drive, or any other Google account data.
+        We do not collect personal information from external end users or website visitors.
+      </p>
+
+      <h2>2. How Data Is Used</h2>
+      <ul>
+        <li>OAuth access and refresh tokens are used strictly to authenticate automated video and thumbnail uploads to the authorized creator's own YouTube channel.</li>
+        <li>We never sell, rent, share, or transfer Google user data or OAuth tokens to any third party, advertiser, or data broker.</li>
+        <li>We do not use Google user data to train machine learning or AI models.</li>
+      </ul>
+
+      <h2>3. Data Storage &amp; Security</h2>
+      <p>
+        OAuth credentials (<code>token.json</code>) are stored exclusively on the creator's
+        private local machine and/or encrypted GitHub Actions Repository Secrets. Credentials are
+        excluded from version control via <code>.gitignore</code> and are transmitted only over
+        HTTPS directly to Google's official OAuth and YouTube API endpoints.
+      </p>
+
+      <h2>4. Data Retention &amp; Deletion (Revoking Access)</h2>
+      <p>
+        OAuth tokens are retained only for as long as the creator chooses to run the automated
+        publishing pipeline. You may revoke the App's access to your Google account at any time by:
+      </p>
+      <ul>
+        <li>Visiting your <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">Google Account Permissions</a> page and removing <strong>MovingData Pipeline</strong>.</li>
+        <li>Deleting the local <code>credentials/token.json</code> file and removing the corresponding GitHub Actions Secrets.</li>
+      </ul>
+
+      <h2>5. Google API Services User Data Policy</h2>
+      <p>
+        MovingData Pipeline's use and transfer of information received from Google APIs strictly
+        adheres to the
+        <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">
+          Google API Services User Data Policy
+        </a>, including the Limited Use requirements.
+      </p>
+
+      <h2>6. Contact</h2>
+      <p>
+        If you have questions about this Privacy Policy or wish to request data deletion, contact:
+        <a href="mailto:shikharbahraich@gmail.com">shikharbahraich@gmail.com</a>.
+      </p>
+    </div>
+  </main>
+</body>
+</html>

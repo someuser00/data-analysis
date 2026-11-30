@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MovingData Pipeline — Automated Data Visualization Shorts</title>
+  <style>
+    :root {
+      --bg: #0a0f1c;
+      --card: #162036;
+      --border: #2d3e5f;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f43f5e;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 64px 24px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(244, 63, 94, 0.16);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    h1 { font-size: 2.5rem; margin: 0 0 16px; line-height: 1.15; }
+    p { color: var(--muted); font-size: 1.05rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      margin-top: 28px;
+    }
+    .card h2 { margin-top: 0; font-size: 1.25rem; color: var(--text); }
+    ul { color: var(--muted); padding-left: 20px; }
+    li { margin-bottom: 8px; }
+    a { color: var(--amber); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <span class="badge">MOVINGDATA PIPELINE</span>
+    <h1>Automated Data Visualization Shorts</h1>
+    <p>
+      <strong>MovingData Pipeline</strong> is a creator publishing tool built to transform open,
+      verified global datasets (such as Our World in Data) into short-form vertical animated
+      educational videos and publish them to the <strong>MovingData</strong> YouTube channel.
+    </p>
+
+    <section class="card">
+      <h2>What MovingData Pipeline Does</h2>
+      <ul>
+        <li>Compiles verified public statistics into structured episode specifications.</li>
+        <li>Renders 1080&times;1920 vertical animated charts with synchronized voiceover, ambient music, and cover thumbnails.</li>
+        <li>Uses the official YouTube Data API v3 (<code>youtube.upload</code> scope) solely to upload rendered videos and thumbnails directly to the authenticated creator's YouTube channel.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Documentation &amp; Policies</h2>
+      <p>
+        Review our <a href="privacy.html">Privacy Policy</a> for complete details on how Google
+        OAuth permissions and user data are handled, or explore the source code on
+        <a href="https://github.com/someuser00/data-analysis">GitHub</a>.
+      </p>
+      <p>
+        Contact: <a href="mailto:shikharbahraich@gmail.com">shikharbahraich@gmail.com</a>
+      </p>
+    </section>
+
+    <footer>
+      <span>&copy; 2026 MovingData Pipeline</span>
+      <span><a href="privacy.html">Privacy Policy</a> &middot; <a href="https://github.com/someuser00/data-analysis">GitHub Repository</a></span>
+    </footer>
+  </main>
+</body>
+</html>
