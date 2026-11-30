@@ -63,37 +63,46 @@ def exchange_and_save_token(
     return payload
 
 
-def load_or_refresh_token(token_file: Path) -> tuple[str, str]:
-    """Load Instagram access_token & ig_user_id from env vars or saved JSON, auto-refreshing if near expiry."""
+def load_or_refresh_token(token_file: Path | None) -> tuple[str, str]:
+    """Load Instagram access_token & ig_user_id from env vars or saved JSON (supports never-expiring System User tokens)."""
     env_tok = os.environ.get("INSTAGRAM_ACCESS_TOKEN")
     env_uid = os.environ.get("INSTAGRAM_USER_ID")
     if env_tok and env_uid:
         return env_tok, env_uid
 
-    if not token_file.exists():
+    creds_dir = DEFAULT_TOKEN_FILE.parent
+    candidates = [token_file] if token_file else [
+        creds_dir / "instagram_config.json",
+        creds_dir / "instagram_token.json",
+        Path(__file__).resolve().parent / "instagram_config.json",
+    ]
+    chosen = next((p for p in candidates if p and p.exists()), None)
+    if not chosen:
         sys.exit(
-            f"Missing {token_file}.\n"
-            "Run one-time token exchange first:\n"
-            "  python3 upload_to_instagram.py --exchange-token <SHORT_TOKEN> "
-            "--app-id <APP_ID> --app-secret <APP_SECRET> --ig-user-id <IG_USER_ID>"
+            f"Missing Instagram credentials ({creds_dir / 'instagram_config.json'} or {DEFAULT_TOKEN_FILE}).\n"
+            "Save your Meta System User token into credentials/instagram_config.json or run --exchange-token."
         )
 
-    data = json.loads(token_file.read_text(encoding="utf-8"))
-    now = int(time.time())
-    expires_at = int(data.get("expires_at", 0))
+    data = json.loads(chosen.read_text(encoding="utf-8"))
+    access_token = data.get("access_token") or data.get("system_user_token") or data.get("token")
+    ig_user_id = str(data.get("ig_user_id") or data.get("instagram_account_id") or data.get("instagram_user_id") or "")
+    if not access_token or not ig_user_id:
+        sys.exit(f"Found {chosen}, but expected access_token and ig_user_id/instagram_account_id fields.")
 
-    # Auto-refresh if within 10 days of expiry and app credentials are saved
-    if expires_at - now < 10 * 86400 and data.get("app_id") and data.get("app_secret"):
+    # Auto-refresh only for 60-day user tokens that carry expires_at (System User tokens do not expire)
+    expires_at = int(data.get("expires_at", 0) or 0)
+    if expires_at > 0 and expires_at - int(time.time()) < 10 * 86400 and data.get("app_id") and data.get("app_secret"):
         print("Instagram token is within 10 days of expiry — refreshing for another 60 days...")
         data = exchange_and_save_token(
-            short_token=data["access_token"],
+            short_token=access_token,
             app_id=data["app_id"],
             app_secret=data["app_secret"],
-            ig_user_id=data["ig_user_id"],
-            token_file=token_file,
+            ig_user_id=ig_user_id,
+            token_file=chosen,
         )
+        access_token = data["access_token"]
 
-    return data["access_token"], data["ig_user_id"]
+    return access_token, ig_user_id
 
 
 def create_reel_container(
@@ -185,7 +194,7 @@ def publish_container(ig_user_id: str, container_id: str, access_token: str) -> 
 
 def main():
     parser = argparse.ArgumentParser(description="Publish a MovingData Reel to Instagram via Graph API.")
-    parser.add_argument("--token-file", default=str(DEFAULT_TOKEN_FILE))
+    parser.add_argument("--token-file", default=None, help="Optional path to instagram_config.json or instagram_token.json")
 
     # One-time OAuth token exchange flags
     parser.add_argument("--exchange-token", default=None, help="Short-lived Meta token to exchange for a 60-day token")
@@ -201,12 +210,12 @@ def main():
     parser.add_argument("--thumb-offset", type=int, default=1500, help="Fallback frame offset in ms if --cover-url omitted (default: 1500)")
     args = parser.parse_args()
 
-    token_file = Path(args.token_file)
+    token_file = Path(args.token_file) if args.token_file else None
 
     if args.exchange_token:
         if not (args.app_id and args.app_secret and args.ig_user_id):
             sys.exit("--exchange-token requires --app-id, --app-secret, and --ig-user-id")
-        exchange_and_save_token(args.exchange_token, args.app_id, args.app_secret, args.ig_user_id, token_file)
+        exchange_and_save_token(args.exchange_token, args.app_id, args.app_secret, args.ig_user_id, token_file or DEFAULT_TOKEN_FILE)
         return
 
     if not args.spec or not (args.video or args.video_url):
