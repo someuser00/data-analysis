@@ -168,6 +168,13 @@ def main():
 
     ig_enabled = bool(os.environ.get("INSTAGRAM_ACCESS_TOKEN") and os.environ.get("INSTAGRAM_USER_ID"))
     log = load_log()
+    pause_until = log.get("pause_until_utc")
+    if pause_until and not args.dry_run:
+        now_utc = dt.datetime.now(dt.timezone.utc)
+        resume_dt = dt.datetime.fromisoformat(pause_until)
+        if now_utc < resume_dt:
+            print(f"Publishing paused until {pause_until} (current UTC: {now_utc.isoformat()}). Skipping today's upload.")
+            return
     published = log.setdefault("published", {})
 
     spec_path = pick_next_queued_episode(published, ig_enabled)
