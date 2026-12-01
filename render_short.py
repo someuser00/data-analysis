@@ -694,12 +694,163 @@ def render_recap_cta_scene(img: Image.Image, sc: dict, source_footer: str, lt: f
     draw_summary_box(draw, sc.get("cta_label", "JOIN THE DEBATE"), sc["cta_text"], resolve_color(sc.get("accent", "amber")), ease_out_cubic(seg_progress(lt, 1.4, 2.2)) * fade_out, y_top=1240)
 
 
+def _layout_territories(x0: float, y0: float, x1: float, y1: float, weights: list[float], horiz: bool = True) -> list[tuple[float, float, float, float]]:
+    """Stable recursive binary-split treemap so territory borders glide smoothly with zero jitter."""
+    n = len(weights)
+    if n == 0:
+        return []
+    if n == 1:
+        return [(x0, y0, x1, y1)]
+
+    total = sum(max(0.01, w) for w in weights)
+    # Fixed split topology by count guarantees 100% smooth, continuous border morphing with zero flips
+    split = 1 if n <= 3 else (n // 2)
+    w_a = sum(max(0.01, w) for w in weights[:split])
+    frac = clamp(w_a / total, 0.04, 0.96)
+
+    if horiz:
+        mx = x0 + (x1 - x0) * frac
+        return (
+            _layout_territories(x0, y0, mx, y1, weights[:split], not horiz)
+            + _layout_territories(mx, y0, x1, y1, weights[split:], not horiz)
+        )
+    my = y0 + (y1 - y0) * frac
+    return (
+        _layout_territories(x0, y0, x1, my, weights[:split], not horiz)
+        + _layout_territories(x0, my, x1, y1, weights[split:], not horiz)
+    )
+
+
+def render_territory_map_scene(img: Image.Image, sc: dict, source_footer: str, lt: float, dur: float, total_p: float):
+    """Animated time-series territory map where each entity's area smoothly morphs as % share changes."""
+    draw = ImageDraw.Draw(img)
+    fade_in = ease_out_cubic(seg_progress(lt, 0.0, 0.55))
+    fade_out = 1.0 - ease_in_out_cubic(seg_progress(lt, dur - 0.45, dur))
+    alpha = fade_in * fade_out
+
+    draw_chrome(draw, sc["eyebrow"], sc["title"], source_footer, alpha, total_p)
+
+    frames = sc["frames"]  # [{"label": "Aug 2025", "values": [73.3, 12.9, 1.9, 11.9]}, ...]
+    entities = sc["entities"]  # [{"name": "ChatGPT", "color": "pos"}, ...]
+    n_kf = len(frames)
+
+    # Animate smoothly across keyframes from 0.7s -> dur - 1.4s (brief hold at start & end)
+    t_anim = seg_progress(lt, 0.7, max(1.8, dur - 1.4))
+    exact = t_anim * max(1, n_kf - 1)
+    idx0 = min(int(math.floor(exact)), max(0, n_kf - 2))
+    idx1 = min(idx0 + 1, n_kf - 1)
+    local_f = ease_in_out_cubic(exact - idx0) if n_kf > 1 else 0.0
+
+    cur_vals = [
+        frames[idx0]["values"][i] + (frames[idx1]["values"][i] - frames[idx0]["values"][i]) * local_f
+        for i in range(len(entities))
+    ]
+    start_vals = frames[0]["values"]
+    active_label = frames[min(int(round(exact)), n_kf - 1)]["label"]
+
+    # --- Timeline Scrubber Header (y: 312..395) ---
+    tx0, tx1, ty = PAD_L + 10, PAD_L + CONTENT_W - 220, 355
+    draw_rounded_rect(draw, (tx0, ty - 4, tx1, ty + 4), radius=4, fill=blend_color(BG_BOT, (42, 56, 86), alpha))
+    prog_x = int(tx0 + (tx1 - tx0) * t_anim)
+    if prog_x > tx0 + 2:
+        draw_rounded_rect(draw, (tx0, ty - 4, prog_x, ty + 4), radius=4, fill=blend_color(BG_BOT, PALETTE["amber"], alpha))
+
+    f_tick = get_font(FONT_MONO, 17)
+    for ki, fr in enumerate(frames):
+        kx = int(tx0 + (ki / max(1, n_kf - 1)) * (tx1 - tx0))
+        reached = ki <= exact + 0.05
+        dot_c = PALETTE["amber"] if reached else (71, 85, 105)
+        draw.ellipse((kx - 7, ty - 7, kx + 7, ty + 7), fill=blend_color(BG_BOT, dot_c, alpha), outline=BG_BOT, width=2)
+        if ki in (0, n_kf - 1) or n_kf <= 5:
+            lbl = fr["label"]
+            lb = draw.textbbox((0, 0), lbl, font=f_tick)
+            draw.text((kx - (lb[2] - lb[0]) // 2, ty + 14), lbl, font=f_tick, fill=blend_color(BG_BOT, TEXT_SECONDARY if reached else TEXT_MUTED, alpha))
+
+    # Big current date pill on right
+    draw_pill(
+        draw,
+        PAD_L + CONTENT_W - 195,
+        326,
+        active_label,
+        bg=blend_color(BG_BOT, (58, 42, 16), alpha),
+        fg=blend_color(BG_BOT, PALETTE["amber"], alpha),
+        font=get_font(FONT_BOLD, 28),
+        pad_x=22,
+        pad_y=10,
+    )
+
+    # --- Dynamic 100% Territory Map Box (y: 418..1372) ---
+    mx0, my0, mx1, my1 = PAD_L, 418, PAD_L + CONTENT_W, 1372
+    draw_rounded_rect(
+        draw,
+        (mx0 - 4, my0 - 4, mx1 + 4, my1 + 4),
+        radius=24,
+        fill=blend_color(BG_BOT, (14, 20, 36), alpha),
+        outline=blend_color(BG_BOT, CARD_BORDER, alpha),
+        width=2,
+    )
+
+    # First split vertically (top vs bottom) for portrait 9:16 proportions -> feels like shifting continents!
+    rects = _layout_territories(mx0, my0, mx1, my1, cur_vals, horiz=False)
+    gap = 5
+
+    for i, (rx0, ry0, rx1, ry1) in enumerate(rects):
+        ent = entities[i]
+        val = cur_vals[i]
+        delta = val - start_vals[i]
+        base_col = resolve_color(ent["color"])
+        # Rich deep territory fill + bright border
+        fill_col = blend_color(BG_BOT, blend_color(BG_TOP, base_col, 0.78), alpha)
+        edge_col = blend_color(BG_BOT, base_col, alpha)
+
+        ix0, iy0 = int(rx0) + gap, int(ry0) + gap
+        ix1, iy1 = int(rx1) - gap, int(ry1) - gap
+        w, h = ix1 - ix0, iy1 - iy0
+        if w < 10 or h < 10:
+            continue
+
+        draw_rounded_rect(draw, (ix0, iy0, ix1, iy1), radius=16, fill=fill_col, outline=edge_col, width=3)
+
+        # Adaptive typography inside each territory tile
+        pct_str = f"{val:.1f}%"
+        delta_str = f"{delta:+.1f} pts" if abs(delta) >= 0.4 and t_anim > 0.08 else ""
+
+        if w >= 280 and h >= 190:
+            f_n = get_font(FONT_BOLD, 38)
+            f_p = get_font(FONT_BOLD, 74)
+            f_d = get_font(FONT_MONO, 24)
+            nb = draw.textbbox((0, 0), ent["name"], font=f_n)
+            pb = draw.textbbox((0, 0), pct_str, font=f_p)
+            cx_t, cy_t = (ix0 + ix1) // 2, (iy0 + iy1) // 2
+            draw.text((cx_t - (nb[2] - nb[0]) // 2, cy_t - 76), ent["name"], font=f_n, fill=blend_color(BG_BOT, TEXT_PRIMARY, alpha))
+            draw.text((cx_t - (pb[2] - pb[0]) // 2, cy_t - 26), pct_str, font=f_p, fill=blend_color(BG_BOT, TEXT_PRIMARY, alpha))
+            if delta_str:
+                db = draw.textbbox((0, 0), delta_str, font=f_d)
+                draw.text((cx_t - (db[2] - db[0]) // 2, cy_t + 62), delta_str, font=f_d, fill=blend_color(BG_BOT, (240, 248, 255), alpha))
+        elif w >= 180 and h >= 105:
+            f_n = get_font(FONT_BOLD, 28)
+            f_p = get_font(FONT_BOLD, 42)
+            nb = draw.textbbox((0, 0), ent["name"], font=f_n)
+            pb = draw.textbbox((0, 0), pct_str, font=f_p)
+            cx_t, cy_t = (ix0 + ix1) // 2, (iy0 + iy1) // 2
+            draw.text((cx_t - (nb[2] - nb[0]) // 2, cy_t - 40), ent["name"], font=f_n, fill=blend_color(BG_BOT, TEXT_PRIMARY, alpha))
+            draw.text((cx_t - (pb[2] - pb[0]) // 2, cy_t + 2), pct_str, font=f_p, fill=blend_color(BG_BOT, TEXT_PRIMARY, alpha))
+        elif w >= 115 and h >= 44:
+            txt = f"{ent['name']} {val:.0f}%"
+            f_s = get_font(FONT_BOLD, 22)
+            tb = draw.textbbox((0, 0), txt, font=f_s)
+            draw.text(((ix0 + ix1 - (tb[2] - tb[0])) // 2, (iy0 + iy1 - (tb[3] - tb[1])) // 2 - 2), txt, font=f_s, fill=blend_color(BG_BOT, TEXT_PRIMARY, alpha))
+
+    draw_summary_box(draw, sc.get("summary_label", "TERRITORY SHIFT"), sc["summary"], resolve_color(sc.get("accent", "amber")), ease_out_cubic(seg_progress(lt, 0.8, 1.6)) * fade_out)
+
+
 SCENE_RENDERERS = {
     "title": render_title_scene,
     "stacked_bars": render_stacked_bars_scene,
     "dual_lines": render_dual_lines_scene,
     "donut_and_cards": render_donut_and_cards_scene,
     "recap_cta": render_recap_cta_scene,
+    "territory_map": render_territory_map_scene,
 }
 
 
