@@ -90,13 +90,13 @@ MIGRATION_SCHEDULE = [
     (2044.0, 1, 3),  # Africa -> Americas
 ]
 
-# 5 Narration Beats synced to exact historical milestones!
+# 5 Narration Beats written in consistent MovingData editorial style (hook -> data -> twist -> CTA)
 NARRATION_BEATS = [
-    "Each little animo represents twenty million humans. In 1950, Europe had more than twice as many people as Africa.",
-    "Watch Asia surge upward, while migrants begin arcing from Asia and Africa into Europe and the Americas.",
-    "Then Africa's birth rate goes turbo — overtaking Europe in the nineties, and passing the Americas for second place.",
-    "Here's the twist: immigration keeps propping up Europe's stack, yet Europe still shrinks after 2025, because low birth rates outpace migration.",
-    "By 2050, Africa grows eleven-fold — reshaping where humanity lives.",
+    "Where on Earth will humanity actually live by 2050? United Nations data tracks a hundred-year shift from 2.5 billion people in 1950 to 9.7 billion.",
+    "In 1950, Europe held nearly 22 percent of the world's population — more than double Africa's 9 percent. Watch Asia surge upward while net migration flows from Asia and Africa into Europe and the Americas.",
+    "Then the balance flips. Africa's rapid birth rate overtakes Europe in the nineties, and passes the Americas to claim number two on Earth.",
+    "And here's the twist: immigration keeps flowing into Europe, yet Europe still shrinks after 2025 — dropping to just 7.3 percent of humanity because low birth rates outpace migration.",
+    "By 2050, Asia still holds 54.5 percent of the planet, while Africa grows eleven-fold to over a quarter of humanity. Which shift surprised you most? Drop your take in the comments!",
 ]
 
 
