@@ -1,30 +1,29 @@
 #!/usr/bin/env python3
 """
-EXPERIMENTAL #5 — Animo Gravity Chambers + Cross-Tube Migration Arcs (1080x1920 @ 30fps)
+EXPERIMENTAL #5 (Narrated) — Animo Gravity Chambers + Migration Arcs + Synced Voiceover
 Lives strictly in `experiments/` (not wired into daily auto-publishing).
 
 Data: World Population & Net Migration Direction by Region, 1950 -> 2050
       (UN World Population Prospects 2024 / IOM / Our World in Data)
-Story-Driven Interaction:
-  - 1 cute expressive Animo = 20 Million Humans (125 in 1950 -> 485 in 2050).
-  - THREE distinct physical interactions tell the real demographic truth:
-      1. BIRTHS: Top neon portals pour same-color Animos into each silo.
-      2. NET MIGRATION ARCS: Magenta (Asia) & Cyan (Africa) Animos physically launch
-         out of their silos in glowing parabolic comet arcs and drop into EUROPE,
-         AMERICAS, and OCEANIA — KEEPING their origin color + white migrant halo so
-         you literally see immigration propping up those stacks!
-      3. NATURAL DECLINE (LOW BIRTHS): After 2018-2025, Europe's gold Animos fade out
-         faster than incoming migrant Animos arrive ("LOW BIRTHS > IMMIGRATION"),
-         accurately showing why Europe shrinks DESPITE net immigration.
+Audio:
+  - Neural voiceover narration (`en-US-AndrewNeural` via edge-tts) tightly synced to
+    every visual milestone (1950 setup -> Asia boom & migration arcs -> Africa overtakes
+    -> 2025 Europe low-births twist -> 2050 11x finale).
+  - Auto-ducked funky 120 BPM background groove + subtle height-scaled landing pops +
+    stereo-panning migration arc whooshes (48 kHz stereo fltp AAC).
 """
 
 from __future__ import annotations
 
+import asyncio
+import hashlib
 import math
 import os
+import time
 from pathlib import Path
 
 import av
+import edge_tts
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
@@ -33,24 +32,25 @@ from PIL import Image, ImageDraw, ImageFont
 # ---------------------------------------------------------------------------
 WIDTH, HEIGHT = 1080, 1920
 FPS = 30
-DURATION = 18.0
-TOTAL_FRAMES = int(DURATION * FPS)
 SAMPLE_RATE = 48000
 SUBSTEPS = 8
 HUMANS_PER_ANIMO_B = 0.020  # 1 Animo = 20 Million Humans
 ANIMO_R = 12.6
+VOICE = "en-US-AndrewNeural"
+VOICE_RATE = "+6%"
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "output"
+TTS_CACHE = OUT_DIR / "cache_exp5_tts"
 OUT_VIDEO = OUT_DIR / "exp_animo_migration_chambers.mp4"
 
-# 5 Glass Silo Tubes layout (extra headroom at top for sweeping migration arcs!)
+# 5 Glass Silo Tubes layout
 TUBE_T = 486
 TUBE_B = 1658
 TUBE_H = TUBE_B - TUBE_T
 TUBE_W = 180
 TUBE_GAP = 16
-TUBE_LEFT0 = (WIDTH - (5 * TUBE_W + 4 * TUBE_GAP)) // 2  # 58px margin
+TUBE_LEFT0 = (WIDTH - (5 * TUBE_W + 4 * TUBE_GAP)) // 2
 
 BG_TOP = (8, 9, 22)
 BG_BOT = (16, 13, 34)
@@ -75,20 +75,28 @@ KEYFRAMES = [
 ]
 
 # Real-direction net migration arcs (UN WPP / IOM: Asia & Africa -> Europe, Americas, Oceania)
-# Each tuple: (trigger_year, src_region, dst_region) — each arc moves 1 Animo (20M net migrants)
 MIGRATION_SCHEDULE = [
-    (1976.0, 0, 3),  # Asia -> Americas
-    (1984.0, 1, 2),  # Africa -> Europe
-    (1990.0, 0, 2),  # Asia -> Europe
-    (1996.0, 0, 3),  # Asia -> Americas
-    (2003.0, 1, 2),  # Africa -> Europe
+    (1974.0, 0, 3),  # Asia -> Americas
+    (1982.0, 1, 2),  # Africa -> Europe
+    (1989.0, 0, 2),  # Asia -> Europe
+    (1995.0, 0, 3),  # Asia -> Americas
+    (2002.0, 1, 2),  # Africa -> Europe
     (2008.0, 0, 3),  # Asia -> Americas
     (2013.0, 0, 4),  # Asia -> Oceania
-    (2018.0, 0, 2),  # Asia -> Europe
-    (2024.0, 1, 2),  # Africa -> Europe
-    (2031.0, 0, 3),  # Asia -> Americas
-    (2038.0, 1, 2),  # Africa -> Europe (still arrives even as Europe shrinks!)
+    (2019.0, 0, 2),  # Asia -> Europe
+    (2025.0, 1, 2),  # Africa -> Europe
+    (2032.0, 0, 3),  # Asia -> Americas
+    (2039.0, 1, 2),  # Africa -> Europe (still arrives even as Europe shrinks!)
     (2044.0, 1, 3),  # Africa -> Americas
+]
+
+# 5 Narration Beats synced to exact historical milestones!
+NARRATION_BEATS = [
+    "Each little animo represents twenty million humans. In 1950, Europe had more than twice as many people as Africa.",
+    "Watch Asia surge upward, while migrants begin arcing from Asia and Africa into Europe and the Americas.",
+    "Then Africa's birth rate goes turbo — overtaking Europe in the nineties, and passing the Americas for second place.",
+    "Here's the twist: immigration keeps propping up Europe's stack, yet Europe still shrinks after 2025, because low birth rates outpace migration.",
+    "By 2050, Africa grows eleven-fold — reshaping where humanity lives.",
 ]
 
 
@@ -146,15 +154,6 @@ def interp_data(year: float) -> tuple[float, list[float]]:
     return KEYFRAMES[-1][1], list(KEYFRAMES[-1][2])
 
 
-def year_for_time(t: float) -> float:
-    if t <= 1.0:
-        return 1950.0
-    if t >= 15.3:
-        return 2050.0
-    p = (t - 1.0) / (15.3 - 1.0)
-    return 1950.0 + p * 100.0
-
-
 def tube_bounds(r: int) -> tuple[float, float]:
     x0 = TUBE_LEFT0 + r * (TUBE_W + TUBE_GAP)
     return float(x0), float(x0 + TUBE_W)
@@ -166,6 +165,113 @@ def build_base_bg() -> Image.Image:
     for y in range(HEIGHT):
         draw.line([(0, y), (WIDTH, y)], fill=blend(BG_TOP, BG_BOT, y / HEIGHT))
     return img
+
+
+# ---------------------------------------------------------------------------
+# TTS Narration Generation & Clean 48 kHz Decoding
+# ---------------------------------------------------------------------------
+async def _tts_save(text: str, out_mp3: Path) -> None:
+    comm = edge_tts.Communicate(text, VOICE, rate=VOICE_RATE)
+    await comm.save(str(out_mp3))
+
+
+def decode_audio_48k_stereo(path: Path) -> np.ndarray:
+    """Decode any audio file cleanly to 48 kHz float32 stereo (2, N) with cosine edge fades."""
+    container = av.open(str(path))
+    resampler = av.AudioResampler(format="fltp", layout="stereo", rate=SAMPLE_RATE)
+    chunks = []
+    for frame in container.decode(audio=0):
+        for rframe in resampler.resample(frame):
+            arr = rframe.to_ndarray()
+            if arr.ndim == 1:
+                arr = np.vstack([arr, arr])
+            chunks.append(arr.astype(np.float32))
+    for rframe in resampler.resample(None):
+        arr = rframe.to_ndarray()
+        if arr.ndim == 1:
+            arr = np.vstack([arr, arr])
+        chunks.append(arr.astype(np.float32))
+    container.close()
+    if not chunks:
+        return np.zeros((2, 1), dtype=np.float32)
+    out = np.concatenate(chunks, axis=1)
+    # 25ms cosine fade in/out to prevent clicks
+    fade_n = min(int(0.025 * SAMPLE_RATE), out.shape[1] // 4)
+    if fade_n > 1:
+        ramp = 0.5 * (1.0 - np.cos(np.linspace(0, math.pi, fade_n, dtype=np.float32)))
+        out[:, :fade_n] *= ramp
+        out[:, -fade_n:] *= ramp[::-1]
+    return out
+
+
+def prepare_narration() -> tuple[list[dict], float, list[tuple[float, float]]]:
+    """
+    Generate & cache all 5 voiceover clips, compute exact beat timestamps,
+    and build a piecewise-linear (time_sec -> year) timeline synced to the narration!
+    """
+    TTS_CACHE.mkdir(parents=True, exist_ok=True)
+    clips: list[dict] = []
+    cur_t = 0.25
+
+    for idx, text in enumerate(NARRATION_BEATS):
+        key = hashlib.sha1(f"{VOICE}|{VOICE_RATE}|{text}".encode()).hexdigest()[:12]
+        mp3 = TTS_CACHE / f"beat_{idx}_{key}.mp3"
+        if not mp3.exists() or mp3.stat().st_size < 1000:
+            for attempt in range(4):
+                try:
+                    asyncio.run(_tts_save(text, mp3))
+                    if mp3.exists() and mp3.stat().st_size > 1000:
+                        break
+                except Exception as e:
+                    print(f"  [tts retry {attempt + 1}] {e}")
+                    time.sleep(1.0 + attempt)
+        pcm = decode_audio_48k_stereo(mp3)
+        dur = pcm.shape[1] / SAMPLE_RATE
+        clips.append({
+            "idx": idx,
+            "text": text,
+            "start": cur_t,
+            "end": cur_t + dur,
+            "dur": dur,
+            "pcm": pcm,
+        })
+        cur_t += dur + 0.38
+
+    total_dur = cur_t + 0.90  # Clean finale hold after last spoken word
+
+    # Build synced (time -> year) anchor points so visual milestones hit right on cue!
+    # Beat 0: 1950 hold -> begins pouring near end of Beat 0
+    # Beat 1: 1955 -> 1990 (Asia surge + early migration arcs)
+    # Beat 2: 1990 -> 2016 (Africa overtakes Europe in ~1992 & Americas in ~2003!)
+    # Beat 3: 2016 -> 2046 (2025 Europe twist hits right in the middle of Beat 3!)
+    # Beat 4: 2046 -> 2050 + hold for finale summary card
+    b0, b1, b2, b3, b4 = clips
+    timeline_anchors = [
+        (0.0, 1950.0),
+        (b0["start"] + b0["dur"] * 0.55, 1950.0),
+        (b1["start"], 1956.0),
+        (b2["start"], 1989.0),
+        (b3["start"], 2016.0),
+        (b3["start"] + b3["dur"] * 0.45, 2026.0),
+        (b4["start"], 2047.0),
+        (b4["start"] + 0.85, 2050.0),
+        (total_dur, 2050.0),
+    ]
+    return clips, total_dur, timeline_anchors
+
+
+def year_for_time(t: float, anchors: list[tuple[float, float]]) -> float:
+    if t <= anchors[0][0]:
+        return anchors[0][1]
+    if t >= anchors[-1][0]:
+        return anchors[-1][1]
+    for i in range(len(anchors) - 1):
+        t0, y0 = anchors[i]
+        t1, y1 = anchors[i + 1]
+        if t0 <= t <= t1:
+            u = (t - t0) / max(1e-6, t1 - t0)
+            return y0 + (y1 - y0) * u
+    return anchors[-1][1]
 
 
 # ---------------------------------------------------------------------------
@@ -247,8 +353,9 @@ def step_tube_physics(xs: np.ndarray, ys: np.ndarray, vxs: np.ndarray, vys: np.n
     ys[:] = np.clip(ys, ymin, ymax)
 
 
-def run_simulation():
+def run_simulation(total_dur: float, anchors: list[tuple[float, float]]):
     rng = np.random.default_rng(505)
+    total_frames = int(math.ceil(total_dur * FPS))
 
     init_pop, init_shares = interp_data(1950.0)
     init_pops_b = [init_pop * (s / 100.0) for s in init_shares]
@@ -275,17 +382,14 @@ def run_simulation():
             "bonks": np.zeros(n0, dtype=np.float64),
             "falling": np.zeros(n0, dtype=np.float64),
             "blink": rng.uniform(0, 4.0, size=n0),
-            "orig": np.full(n0, r, dtype=np.int32),  # Tracks origin continent color!
+            "orig": np.full(n0, r, dtype=np.int32),
         })
 
-    # Active flying migrant arcs:
-    # {src, dst, orig, sx, sy, ex, ey, peak_y, prog, dur, trail: [(x,y)]}
     flying: list[dict] = []
     mig_idx = 0
-
     portal_recoil = np.zeros(5, dtype=np.float64)
     sparks: list[list[float]] = []
-    exiting: list[list[float]] = []   # [x, y, life, r, g, b] for Europe low-births decline!
+    exiting: list[list[float]] = []
 
     drop_sfx: list[tuple[float, int, float]] = []
     mig_sfx: list[tuple[float, int, int]] = []
@@ -309,20 +413,19 @@ def run_simulation():
             step_tube_physics(tb["xs"], tb["ys"], tb["vxs"], tb["vys"], tb["bonks"], x0, x1, dt)
             tb["bonks"][:] = 0.0
 
-    for f in range(TOTAL_FRAMES):
+    for f in range(total_frames):
         t = f * dt_frame
-        year = year_for_time(t)
+        year = year_for_time(t, anchors)
         world_pop, shares = interp_data(year)
         pops_b = [world_pop * (s / 100.0) for s in shares]
 
-        # Story beats
         if not overtook_eu and shares[1] > shares[2]:
             overtook_eu = True
             active_banner = {
                 "text": f"{int(year)} · AFRICA PASSES EUROPE — MIGRATION ARCS BEGIN!",
                 "color": REGIONS[1]["color"],
                 "t0": t,
-                "dur": 2.4,
+                "dur": 2.6,
             }
             overtake_sfx.append((t, "overtake1"))
 
@@ -332,7 +435,7 @@ def run_simulation():
                 "text": f"{int(year)} · AFRICA TAKES #2 · MIGRANTS PROP UP EUROPE!",
                 "color": REGIONS[1]["color"],
                 "t0": t,
-                "dur": 2.4,
+                "dur": 2.6,
             }
             overtake_sfx.append((t, "overtake2"))
 
@@ -342,17 +445,16 @@ def run_simulation():
                 "text": "2025 · EUROPE: LOW BIRTHS OUTPACE IMMIGRATION!",
                 "color": REGIONS[2]["color"],
                 "t0": t,
-                "dur": 2.6,
+                "dur": 3.0,
             }
             overtake_sfx.append((t, "peak"))
 
-        # 1. Trigger scheduled cross-tube Migration Arcs!
+        # 1. Trigger scheduled cross-tube Migration Arcs
         while mig_idx < len(MIGRATION_SCHEDULE) and year >= MIGRATION_SCHEDULE[mig_idx][0]:
             _, src_r, dst_r = MIGRATION_SCHEDULE[mig_idx]
             mig_idx += 1
             src_tb = tubes[src_r]
             if len(src_tb["xs"]) > 2:
-                # Pick highest native Animo in source tube to launch!
                 idx_top = int(np.argmin(src_tb["ys"]))
                 sx = float(src_tb["xs"][idx_top])
                 sy = float(src_tb["ys"][idx_top])
@@ -364,7 +466,7 @@ def run_simulation():
                 ex = (dx0 + dx1) * 0.5 + float(rng.uniform(-32, 32))
                 ey = TUBE_T + 18.0
                 span = abs(dst_r - src_r)
-                peak_y = 398.0 - span * 16.0  # High sweeping arc right over the nozzles!
+                peak_y = 398.0 - span * 16.0
                 flying.append({
                     "src": src_r,
                     "dst": dst_r,
@@ -375,17 +477,16 @@ def run_simulation():
                     "ey": ey,
                     "peak_y": peak_y,
                     "prog": 0.0,
-                    "dur": 0.72 + span * 0.09,
+                    "dur": 0.80 + span * 0.10,
                     "trail": [],
                 })
                 mig_sfx.append((t, src_r, dst_r))
 
-        # 2. Advance flying migrant arcs & land them into destination tubes!
+        # 2. Advance flying migrant arcs
         still_flying = []
         for fl in flying:
             fl["prog"] += dt_frame / fl["dur"]
             u = clamp(fl["prog"], 0.0, 1.0)
-            # Quadratic Bezier arc from (sx, sy) -> control ((sx+ex)/2, peak_y) -> (ex, ey)
             cx_ctrl = (fl["sx"] + fl["ex"]) * 0.5
             cy_ctrl = fl["peak_y"]
             omu = 1.0 - u
@@ -393,11 +494,10 @@ def run_simulation():
             fy = omu * omu * fl["sy"] + 2.0 * omu * u * cy_ctrl + u * u * fl["ey"]
             fl["x"], fl["y"] = fx, fy
             fl["trail"].append((fx, fy))
-            if len(fl["trail"]) > 12:
+            if len(fl["trail"]) > 14:
                 fl["trail"].pop(0)
 
             if fl["prog"] >= 1.0:
-                # Drop migrant Animo into destination tube KEEPING its origin color!
                 dst_r = fl["dst"]
                 dst_tb = tubes[dst_r]
                 dst_tb["xs"] = np.append(dst_tb["xs"], fl["ex"])
@@ -416,7 +516,7 @@ def run_simulation():
                 still_flying.append(fl)
         flying = still_flying
 
-        # 3. Balance each tube to exact UN WPP population (accounting for in-flight arrivals!)
+        # 3. Balance each tube to exact UN WPP population
         in_flight_to = [0] * 5
         for fl in flying:
             in_flight_to[fl["dst"]] += 1
@@ -451,8 +551,6 @@ def run_simulation():
                 drop_sfx.append((t, r, stack_frac))
 
             while effective_n > target_n and len(tb["xs"]) > 1:
-                # Natural decrease (low births > deaths): prefer fading native gold Animos in Europe
-                # so incoming cyan/magenta migrant Animos stay visibly propping up Europe's stack!
                 native_idxs = np.where(tb["orig"] == r)[0]
                 if len(native_idxs) > 0:
                     idx_pick = int(native_idxs[np.argmin(tb["ys"][native_idxs])])
@@ -473,7 +571,6 @@ def run_simulation():
                 tb = tubes[r]
                 step_tube_physics(tb["xs"], tb["ys"], tb["vxs"], tb["vys"], tb["bonks"], x0, x1, dt)
 
-        # Update timers & expressions
         portal_recoil = np.maximum(0.0, portal_recoil - dt_frame * 5.0)
         for r in range(5):
             tb = tubes[r]
@@ -538,7 +635,7 @@ def run_simulation():
 
 
 # ---------------------------------------------------------------------------
-# Expressive Squishy Animo Renderer (with Migrant Origin Halo!)
+# Expressive Squishy Animo Renderer
 # ---------------------------------------------------------------------------
 def draw_animo_face(draw: ImageDraw.ImageDraw, x: float, y: float, vx: float, vy: float,
                     bonk: float, falling: float, blink_t: float,
@@ -582,7 +679,7 @@ def draw_animo_face(draw: ImageDraw.ImageDraw, x: float, y: float, vx: float, vy
         draw.ellipse([x + ex + lx - er, ey - er, x + ex + lx + er, ey + er], fill=dark)
 
 
-def render_frame(base_bg: Image.Image, st: dict) -> Image.Image:
+def render_frame(base_bg: Image.Image, st: dict, finale_start: float) -> Image.Image:
     t = st["t"]
     year = st["year"]
     world_pop = st["world_pop"]
@@ -604,7 +701,6 @@ def render_frame(base_bg: Image.Image, st: dict) -> Image.Image:
     draw.text((WIDTH // 2, 120), "BIRTHS, MIGRATION & DECLINE", font=get_font(FONT_BOLD, 54),
               fill=TEXT_WHITE, anchor="mm")
 
-    # Compact 3-mechanic visual legend (y = 154..186)
     f_leg = get_font(FONT_MONO, 20)
     draw.text((WIDTH // 2, 168), "↓ BIRTH (+20M)   ·   → MIGRATION ARC   ·   ↑ LOW BIRTHS (-20M)",
               font=f_leg, fill=(194, 202, 235), anchor="mm")
@@ -620,7 +716,6 @@ def render_frame(base_bg: Image.Image, st: dict) -> Image.Image:
     draw.text((1022, 234), f"{world_pop:.1f}B", font=get_font(FONT_BOLD, 52), fill=TEXT_WHITE, anchor="rm")
     draw.text((1022, 278), f"{total_animos} LIVING ANIMOS", font=get_font(FONT_MONO, 22), fill=(0, 245, 212), anchor="rm")
 
-    # Timeline Progress Bar (y = 320..332)
     bar_l, bar_r = TUBE_LEFT0, WIDTH - TUBE_LEFT0
     prog = clamp((year - 1950.0) / 100.0)
     draw.rounded_rectangle([bar_l, 320, bar_r, 332], radius=6, fill=(28, 32, 60))
@@ -689,7 +784,7 @@ def render_frame(base_bg: Image.Image, st: dict) -> Image.Image:
                                fill=(10, 12, 26, 215), outline=(*c, 190), width=2)
         draw.text((cx, top_y), f"{pops_b[r]:.2f}B", font=get_font(FONT_MONO, 21), fill=TEXT_WHITE, anchor="mm")
 
-    # Live Cyan Overtake Laser tracking Africa's height
+    # Live Cyan Overtake Laser
     afr_y = int(st["stack_tops"][1])
     if year > 1960:
         afr_l = int(tube_bounds(1)[0])
@@ -697,7 +792,7 @@ def render_frame(base_bg: Image.Image, st: dict) -> Image.Image:
         for dx_d in range(afr_l, am_r, 18):
             draw.line([(dx_d, afr_y), (min(am_r, dx_d + 9), afr_y)], fill=(0, 245, 212, 165), width=3)
 
-    # --- 4. FLYING MIGRATION ARCS (Comet Trail + Glowing Migrant Animo!) ---
+    # --- 4. FLYING MIGRATION ARCS ---
     for fl in st["flying"]:
         c = REGIONS[fl["orig"]]["color"]
         tr = fl["trail"]
@@ -706,16 +801,14 @@ def render_frame(base_bg: Image.Image, st: dict) -> Image.Image:
             a = int(225 * frac * frac)
             draw.line([tr[k], tr[k + 1]], fill=(*c, a), width=max(2, int(9 * frac)))
         fx, fy = fl["x"], fl["y"]
-        # Bright aura around flying migrant
         draw.ellipse([fx - 24, fy - 24, fx + 24, fy + 24], fill=(*c, 65))
         draw_animo_face(draw, fx, fy, 0.0, 0.0, 0.0, 1.0, 0.0, c, is_migrant=True)
 
-    # Portal Sparks
     for sx, sy, _, _, lf, rr, gg, bb in st["sparks"]:
         a = int(255 * clamp(lf / 0.28))
         draw.ellipse([sx - 3.5, sy - 3.5, sx + 3.5, sy + 3.5], fill=(int(rr), int(gg), int(bb), a))
 
-    # Europe Natural Decline (LOW BIRTHS!) beaming out
+    # Europe Natural Decline (LOW BIRTHS)
     for ex, ey, lf, rr, gg, bb in st["exiting"]:
         a = int(240 * clamp(lf))
         if ey > TUBE_T:
@@ -739,9 +832,9 @@ def render_frame(base_bg: Image.Image, st: dict) -> Image.Image:
         draw.text((WIDTH // 2, by), banner["text"], font=get_font(FONT_BOLD, 26),
                   fill=(*bc, int(255 * fade)), anchor="mm")
 
-    # 2050 Finale Summary Card (15.5s - 18.0s)
-    if t >= 15.5:
-        fa = clamp((t - 15.5) / 0.5)
+    # 2050 Finale Summary Card (appears right as final narration beat begins!)
+    if t >= finale_start:
+        fa = clamp((t - finale_start) / 0.5)
         cl, cr, ct, cb = 82, 998, 636, 942
         draw.rounded_rectangle([cl, ct, cr, cb], radius=26,
                                fill=(10, 12, 26, int(244 * fa)),
@@ -760,7 +853,7 @@ def render_frame(base_bg: Image.Image, st: dict) -> Image.Image:
             draw.text((cl + 240, ry), rng_s, font=get_font(FONT_MONO, 26), fill=(215, 222, 245, int(255 * fa)), anchor="lm")
             draw.text((cr - 28, ry), tag, font=get_font(FONT_BOLD, 25), fill=(*rc, int(255 * fa)), anchor="rm")
 
-    # --- 5. BOTTOM PEDESTAL STATS (showing migrant count too!) ---
+    # --- 5. BOTTOM PEDESTAL STATS ---
     for r in range(5):
         x0, x1 = tube_bounds(r)
         cx = (x0 + x1) * 0.5
@@ -785,48 +878,79 @@ def render_frame(base_bg: Image.Image, st: dict) -> Image.Image:
 
 
 # ---------------------------------------------------------------------------
-# Audio Engine (Groove + Height-Scaled Drops + Sweeping Migration Arc Whooshes!)
+# Studio Audio Mixer: Crisp Voiceover + Auto-Ducked Background Music + Subtle SFX
 # ---------------------------------------------------------------------------
-def build_audio(drop_sfx: list[tuple[float, int, float]],
+def build_audio(total_dur: float,
+                clips: list[dict],
+                drop_sfx: list[tuple[float, int, float]],
                 mig_sfx: list[tuple[float, int, int]],
                 fade_sfx: list[tuple[float, int]],
                 overtake_sfx: list[tuple[float, str]]) -> np.ndarray:
-    n = int(DURATION * SAMPLE_RATE)
+    n = int(math.ceil(total_dur * SAMPLE_RATE))
     t = np.arange(n, dtype=np.float64) / SAMPLE_RATE
-    left = np.zeros(n, dtype=np.float64)
-    right = np.zeros(n, dtype=np.float64)
 
+    # 1. Voiceover track + smooth auto-ducking envelope!
+    voice_l = np.zeros(n, dtype=np.float64)
+    voice_r = np.zeros(n, dtype=np.float64)
+    duck_mask = np.zeros(n, dtype=np.float64)
+
+    for cl in clips:
+        i0 = int(cl["start"] * SAMPLE_RATE)
+        pcm = cl["pcm"]
+        ln = min(pcm.shape[1], n - i0)
+        if ln > 0:
+            voice_l[i0:i0 + ln] += pcm[0, :ln] * 0.96
+            voice_r[i0:i0 + ln] += pcm[1, :ln] * 0.96
+            # Mark voice presence with 120ms pre/post ramp for smooth ducking
+            d0 = max(0, i0 - int(0.12 * SAMPLE_RATE))
+            d1 = min(n, i0 + ln + int(0.14 * SAMPLE_RATE))
+            duck_mask[d0:d1] = 1.0
+
+    # Smooth ducking envelope using a quick moving average (~90ms)
+    win = int(0.09 * SAMPLE_RATE)
+    kernel = np.ones(win, dtype=np.float64) / win
+    smooth_duck = np.convolve(duck_mask, kernel, mode="same")
+    # Background music gain: 0.30 in gaps, smoothly ducked to 0.12 while narrator speaks!
+    music_gain = 0.30 - 0.18 * np.clip(smooth_duck, 0.0, 1.0)
+    # SFX gain: crisp & present in gaps, tucked cleanly underneath voice
+    sfx_gain = 0.48 - 0.18 * np.clip(smooth_duck, 0.0, 1.0)
+
+    # 2. Warm Background Groove Bed (120 BPM soft synth bass + gentle kick)
+    bg_l = np.zeros(n, dtype=np.float64)
+    bg_r = np.zeros(n, dtype=np.float64)
     bpm = 120.0
     step_sec = (60.0 / bpm) / 4.0
     bass_pat = [
         65.41, 0, 98.00, 0,  130.81, 0, 98.00, 116.54,
         87.31, 0, 87.31, 0,  98.00,  0, 116.54, 0,
     ]
-    total_steps = int(DURATION / step_sec) + 1
+    total_steps = int(total_dur / step_sec) + 1
     for s in range(total_steps):
         ts = s * step_sec
-        if ts >= DURATION - 0.15:
+        if ts >= total_dur - 0.2:
             break
         i0 = int(ts * SAMPLE_RATE)
         if s % 4 == 0:
             kl = min(int(0.13 * SAMPLE_RATE), n - i0)
             if kl > 0:
                 kt = np.arange(kl) / SAMPLE_RATE
-                fq = 118.0 * np.exp(-kt * 26.0) + 46.0
-                kick = np.sin(2 * math.pi * np.cumsum(fq) / SAMPLE_RATE) * np.exp(-kt * 18.0) * 0.21
-                left[i0:i0 + kl] += kick
-                right[i0:i0 + kl] += kick
+                fq = 112.0 * np.exp(-kt * 26.0) + 46.0
+                kick = np.sin(2 * math.pi * np.cumsum(fq) / SAMPLE_RATE) * np.exp(-kt * 18.0) * 0.26
+                bg_l[i0:i0 + kl] += kick
+                bg_r[i0:i0 + kl] += kick
         f0 = bass_pat[s % len(bass_pat)]
         if f0 > 0:
-            bl = min(int(step_sec * 1.1 * SAMPLE_RATE), n - i0)
+            bl = min(int(step_sec * 1.15 * SAMPLE_RATE), n - i0)
             if bl > 0:
                 bt = np.arange(bl) / SAMPLE_RATE
-                env = np.exp(-bt * 10.5) * (1.0 - np.exp(-bt * 180.0))
-                sig = (np.sin(2 * math.pi * f0 * bt) * 0.72 + np.sin(2 * math.pi * 2 * f0 * bt) * 0.22) * env * 0.16
-                left[i0:i0 + bl] += sig
-                right[i0:i0 + bl] += sig
+                env = np.exp(-bt * 10.0) * (1.0 - np.exp(-bt * 180.0))
+                sig = (np.sin(2 * math.pi * f0 * bt) * 0.78 + np.sin(2 * math.pi * 2 * f0 * bt) * 0.18) * env * 0.22
+                bg_l[i0:i0 + bl] += sig
+                bg_r[i0:i0 + bl] += sig
 
-    # Height-scaled marimba birth pops
+    # 3. Tactile SFX layer (height-scaled drops + migration arc whooshes + subtle chimes)
+    sfx_l = np.zeros(n, dtype=np.float64)
+    sfx_r = np.zeros(n, dtype=np.float64)
     scale = [261.63, 293.66, 329.63, 392.00, 440.00,
              523.25, 587.33, 659.25, 783.99, 880.00,
              1046.50, 1174.66, 1318.51]
@@ -834,7 +958,7 @@ def build_audio(drop_sfx: list[tuple[float, int, float]],
     pans = [0.22, 0.38, 0.52, 0.68, 0.82]
 
     for dt_s, r, stack_frac in drop_sfx:
-        if dt_s - last_drop[r] < 0.045:
+        if dt_s - last_drop[r] < 0.065:
             continue
         last_drop[r] = dt_s
         i0 = int((dt_s + 0.18) * SAMPLE_RATE)
@@ -842,15 +966,14 @@ def build_audio(drop_sfx: list[tuple[float, int, float]],
             continue
         idx = int(clamp(stack_frac, 0.0, 0.999) * len(scale))
         fq = scale[idx]
-        pl = min(int(0.14 * SAMPLE_RATE), n - i0)
+        pl = min(int(0.12 * SAMPLE_RATE), n - i0)
         pt = np.arange(pl) / SAMPLE_RATE
         fq_sw = fq * (0.85 + 0.18 * (1.0 - np.exp(-pt * 55.0)))
-        pop = np.sin(2 * math.pi * np.cumsum(fq_sw) / SAMPLE_RATE) * np.exp(-pt * 22.0) * (1.0 - np.exp(-pt * 480.0)) * 0.16
+        pop = np.sin(2 * math.pi * np.cumsum(fq_sw) / SAMPLE_RATE) * np.exp(-pt * 24.0) * (1.0 - np.exp(-pt * 480.0)) * 0.18
         pan = pans[r]
-        left[i0:i0 + pl] += pop * (1.0 - pan * 0.5)
-        right[i0:i0 + pl] += pop * (0.5 + pan * 0.5)
+        sfx_l[i0:i0 + pl] += pop * (1.0 - pan * 0.5)
+        sfx_r[i0:i0 + pl] += pop * (0.5 + pan * 0.5)
 
-    # Sweeping Migration Arc Harp-Whoosh (pans smoothly from source tube -> destination tube!)
     for mt, src_r, dst_r in mig_sfx:
         i0 = int(mt * SAMPLE_RATE)
         dur_m = 0.65
@@ -859,56 +982,64 @@ def build_audio(drop_sfx: list[tuple[float, int, float]],
             continue
         pt = np.arange(ml) / SAMPLE_RATE
         u = pt / dur_m
-        # Parabolic pitch arc: rises to peak then glides down into target tube
-        fq = 440.0 + 520.0 * np.sin(math.pi * u)
-        env = np.sin(math.pi * u) * 0.17
+        fq = 440.0 + 500.0 * np.sin(math.pi * u)
+        env = np.sin(math.pi * u) * 0.22
         sig = (np.sin(2 * math.pi * np.cumsum(fq) / SAMPLE_RATE) * 0.7 +
                np.sin(2 * math.pi * np.cumsum(fq * 1.5) / SAMPLE_RATE) * 0.3) * env
         pan_sweep = pans[src_r] + (pans[dst_r] - pans[src_r]) * u
-        left[i0:i0 + ml] += sig * (1.0 - pan_sweep * 0.65)
-        right[i0:i0 + ml] += sig * (0.35 + pan_sweep * 0.65)
+        sfx_l[i0:i0 + ml] += sig * (1.0 - pan_sweep * 0.65)
+        sfx_r[i0:i0 + ml] += sig * (0.35 + pan_sweep * 0.65)
 
-    # Europe low-births gentle descending shimmer
     for ft, _ in fade_sfx:
         i0 = int(ft * SAMPLE_RATE)
         if i0 >= n - 100:
             continue
-        fl = min(int(0.36 * SAMPLE_RATE), n - i0)
+        fl = min(int(0.32 * SAMPLE_RATE), n - i0)
         pt = np.arange(fl) / SAMPLE_RATE
         fq = 659.25 * np.exp(-pt * 1.5)
-        sig = np.sin(2 * math.pi * np.cumsum(fq) / SAMPLE_RATE) * np.exp(-pt * 6.5) * 0.15
-        left[i0:i0 + fl] += sig
-        right[i0:i0 + fl] += sig
+        sig = np.sin(2 * math.pi * np.cumsum(fq) / SAMPLE_RATE) * np.exp(-pt * 7.0) * 0.16
+        sfx_l[i0:i0 + fl] += sig
+        sfx_r[i0:i0 + fl] += sig
 
-    # Milestone fanfare
     for ot, kind in overtake_sfx:
         notes = [523.25, 659.25, 783.99, 1046.50] if kind != "peak" else [659.25, 587.33, 523.25]
         for k, fq in enumerate(notes):
             i0 = int((ot + k * 0.055) * SAMPLE_RATE)
             if i0 >= n - 100:
                 continue
-            cl = min(int(0.52 * SAMPLE_RATE), n - i0)
+            cl = min(int(0.45 * SAMPLE_RATE), n - i0)
             ct = np.arange(cl) / SAMPLE_RATE
-            ch = np.sin(2 * math.pi * fq * ct) * np.exp(-ct * 6.5) * (1.0 - np.exp(-ct * 240.0)) * 0.19
-            left[i0:i0 + cl] += ch
-            right[i0:i0 + cl] += ch
+            ch = np.sin(2 * math.pi * fq * ct) * np.exp(-ct * 7.0) * (1.0 - np.exp(-ct * 240.0)) * 0.18
+            sfx_l[i0:i0 + cl] += ch
+            sfx_r[i0:i0 + cl] += ch
 
+    # Combine with auto-ducking & master soft-limiter
     fade_in = np.minimum(1.0, t / 0.15)
-    fade_out = np.minimum(1.0, np.maximum(0.0, (DURATION - t) / 0.45))
+    fade_out = np.minimum(1.0, np.maximum(0.0, (total_dur - t) / 0.50))
     env_m = fade_in * fade_out
-    stereo = np.vstack([np.tanh(left * env_m * 1.15) * 0.88,
-                        np.tanh(right * env_m * 1.15) * 0.88]).astype(np.float32)
+
+    mix_l = (voice_l + bg_l * music_gain + sfx_l * sfx_gain) * env_m
+    mix_r = (voice_r + bg_r * music_gain + sfx_r * sfx_gain) * env_m
+
+    stereo = np.vstack([np.tanh(mix_l * 1.05) * 0.92,
+                        np.tanh(mix_r * 1.05) * 0.92]).astype(np.float32)
     return stereo
 
 
 def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    print("[exp5] Simulating 240 Hz Animo Chambers + Migration Arcs (1950 -> 2050)...")
-    frames_state, drop_sfx, mig_sfx, fade_sfx, overtake_sfx = run_simulation()
+    print("[exp5] Generating synced neural narration (edge-tts)...")
+    clips, total_dur, anchors = prepare_narration()
+    for cl in clips:
+        print(f"  Beat {cl['idx']}: {cl['start']:5.2f}s -> {cl['end']:5.2f}s ({cl['dur']:.2f}s)")
+    print(f"[exp5] Total narrated video length: {total_dur:.2f}s")
+
+    print("[exp5] Simulating 240 Hz Animo Chambers + Migration Arcs synced to voiceover...")
+    frames_state, drop_sfx, mig_sfx, fade_sfx, overtake_sfx = run_simulation(total_dur, anchors)
     print(f"[exp5] Done: {len(drop_sfx)} births, {len(mig_sfx)} migration arcs, {len(fade_sfx)} natural declines")
 
-    print("[exp5] Synthesizing 48 kHz audio (groove + pops + panning migration whooshes)...")
-    audio = build_audio(drop_sfx, mig_sfx, fade_sfx, overtake_sfx)
+    print("[exp5] Mixing voiceover + auto-ducked background groove + tactile SFX (48 kHz)...")
+    audio = build_audio(total_dur, clips, drop_sfx, mig_sfx, fade_sfx, overtake_sfx)
     base_bg = build_base_bg()
 
     container = av.open(str(OUT_VIDEO), mode="w", options={"movflags": "faststart"})
@@ -922,23 +1053,24 @@ def main():
     astream.layout = "stereo"
     astream.bit_rate = 192000
 
-    # Capture a mid-flight migration arc frame around 2003 (f~265) + 1950 + 2050!
+    finale_start = clips[-1]["start"]
+    total_frames = len(frames_state)
     qa_frames = {
         15: OUT_DIR / "exp_mig_1_1950.png",
-        262: OUT_DIR / "exp_mig_2_arc.png",
-        510: OUT_DIR / "exp_mig_3_2050.png",
+        int(clips[2]["start"] * FPS) + 35: OUT_DIR / "exp_mig_2_arc.png",
+        total_frames - 25: OUT_DIR / "exp_mig_3_2050.png",
     }
 
-    print(f"[exp5] Rendering {TOTAL_FRAMES} frames -> {OUT_VIDEO.name} ...")
+    print(f"[exp5] Rendering {total_frames} frames -> {OUT_VIDEO.name} ...")
     for f, st in enumerate(frames_state):
-        img = render_frame(base_bg, st)
+        img = render_frame(base_bg, st, finale_start)
         if f in qa_frames:
             img.save(qa_frames[f])
         vf = av.VideoFrame.from_image(img)
         for pkt in vstream.encode(vf):
             container.mux(pkt)
-        if (f + 1) % 90 == 0:
-            print(f"  rendered {f + 1}/{TOTAL_FRAMES} frames (year {int(st['year'])})")
+        if (f + 1) % 120 == 0:
+            print(f"  rendered {f + 1}/{total_frames} frames (year {int(st['year'])})")
 
     for pkt in vstream.encode():
         container.mux(pkt)
@@ -963,7 +1095,7 @@ def main():
 
     container.close()
     mb = OUT_VIDEO.stat().st_size / (1024 * 1024)
-    print(f"[exp5] DONE -> {OUT_VIDEO} ({mb:.2f} MB)")
+    print(f"[exp5] DONE -> {OUT_VIDEO} ({mb:.2f} MB, {total_dur:.2f}s)")
 
 
 if __name__ == "__main__":
