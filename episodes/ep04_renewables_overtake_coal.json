@@ -1,0 +1,82 @@
+{
+  "slug": "ep04_renewables_overtake_coal",
+  "voice": "en-US-AndrewNeural",
+  "voice_rate": "+8%",
+  "music_gain": 0.24,
+  "source_footer": "Source: Ember Global Electricity Review (2026) · Our World in Data",
+  "youtube": {
+    "title": "Watch Renewables Overtake Coal for the First Time in 100 Years! #shorts",
+    "description": "For over a century, coal ruled the world's electricity grid — until 2025. Watch global power generation shift in real time as Renewables (33.8%) overtake Coal (33.0%) for the first time in 100 years!\n\nKey verified numbers (Ember Global Electricity Review 2026 / Our World in Data):\n• 2025 Historic Crossover: Renewables hit 33.8% (10,730 TWh) vs. Coal at 33.0% (10,476 TWh)\n• Coal dropped from 38.7% (2015) to below one-third of global electricity for the first time in history\n• Wind and Solar more than tripled from 4.5% (2015) to 17.3% (2025)\n• Solar alone surged 10x in a decade and met 75% of all global electricity demand growth in 2025\n\nWill solar and batteries power over half the planet by 2030? Drop your prediction in the comments!",
+    "hashtags": ["#CleanEnergy", "#Solar", "#Renewables", "#DataVisualization", "#OurWorldInData", "#MovingData", "#Shorts"],
+    "tags": ["Renewables", "Coal", "Solar Power", "Global Electricity", "Ember", "Our World in Data", "Data Visualization", "MovingData", "Shorts"],
+    "category_id": "27"
+  },
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "100-YEAR POWER GRID CROSSOVER · 2025",
+    "hero_stat": "33.8%",
+    "hero_sub": "RENEWABLES OVERTAKE COAL!",
+    "headline": "Watch Clean Energy Conquer the Power Grid",
+    "accent": "pos"
+  },
+  "instagram": {
+    "caption": "For the first time in 100 years, Renewables (33.8%) just overtook Coal (33.0%) to become #1 on the global electricity grid!\n\nWatch the 2015 to 2025 power-grid territory battle unfold:\n• Coal fell from 38.7% to 33.0% (below one-third for the first time in history)\n• Renewables surged from 23.0% to 33.8%\n• Wind & Solar tripled from 4.5% to 17.3%\n• Solar alone met 75% of all global electricity demand growth in 2025!\n\nWill clean energy pass 50% by 2030? Drop your take below!",
+    "hashtags": ["#CleanEnergy", "#Solar", "#Renewables", "#DataVisualization", "#OurWorldInData", "#MovingData", "#Reels"]
+  },
+  "scenes": [
+    {
+      "type": "title",
+      "accent": "pos",
+      "eyebrow": "EMBER & OUR WORLD IN DATA · 2026",
+      "headline_lines": ["Renewables", "Just Overtook", "Coal Power"],
+      "pills": [
+        "Renewables: 33.8% (#1)",
+        "Coal: 33.0% (Record Low)",
+        "Solar & Wind: 4.5% -> 17.3%",
+        "First Time in 100 Years"
+      ],
+      "summary_label": "HISTORIC CROSSOVER",
+      "summary": "For the first time in a century, clean renewables generate more global electricity than coal.",
+      "narration": "For over 100 years, coal ruled the world's electricity grid. Watch the global power battle from 2015 to 2025 as renewables conquer the map and steal number one."
+    },
+    {
+      "type": "territory_battle",
+      "accent": "pos",
+      "eyebrow": "GAMIFIED POWER GRID · GLOBAL SHARE",
+      "title": "Global Electricity Territory War",
+      "entities": [
+        {"name": "Coal", "color": "neg", "seed": [5, 6]},
+        {"name": "Renewables", "color": "pos", "seed": [22, 6]},
+        {"name": "Gas", "color": "blue", "seed": [6, 24]},
+        {"name": "Nuclear", "color": "amber", "seed": [22, 24]},
+        {"name": "Oil/Other", "color": "neutral", "seed": [14, 28]}
+      ],
+      "frames": [
+        {"label": "2015", "values": [38.7, 23.0, 23.0, 10.6, 4.7]},
+        {"label": "2018", "values": [37.9, 25.6, 23.2, 10.1, 3.2]},
+        {"label": "2020", "values": [35.1, 28.5, 23.9, 10.1, 2.4]},
+        {"label": "2023", "values": [35.2, 30.3, 22.5, 9.1, 2.9]},
+        {"label": "2025", "values": [33.0, 33.8, 21.8, 8.9, 2.5]}
+      ],
+      "events": [
+        {"start_p": 0.25, "end_p": 0.55, "text": "SOLAR & WIND SURGE PAST 10%!", "color": "amber"},
+        {"start_p": 0.72, "end_p": 1.00, "text": "2025: RENEWABLES OVERTAKE COAL (#1)!", "color": "pos"}
+      ],
+      "narration": "In 2015, coal dominates nearly 39 percent of the grid while renewables sit tied with gas at 23 percent. Watch green territory surge year after year as solar and wind triple. Then in 2025, history happens: renewables hit 33.8 percent, overtaking coal at 33 percent for the first time in a century!"
+    },
+    {
+      "type": "recap_cta",
+      "accent": "pos",
+      "eyebrow": "THE BOTTOM LINE · EMBER 2026",
+      "title": "A 100-Year Shift in Global Power",
+      "recap": [
+        {"stat": "33.8%", "color": "pos", "text": "Renewables hit #1 globally, overtaking coal (33.0%) in 2025"},
+        {"stat": "10x", "color": "amber", "text": "Global solar output grew tenfold since 2015, overtaking wind"},
+        {"stat": "75%", "color": "blue", "text": "Share of all 2025 global electricity demand growth met by solar"}
+      ],
+      "cta_label": "PREDICT 2030",
+      "cta_text": "Will clean energy power over 50% of the planet by 2030? Comment below!",
+      "narration": "Solar grew tenfold in a decade and met 75 percent of all new electricity demand in 2025. Will clean energy pass 50 percent by 2030? Drop your prediction in the comments!"
+    }
+  ]
+}

@@ -844,6 +844,204 @@ def render_territory_map_scene(img: Image.Image, sc: dict, source_footer: str, l
     draw_summary_box(draw, sc.get("summary_label", "TERRITORY SHIFT"), sc["summary"], resolve_color(sc.get("accent", "amber")), ease_out_cubic(seg_progress(lt, 0.8, 1.6)) * fade_out)
 
 
+_battle_cache: dict[int, dict] = {}
+
+
+def _get_battle_state(sc: dict) -> dict:
+    """Lazily pre-build grid distances and reusable Voronoi bias state for a territory_battle scene."""
+    key = id(sc)
+    if key in _battle_cache:
+        return _battle_cache[key]
+
+    cols, rows = 28, 30
+    entities = sc["entities"]
+    default_seeds = [(5, 6), (22, 6), (6, 24), (22, 24), (14, 28), (14, 15)]
+    xs = np.arange(cols, dtype=np.float32)[None, :]
+    ys = np.arange(rows, dtype=np.float32)[:, None]
+    dists = np.zeros((len(entities), rows, cols), dtype=np.float32)
+    rng = np.random.default_rng(7)
+    terrain = rng.normal(0.0, 0.42, size=(rows, cols)).astype(np.float32)
+    for i, ent in enumerate(entities):
+        sx, sy = ent.get("seed", default_seeds[i % len(default_seeds)])
+        dists[i] = np.sqrt((xs - sx) ** 2 + (ys - sy) ** 2) + terrain
+
+    orbs = []
+    for i, ent in enumerate(entities):
+        sx, sy = ent.get("seed", default_seeds[i % len(default_seeds)])
+        ang = rng.uniform(0, 2 * math.pi)
+        orbs.append([float(sx), float(sy), math.cos(ang) * 0.42, math.sin(ang) * 0.42])
+
+    state = {
+        "cols": cols,
+        "rows": rows,
+        "dists": dists,
+        "bias": np.zeros(len(entities), dtype=np.float32),
+        "prev_owner": None,
+        "flash": np.zeros((rows, cols), dtype=np.float32),
+        "orbs": orbs,
+        "rng": np.random.default_rng(123),
+    }
+    _battle_cache[key] = state
+    return state
+
+
+def render_territory_battle_scene(img: Image.Image, sc: dict, source_footer: str, lt: float, dur: float, total_p: float):
+    """Gamified 28x30 pixel-conquest territory battle with bouncing orbs, capture flashes, banners, and auto-sorting leaderboard."""
+    draw = ImageDraw.Draw(img)
+    fade_in = ease_out_cubic(seg_progress(lt, 0.0, 0.50))
+    fade_out = 1.0 - ease_in_out_cubic(seg_progress(lt, dur - 0.45, dur))
+    alpha = fade_in * fade_out
+
+    draw_chrome(draw, sc["eyebrow"], sc["title"], source_footer, alpha, total_p)
+
+    st = _get_battle_state(sc)
+    cols, rows = st["cols"], st["rows"]
+    n_tiles = cols * rows
+    entities = sc["entities"]
+    frames = sc["frames"]
+    n_kf = len(frames)
+
+    p_time = seg_progress(lt, 0.55, max(1.6, dur - 1.4))
+    exact = p_time * max(1, n_kf - 1)
+    i0 = min(int(math.floor(exact)), max(0, n_kf - 2))
+    i1 = min(i0 + 1, n_kf - 1)
+    frac = ease_in_out_cubic(exact - i0) if n_kf > 1 else 0.0
+
+    cur_pcts = [
+        frames[i0]["values"][k] + (frames[i1]["values"][k] - frames[i0]["values"][k]) * frac
+        for k in range(len(entities))
+    ]
+    lbl = frames[min(int(round(exact)), n_kf - 1)]["label"]
+
+    # Solve weighted Voronoi grid to match exact percentage share
+    tot = sum(cur_pcts) or 100.0
+    targets = np.array([round(n_tiles * (p / tot)) for p in cur_pcts], dtype=np.int32)
+    targets[0] += n_tiles - int(targets.sum())
+    bias = st["bias"]
+    dists = st["dists"]
+    for _ in range(24):
+        owner = np.argmin(dists - bias[:, None, None], axis=0)
+        counts = np.bincount(owner.ravel(), minlength=len(entities))
+        diff = targets - counts
+        if np.max(np.abs(diff)) <= 1:
+            break
+        bias += diff.astype(np.float32) * 0.045
+        bias -= np.mean(bias)
+    owner = np.argmin(dists - bias[:, None, None], axis=0).astype(np.int32)
+    st["bias"] = bias
+
+    st["flash"] *= 0.80
+    if st["prev_owner"] is not None:
+        flipped = owner != st["prev_owner"]
+        st["flash"][flipped] = 1.0
+    st["prev_owner"] = owner.copy()
+
+    # Date Pill + Timeline Scrubber (y: 298..356)
+    arena_x0, arena_y0 = PAD_L + 5, 372
+    tile_sz = 32
+    arena_w, arena_h = cols * tile_sz, rows * tile_sz  # 896 x 960
+
+    draw_rounded_rect(
+        draw, (arena_x0, 298, arena_x0 + 210, 354), radius=14,
+        fill=blend_color(BG_TOP, (52, 36, 14), alpha),
+        outline=blend_color(BG_TOP, PALETTE["amber"], alpha), width=3,
+    )
+    draw.text((arena_x0 + 28, 309), str(lbl), font=get_font(FONT_MONO, 30), fill=blend_color(BG_TOP, PALETTE["amber"], alpha))
+
+    sx0, sx1, sy = arena_x0 + 235, arena_x0 + arena_w, 326
+    draw_rounded_rect(draw, (sx0, sy - 5, sx1, sy + 5), radius=5, fill=blend_color(BG_TOP, (36, 48, 76), alpha))
+    fx = int(sx0 + (sx1 - sx0) * p_time)
+    if fx > sx0 + 2:
+        draw_rounded_rect(draw, (sx0, sy - 5, fx, sy + 5), radius=5, fill=blend_color(BG_TOP, PALETTE["amber"], alpha))
+
+    # Battle Arena Frame
+    draw_rounded_rect(
+        draw, (arena_x0 - 6, arena_y0 - 6, arena_x0 + arena_w + 6, arena_y0 + arena_h + 6),
+        radius=18, fill=blend_color(BG_BOT, (10, 15, 28), alpha), outline=blend_color(BG_BOT, CARD_BORDER, alpha), width=3,
+    )
+
+    cols_rgb = [resolve_color(e["color"]) for e in entities]
+    darks_rgb = [blend_color(BG_TOP, c, 0.52) for c in cols_rgb]
+    fl = st["flash"]
+
+    for r in range(rows):
+        py0 = arena_y0 + r * tile_sz
+        for c in range(cols):
+            px0 = arena_x0 + c * tile_sz
+            f_idx = int(owner[r, c])
+            is_edge = (
+                (r > 0 and owner[r - 1, c] != f_idx)
+                or (r < rows - 1 and owner[r + 1, c] != f_idx)
+                or (c > 0 and owner[r, c - 1] != f_idx)
+                or (c < cols - 1 and owner[r, c + 1] != f_idx)
+            )
+            tc = cols_rgb[f_idx] if is_edge else blend_color(darks_rgb[f_idx], cols_rgb[f_idx], 0.72)
+            if fl[r, c] > 0.08:
+                tc = blend_color(tc, (255, 255, 255), min(1.0, float(fl[r, c]) * 0.9))
+            draw.rounded_rectangle((px0 + 1, py0 + 1, px0 + tile_sz - 2, py0 + tile_sz - 2), radius=5, fill=blend_color(BG_BOT, tc, alpha))
+
+    # Bouncing orbs + Centroid labels
+    rng = st["rng"]
+    for i, ent in enumerate(entities):
+        ys_i, xs_i = np.where(owner == i)
+        if len(xs_i) == 0:
+            continue
+        ox, oy, vx, vy = st["orbs"][i]
+        nx, ny = ox + vx, oy + vy
+        cx_m, cy_m = float(np.mean(xs_i)), float(np.mean(ys_i))
+        if not (0 <= int(nx) < cols and 0 <= int(ny) < rows and owner[int(ny), int(nx)] == i):
+            dx, dy = cx_m - ox, cy_m - oy
+            d = math.hypot(dx, dy) + 1e-5
+            vx = (dx / d) * 0.42 + float(rng.uniform(-0.1, 0.1))
+            vy = (dy / d) * 0.42 + float(rng.uniform(-0.1, 0.1))
+            nx, ny = ox + vx, oy + vy
+        st["orbs"][i] = [clamp(nx, 0.5, cols - 1.5), clamp(ny, 0.5, rows - 1.5), vx, vy]
+
+        opx, opy = int(arena_x0 + st["orbs"][i][0] * tile_sz), int(arena_y0 + st["orbs"][i][1] * tile_sz)
+        draw.ellipse((opx - 13, opy - 13, opx + 13, opy + 13), fill=blend_color(BG_BOT, cols_rgb[i], alpha), outline=blend_color(BG_BOT, TEXT_PRIMARY, alpha), width=3)
+
+        if cur_pcts[i] >= 6.0:
+            lpx, lpy = int(arena_x0 + cx_m * tile_sz), int(arena_y0 + cy_m * tile_sz)
+            f_lbl = get_font(FONT_BOLD, 32 if cur_pcts[i] >= 22 else 23)
+            txt = f"{ent['name']} {cur_pcts[i]:.1f}%"
+            tb = draw.textbbox((0, 0), txt, font=f_lbl)
+            tw, th = tb[2] - tb[0], tb[3] - tb[1]
+            draw_rounded_rect(draw, (lpx - tw // 2 - 14, lpy - th // 2 - 8, lpx + tw // 2 + 14, lpy + th // 2 + 10), radius=10, fill=blend_color(BG_BOT, (10, 15, 28), alpha * 0.92))
+            draw.text((lpx - tw // 2, lpy - th // 2 - 2), txt, font=f_lbl, fill=blend_color(BG_BOT, TEXT_PRIMARY, alpha))
+
+    # Optional milestone event banners (specified by normalized progress [start_p, end_p])
+    for ev in sc.get("events", []):
+        if ev["start_p"] <= p_time <= ev["end_p"]:
+            btxt = ev["text"]
+            bcol = resolve_color(ev.get("color", "amber"))
+            fb = get_font(FONT_BOLD, 32)
+            bb = draw.textbbox((0, 0), btxt, font=fb)
+            bw = bb[2] - bb[0]
+            bx0 = (WIDTH - bw) // 2 - 26
+            draw_rounded_rect(draw, (bx0, arena_y0 + 22, bx0 + bw + 52, arena_y0 + 84), radius=16, fill=blend_color(BG_BOT, (12, 18, 34), alpha), outline=blend_color(BG_BOT, bcol, alpha), width=4)
+            draw.text((bx0 + 26, arena_y0 + 34), btxt, font=fb, fill=blend_color(BG_BOT, TEXT_PRIMARY, alpha))
+            break
+
+    # Live Auto-Sorting Leaderboard HUD (y: 1352..1632)
+    ranked = sorted(range(len(entities)), key=lambda k: cur_pcts[k], reverse=True)
+    ly0 = 1354
+    max_bar_pct = max(45.0, max(max(f["values"]) for f in frames) * 1.05)
+    for rank_i, f_idx in enumerate(ranked[:5]):
+        ent = entities[f_idx]
+        val = cur_pcts[f_idx]
+        ry = ly0 + rank_i * 54
+        tag = "#1" if rank_i == 0 else f"#{rank_i + 1}"
+        draw.text((arena_x0, ry + 6), tag, font=get_font(FONT_MONO, 23), fill=blend_color(BG_BOT, PALETTE["amber"] if rank_i == 0 else TEXT_SECONDARY, alpha))
+        draw.text((arena_x0 + 50, ry + 4), ent["name"], font=get_font(FONT_BOLD, 26), fill=blend_color(BG_BOT, TEXT_PRIMARY, alpha))
+
+        bx0, bx1 = arena_x0 + 240, arena_x0 + arena_w - 110
+        draw_rounded_rect(draw, (bx0, ry + 7, bx1, ry + 34), radius=9, fill=blend_color(BG_BOT, CARD_BG, alpha))
+        bw = int((bx1 - bx0) * clamp(val / max_bar_pct))
+        if bw > 6:
+            draw_rounded_rect(draw, (bx0, ry + 7, bx0 + bw, ry + 34), radius=9, fill=blend_color(BG_BOT, cols_rgb[f_idx], alpha))
+        draw.text((bx1 + 14, ry + 5), f"{val:.1f}%", font=get_font(FONT_MONO, 24), fill=blend_color(BG_BOT, TEXT_PRIMARY, alpha))
+
+
 SCENE_RENDERERS = {
     "title": render_title_scene,
     "stacked_bars": render_stacked_bars_scene,
@@ -851,6 +1049,7 @@ SCENE_RENDERERS = {
     "donut_and_cards": render_donut_and_cards_scene,
     "recap_cta": render_recap_cta_scene,
     "territory_map": render_territory_map_scene,
+    "territory_battle": render_territory_battle_scene,
 }
 
 
