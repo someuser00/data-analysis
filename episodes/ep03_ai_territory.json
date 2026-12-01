@@ -1,0 +1,98 @@
+{
+  "slug": "ep03_ai_territory",
+  "voice": "en-US-AndrewNeural",
+  "voice_rate": "+8%",
+  "music_gain": 0.22,
+  "source_footer": "Source: Similarweb (2025–2026) · Our World in Data / OpenRouter (2026)",
+  "youtube": {
+    "title": "Watch AI Model Market Share Shift in Real Time (2025–2026) #shorts",
+    "description": "ChatGPT once owned over 80% of all AI chatbot web traffic — watch its territory shrink in real time as Google Gemini and Anthropic Claude surge across 2025 and 2026.\n\nKey verified numbers (Similarweb & Our World in Data / OpenRouter):\n• ChatGPT web traffic share fell from 81.3% (Jun 2025) to 52.7% (May 2026), rebounding to 56.4% (Sep 2026)\n• Google Gemini surged from ~7.5% to 25.0% of global AI chatbot web visits\n• Anthropic Claude quadrupled to 9.6% web share (with 5.4B sessions in Sep 2026)\n• On OpenRouter's daily Top 50 models, China-trained models grew 4x from 5 (Jan 2025) to 20 (May 2026)\n\nWhich AI model do you use most every day — ChatGPT, Gemini, or Claude? Comment below!",
+    "hashtags": ["#AI", "#ChatGPT", "#Gemini", "#Claude", "#DataVisualization", "#MovingData", "#Shorts"],
+    "tags": ["AI Models", "ChatGPT", "Google Gemini", "Claude", "DeepSeek", "Market Share", "Data Visualization", "MovingData", "Shorts"],
+    "category_id": "27"
+  },
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "AI CHATBOT TERRITORY WAR · 2025–2026",
+    "hero_stat": "81->56%",
+    "hero_sub": "CHATGPT'S SHRINKING TERRITORY",
+    "headline": "Watch AI Market Share Shift in Real Time",
+    "accent": "pos"
+  },
+  "instagram": {
+    "caption": "Watch the AI territory war unfold in real time!\n\nChatGPT went from owning 81.3% of AI chatbot web visits in June 2025 down to 52.7% in May 2026 before rebounding to 56.4% — while Google Gemini exploded to 25% and Claude nearly hit 10%.\n\nMeanwhile, on OpenRouter's daily Top 50 models (Our World in Data), Chinese AI models quadrupled from 5 to 20 in just 16 months.\n\nWhich AI owns YOUR daily workflow — ChatGPT, Gemini, Claude, or DeepSeek?",
+    "hashtags": ["#AI", "#ChatGPT", "#Gemini", "#Claude", "#DataVisualization", "#MovingData", "#Reels"]
+  },
+  "scenes": [
+    {
+      "type": "title",
+      "accent": "pos",
+      "eyebrow": "SIMILARWEB & OUR WORLD IN DATA · 2026",
+      "headline_lines": ["The AI Model", "Territory War", "2025 to 2026"],
+      "pills": [
+        "ChatGPT: 81.3% -> 56.4%",
+        "Gemini: ~7.5% -> 25.0%",
+        "Claude: ~2.5% -> 9.6%",
+        "Chinese Top-50 Models: 4x"
+      ],
+      "summary_label": "THE SHIFT",
+      "summary": "ChatGPT's total web dominance is fracturing as Gemini and Claude carve out massive territory.",
+      "narration": "A year ago, ChatGPT owned over 80 percent of all AI chatbot web traffic. Watch how its territory shifts in real time as rivals surge across 2025 and 2026."
+    },
+    {
+      "type": "territory_map",
+      "accent": "amber",
+      "eyebrow": "LIVE TERRITORY MAP · WEB VISIT SHARE",
+      "title": "ChatGPT Shrinks as Rivals Surge",
+      "entities": [
+        {"name": "ChatGPT", "color": "pos"},
+        {"name": "Gemini", "color": "blue"},
+        {"name": "Claude", "color": "orange"},
+        {"name": "DeepSeek", "color": "purple"},
+        {"name": "Others", "color": "neutral"}
+      ],
+      "frames": [
+        {"label": "Jun 2025", "values": [81.3, 7.5, 2.5, 4.5, 4.2]},
+        {"label": "Jan 2026", "values": [64.5, 21.5, 3.5, 5.0, 5.5]},
+        {"label": "May 2026", "values": [52.7, 27.3, 8.5, 4.5, 7.0]},
+        {"label": "Sep 2026", "values": [56.4, 25.0, 9.6, 3.4, 5.6]}
+      ],
+      "summary_label": "TERRITORY BATTLE",
+      "summary": "Gemini tripled into 25% of web traffic and Claude nearly hit 10% — shrinking ChatGPT from 81% to 56%.",
+      "narration": "In June 2025, ChatGPT fills almost the entire map at 81 percent. By January 2026, Google Gemini explodes past 21 percent. By May, ChatGPT drops to 52.7 percent as Claude surges near 10 percent, before ChatGPT claws back to 56.4 percent in September."
+    },
+    {
+      "type": "territory_map",
+      "accent": "blue",
+      "eyebrow": "OUR WORLD IN DATA · OPENROUTER TOP 50",
+      "title": "US vs. China: Who Trains Top Models?",
+      "entities": [
+        {"name": "United States", "color": "blue"},
+        {"name": "China", "color": "neg"},
+        {"name": "Others", "color": "amber"}
+      ],
+      "frames": [
+        {"label": "Jan 2025", "values": [84.0, 10.0, 6.0]},
+        {"label": "Sep 2025", "values": [70.0, 26.0, 4.0]},
+        {"label": "May 2026", "values": [56.0, 40.0, 4.0]}
+      ],
+      "summary_label": "GEOPOLITICAL SHIFT",
+      "summary": "Chinese companies grew from 5 to 20 of OpenRouter's daily Top 50 models (10% to 40%) in 16 months.",
+      "narration": "Zoom out to who trains the world's top 50 most-used AI models on OpenRouter. Our World in Data shows Chinese models quadrupled from 10 percent to 40 percent in just 16 months, while the rest of the world holds barely 4 percent."
+    },
+    {
+      "type": "recap_cta",
+      "accent": "pos",
+      "eyebrow": "THE BOTTOM LINE · 2026",
+      "title": "The One-Model Era Is Over",
+      "recap": [
+        {"stat": "56.4%", "color": "pos", "text": "ChatGPT's web share in Sep 2026 — down from 81.3% a year earlier"},
+        {"stat": "35%", "color": "blue", "text": "Combined web share carved out by Gemini (25%) and Claude (9.6%)"},
+        {"stat": "40%", "color": "neg", "text": "Share of OpenRouter's daily Top 50 models now trained in China"}
+      ],
+      "cta_label": "WHO OWNS YOUR SCREEN?",
+      "cta_text": "Which AI model is your daily driver — ChatGPT, Gemini, or Claude? Comment below!",
+      "narration": "The one-model era is officially over. Which AI model owns your daily workflow — ChatGPT, Gemini, Claude, or DeepSeek? Drop it in the comments!"
+    }
+  ]
+}
