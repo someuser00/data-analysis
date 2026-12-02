@@ -1,5 +1,5 @@
 {
-  "pause_until_utc": "2026-12-03T00:00:00+00:00",
+  "pause_until_utc": "2099-01-01T00:00:00+00:00",
   "published": {
     "ep01_ai_sentiment": {
       "spec": "episodes/ep01_ai_sentiment.json",

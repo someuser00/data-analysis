@@ -1,9 +1,10 @@
 name: Daily MovingData Short (4 PM IST)
 
 on:
-  schedule:
-    # 10:30 UTC = 4:00 PM IST (UTC+5:30) every day
-    - cron: "30 10 * * *"
+  # Paused while uploads are guided manually — uncomment below to resume 4:00 PM IST daily runs:
+  # schedule:
+  #   # 10:30 UTC = 4:00 PM IST (UTC+5:30) every day
+  #   - cron: "30 10 * * *"
   workflow_dispatch:
     inputs:
       privacy:
