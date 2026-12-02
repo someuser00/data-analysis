@@ -28,6 +28,13 @@
       "youtube": true,
       "instagram": true,
       "published_at_utc": "2026-12-01T02:38:03.096136+00:00"
+    },
+    "ep05_humanity_migration": {
+      "spec": "episodes/ep05_humanity_migration.json",
+      "privacy": "public",
+      "youtube": true,
+      "instagram": false,
+      "published_at_utc": "2026-12-02T06:09:41.064160+00:00"
     }
   }
 }
