@@ -248,9 +248,9 @@ def prepare_narration() -> tuple[list[dict], float, list[tuple[float, float]]]:
     b0, b1, b2, b3, b4 = clips
     timeline_anchors = [
         (0.0, 1950.0),
-        (b0["start"] + b0["dur"] * 0.55, 1950.0),
-        (b1["start"], 1956.0),
-        (b2["start"], 1989.0),
+        (1.4, 1950.0),                        # Start pouring right inside the opening 2 seconds!
+        (b1["start"], 1962.0),
+        (b2["start"], 1990.0),
         (b3["start"], 2016.0),
         (b3["start"] + b3["dur"] * 0.45, 2026.0),
         (b4["start"], 2047.0),
@@ -258,6 +258,34 @@ def prepare_narration() -> tuple[list[dict], float, list[tuple[float, float]]]:
         (total_dur, 2050.0),
     ]
     return clips, total_dur, timeline_anchors
+
+
+def build_caption_chunks(clips: list[dict]) -> list[tuple[float, float, str]]:
+    """Split each spoken narration beat into punchy 2-4 word pop-caption phrases weighted by length."""
+    captions: list[tuple[float, float, str]] = []
+    for cl in clips:
+        words = cl["text"].replace("—", "").split()
+        # Group into crisp 3-word chunks (max ~22 chars)
+        phrases: list[str] = []
+        buf: list[str] = []
+        for w in words:
+            cand = " ".join(buf + [w])
+            if buf and (len(buf) >= 3 or len(cand) > 22):
+                phrases.append(" ".join(buf))
+                buf = [w]
+            else:
+                buf.append(w)
+        if buf:
+            phrases.append(" ".join(buf))
+
+        weights = [max(4, len(p)) for p in phrases]
+        tot_w = sum(weights)
+        cur = cl["start"]
+        for p, wt in zip(phrases, weights):
+            seg_d = cl["dur"] * (wt / tot_w)
+            captions.append((cur, cur + seg_d, p.upper()))
+            cur += seg_d
+    return captions
 
 
 def year_for_time(t: float, anchors: list[tuple[float, float]]) -> float:
@@ -679,7 +707,8 @@ def draw_animo_face(draw: ImageDraw.ImageDraw, x: float, y: float, vx: float, vy
         draw.ellipse([x + ex + lx - er, ey - er, x + ex + lx + er, ey + er], fill=dark)
 
 
-def render_frame(base_bg: Image.Image, st: dict, finale_start: float) -> Image.Image:
+def render_frame(base_bg: Image.Image, st: dict, finale_start: float,
+                 captions: list[tuple[float, float, str]] | None = None) -> Image.Image:
     t = st["t"]
     year = st["year"]
     world_pop = st["world_pop"]
@@ -852,6 +881,39 @@ def render_frame(base_bg: Image.Image, st: dict, finale_start: float) -> Image.I
             draw.text((cl + 68, ry), nm, font=get_font(FONT_BOLD, 29), fill=(*TEXT_WHITE, int(255 * fa)), anchor="lm")
             draw.text((cl + 240, ry), rng_s, font=get_font(FONT_MONO, 26), fill=(215, 222, 245, int(255 * fa)), anchor="lm")
             draw.text((cr - 28, ry), tag, font=get_font(FONT_BOLD, 25), fill=(*rc, int(255 * fa)), anchor="rm")
+
+    # Synced 2-4 Word Pop Captions (for muted Reels/Shorts scrollers!)
+    if captions:
+        for c_start, c_end, c_txt in captions:
+            if c_start <= t <= c_end:
+                pop_age = t - c_start
+                scale_pop = 1.0 + 0.08 * math.exp(-pop_age * 18.0)
+                f_cap = get_font(FONT_BOLD, int(round(36 * scale_pop)))
+                # Place cleanly below banner (y=602), or tucked cleanly above finale card (y=582)
+                cap_y = 582 if t >= finale_start else 604
+                # Highlight key numbers / continents in neon cyan/gold!
+                highlight_keys = ("2050", "1950", "2.5", "9.7", "22", "9%", "7.3", "54.5", "2025",
+                                  "AFRICA", "EUROPE", "ASIA", "MIGRATION", "IMMIGRATION", "ELEVEN", "TWIST", "PERCENT")
+                is_hi = any(hk in c_txt for hk in highlight_keys)
+                cap_col = (0, 245, 212) if ("AFRICA" in c_txt or "ELEVEN" in c_txt or "2050" in c_txt or "MIGRATION" in c_txt or "IMMIGRATION" in c_txt) else (
+                    (255, 214, 32) if ("EUROPE" in c_txt or "7.3" in c_txt or "TWIST" in c_txt or "2025" in c_txt) else (
+                        (255, 110, 175) if ("ASIA" in c_txt or "54.5" in c_txt) else (
+                            (0, 245, 212) if is_hi else TEXT_WHITE
+                        )
+                    )
+                )
+                bbox = draw.textbbox((0, 0), c_txt, font=f_cap)
+                tw = bbox[2] - bbox[0]
+                pad_x = 30
+                draw.rounded_rectangle(
+                    [WIDTH // 2 - tw // 2 - pad_x, cap_y - 30, WIDTH // 2 + tw // 2 + pad_x, cap_y + 30],
+                    radius=18,
+                    fill=(8, 10, 24, 218),
+                    outline=(*cap_col, 190),
+                    width=2,
+                )
+                draw.text((WIDTH // 2, cap_y), c_txt, font=f_cap, fill=cap_col, anchor="mm")
+                break
 
     # --- 5. BOTTOM PEDESTAL STATS ---
     for r in range(5):
@@ -1054,16 +1116,17 @@ def main():
     astream.bit_rate = 192000
 
     finale_start = clips[-1]["start"]
+    captions = build_caption_chunks(clips)
     total_frames = len(frames_state)
     qa_frames = {
-        15: OUT_DIR / "exp_mig_1_1950.png",
+        75: OUT_DIR / "exp_mig_1_1950.png",
         int(clips[2]["start"] * FPS) + 35: OUT_DIR / "exp_mig_2_arc.png",
-        total_frames - 25: OUT_DIR / "exp_mig_3_2050.png",
+        total_frames - 45: OUT_DIR / "exp_mig_3_2050.png",
     }
 
     print(f"[exp5] Rendering {total_frames} frames -> {OUT_VIDEO.name} ...")
     for f, st in enumerate(frames_state):
-        img = render_frame(base_bg, st, finale_start)
+        img = render_frame(base_bg, st, finale_start, captions=captions)
         if f in qa_frames:
             img.save(qa_frames[f])
         vf = av.VideoFrame.from_image(img)
