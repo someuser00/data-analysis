@@ -164,12 +164,13 @@ def main():
     parser = argparse.ArgumentParser(description="Daily automated MovingData Short renderer & publisher.")
     parser.add_argument("--privacy", choices=["private", "unlisted", "public"], default="private")
     parser.add_argument("--dry-run", action="store_true", help="Render and validate without uploading")
+    parser.add_argument("--ignore-pause", action="store_true", help="Bypass pause_until_utc for a manual publish")
     args = parser.parse_args()
 
     ig_enabled = bool(os.environ.get("INSTAGRAM_ACCESS_TOKEN") and os.environ.get("INSTAGRAM_USER_ID"))
     log = load_log()
     pause_until = log.get("pause_until_utc")
-    if pause_until and not args.dry_run:
+    if pause_until and not args.dry_run and not args.ignore_pause:
         now_utc = dt.datetime.now(dt.timezone.utc)
         resume_dt = dt.datetime.fromisoformat(pause_until)
         if now_utc < resume_dt:
@@ -197,7 +198,16 @@ def main():
     })
 
     print(f"=== Daily MovingData Pipeline: {slug} (yt_done={entry.get('youtube')}, ig_done={entry.get('instagram')}) ===")
-    run_cmd([sys.executable, "render_short.py", "--spec", str(spec_path)])
+    if spec.get("custom_script"):
+        run_cmd([sys.executable, spec["custom_script"]])
+        custom_out = ROOT / spec["custom_output"]
+        if custom_out.resolve() != video_path.resolve():
+            import shutil
+            shutil.copy2(custom_out, video_path)
+        import render_short
+        render_short.render_thumbnail(spec, video_path)
+    else:
+        run_cmd([sys.executable, "render_short.py", "--spec", str(spec_path)])
 
     # 1. YouTube Shorts upload (skipped if already uploaded)
     if not entry.get("youtube", False):

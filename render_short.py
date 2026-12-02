@@ -1060,7 +1060,8 @@ def render_thumbnail(spec: dict, out_video: Path) -> Path:
     """Generate a bold 1080x1920 JPEG thumbnail (<2MB) safe for both Shorts & IG Reels."""
     thumb_path = out_video.with_name(f"{out_video.stem}_thumbnail.jpg")
     th = spec.get("thumbnail", {})
-    title_sc = next((s for s in spec["scenes"] if s["type"] == "title"), spec["scenes"][0])
+    scenes = spec.get("scenes") or [{}]
+    title_sc = next((s for s in scenes if s.get("type") == "title"), scenes[0])
 
     accent = resolve_color(th.get("accent", title_sc.get("accent", "neg")))
     hero_stat = th.get("hero_stat", "73%")

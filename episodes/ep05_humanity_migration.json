@@ -1,0 +1,25 @@
+{
+  "slug": "ep05_humanity_migration",
+  "custom_script": "experiments/animo_migration_chambers.py",
+  "custom_output": "output/exp_animo_migration_chambers.mp4",
+  "source_footer": "Source: UN World Population Prospects (2024) · IOM · Our World in Data",
+  "youtube": {
+    "title": "Where Will 9.7 Billion Humans Live by 2050? (UN Data) #shorts",
+    "description": "Where on Earth will humanity actually live by 2050? Watch 100 years of global population growth, international migration arcs, and demographic decline unfold from 1950 to 2050.\n\nKey verified numbers (UN World Population Prospects 2024 / IOM / Our World in Data):\n• World population quadruples from 2.5 billion (1950) to 9.7 billion (2050)\n• In 1950, Europe held 21.7% of humanity — more than double Africa's 9.0%\n• By 2050, Africa grows 11-fold (0.22B to 2.47B), reaching 25.5% of the planet\n• Asia still holds over half the world at 54.5% (5.29B) and is a major net sender of migrants\n• The Twist: Net immigration keeps flowing into Europe and the Americas, yet Europe still shrinks after 2025 to 7.3% because low birth rates outpace migration\n\nWhich shift surprised you most? Drop your take in the comments!",
+    "hashtags": ["#Population", "#Demographics", "#DataVisualization", "#OurWorldInData", "#MovingData", "#UNData", "#Shorts"],
+    "tags": ["World Population", "Demographics", "Migration", "Africa Population", "Europe Decline", "UN Data", "Our World in Data", "Data Visualization", "MovingData", "Shorts"],
+    "category_id": "27"
+  },
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "UN POPULATION PROSPECTS · 1950 TO 2050",
+    "hero_stat": "11x",
+    "hero_sub": "AFRICA EXPLODES WHILE EUROPE SHRINKS",
+    "headline": "Where Will 9.7 Billion Humans Live by 2050?",
+    "accent": "pos"
+  },
+  "instagram": {
+    "caption": "Where on Earth will 9.7 billion humans live by 2050? Watch 100 years of births, net migration arcs, and demographic decline unfold in real time!\n\n• 1950: Europe held 21.7% of humanity — more than double Africa's 9.0%\n• 1990s–2000s: Africa's birth rate overtakes Europe and passes the Americas for #2\n• The Twist: Net immigration keeps flowing into Europe, yet Europe still shrinks after 2025 (down to 7.3%) because ultra-low birth rates outpace migration\n• 2050: Asia holds 54.5% (5.29B) while Africa surges 11-fold to 25.5% (2.47B)\n\nSource: UN World Population Prospects (2024) · IOM · Our World in Data\n\nWhich shift surprised you most? Drop your take below!",
+    "hashtags": ["#Population", "#Demographics", "#DataVisualization", "#OurWorldInData", "#MovingData", "#Reels", "#Infographics"]
+  }
+}

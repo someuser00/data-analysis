@@ -20,6 +20,11 @@ on:
         required: false
         default: false
         type: boolean
+      ignore_pause:
+        description: "Bypass pause_until_utc for this manual run"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -58,6 +63,9 @@ jobs:
           FLAGS="--privacy ${PRIVACY}"
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             FLAGS="${FLAGS} --dry-run"
+          fi
+          if [ "${{ inputs.ignore_pause }}" = "true" ]; then
+            FLAGS="${FLAGS} --ignore-pause"
           fi
           python3 auto_publish_daily.py ${FLAGS}
 
