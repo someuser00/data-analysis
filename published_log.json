@@ -33,8 +33,8 @@
       "spec": "episodes/ep05_humanity_migration.json",
       "privacy": "public",
       "youtube": true,
-      "instagram": false,
-      "published_at_utc": "2026-12-02T06:09:41.064160+00:00"
+      "instagram": true,
+      "published_at_utc": "2026-12-02T06:23:50.660027+00:00"
     }
   }
 }
