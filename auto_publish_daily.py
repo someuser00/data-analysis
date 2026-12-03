@@ -214,6 +214,7 @@ def main():
             shutil.copy2(custom_out, video_path)
         import render_short
         render_short.render_thumbnail(spec, video_path)
+        render_short.write_metadata_file(spec, video_path)
     else:
         run_cmd([sys.executable, "render_short.py", "--spec", str(spec_path)])
 

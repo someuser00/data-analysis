@@ -1137,15 +1137,26 @@ def write_metadata_file(spec: dict, out_video: Path):
     meta_path = out_video.with_name(f"{out_video.stem}_metadata.txt")
     yt = spec.get("youtube", {})
     ig = spec.get("instagram", {})
+    fb = spec.get("facebook", {})
+    yt_title = yt.get("title", spec.get("slug", "MovingData Short"))
     yt_tags = " ".join(yt.get("hashtags", ["#Shorts", "#MovingData"]))
     ig_tags = " ".join(ig.get("hashtags", ["#Reels", "#DataVisualization", "#MovingData"]))
     ig_caption = ig.get("caption", yt.get("description", "")).strip()
+
+    import re as _re
+    fb_title = fb.get("title") or _re.sub(r"\s*#shorts\b", "", yt_title, flags=_re.IGNORECASE).strip()
+    fb_caption = (fb.get("caption") or ig_caption).strip()
+    fb_tags = " ".join(fb.get("hashtags", ig.get("hashtags", ["#Reels", "#DataVisualization", "#MovingData"])))
+
     content = (
         f"=== YOUTUBE SHORTS ===\n"
-        f"TITLE:\n{yt.get('title', spec.get('slug', 'MovingData Short'))}\n\n"
+        f"TITLE:\n{yt_title}\n\n"
         f"DESCRIPTION:\n{yt.get('description', '').strip()}\n\n{yt_tags}\n\n"
         f"=== INSTAGRAM REELS ===\n"
-        f"CAPTION:\n{ig_caption}\n\n{ig_tags}\n"
+        f"CAPTION:\n{ig_caption}\n\n{ig_tags}\n\n"
+        f"=== FACEBOOK PAGE REELS ===\n"
+        f"TITLE:\n{fb_title}\n\n"
+        f"CAPTION:\n{fb_caption}\n\n{fb_tags}\n"
     )
     meta_path.write_text(content, encoding="utf-8")
     return meta_path
