@@ -111,11 +111,12 @@ def _youtube_public_fallback(video_id: str) -> dict[str, Any]:
     published_at = None
     duration_s = None
 
-    # Extract ytInitialPlayerResponse
-    m_player = re.search(r"var ytInitialPlayerResponse\s*=\s*(\{.*?\});", html)
-    if m_player:
+    # Extract ytInitialPlayerResponse cleanly via JSONDecoder (avoids non-greedy `};` truncation)
+    marker = "var ytInitialPlayerResponse = "
+    idx = html.find(marker)
+    if idx != -1:
         try:
-            pr = json.loads(m_player.group(1))
+            pr, _ = json.JSONDecoder().raw_decode(html[idx + len(marker) :])
             vd = pr.get("videoDetails", {})
             title = vd.get("title")
             if vd.get("viewCount") is not None:
@@ -126,6 +127,23 @@ def _youtube_public_fallback(video_id: str) -> dict[str, Any]:
             published_at = micro.get("publishDate") or micro.get("uploadDate")
         except Exception:
             pass
+
+    if views is None:
+        m_views = re.search(r'"viewCount"\s*:\s*"(\d+)"', html) or re.search(
+            r'itemprop="interactionCount"\s+content="(\d+)"', html
+        )
+        if m_views:
+            views = int(m_views.group(1))
+
+    if not title:
+        m_title = re.search(r'<meta\s+name="title"\s+content="([^"]+)"', html)
+        if m_title:
+            title = m_title.group(1)
+
+    if not published_at:
+        m_pub = re.search(r'"publishDate"\s*:\s*"([^"]+)"', html)
+        if m_pub:
+            published_at = m_pub.group(1)
 
     # Extract like count from ytInitialData (accessibility label or defaultText)
     m_like = re.search(r'"likeCount"\s*:\s*(\d+)', html)
@@ -139,6 +157,8 @@ def _youtube_public_fallback(video_id: str) -> dict[str, Any]:
     m_comm = re.search(r'"commentCount"\s*:\s*\{\s*"simpleText"\s*:\s*"([\d,]+)"', html)
     if m_comm:
         comments = int(m_comm.group(1).replace(",", ""))
+    else:
+        comments = 0
 
     return {
         "id": video_id,
