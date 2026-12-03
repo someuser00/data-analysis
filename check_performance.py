@@ -281,6 +281,55 @@ def check_youtube(limit: int, explicit_video_id: str | None = None) -> dict[str,
                             "source": "youtube_data_api_v3",
                         }
                     )
+
+                # Best-effort YouTube Analytics API v2 (retention, watch time, shares, subs gained)
+                try:
+                    yta = build("youtubeAnalytics", "v2", credentials=creds)
+                    today_str = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
+                    start_str = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=30)).strftime("%Y-%m-%d")
+                    a_resp = yta.reports().query(
+                        ids="channel==MINE",
+                        startDate=start_str,
+                        endDate=today_str,
+                        metrics="views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,shares,subscribersGained",
+                        dimensions="video",
+                        filters=f"video=={','.join(video_ids)}",
+                    ).execute()
+                    headers = [h["name"] for h in a_resp.get("columnHeaders", [])]
+                    rows_by_vid = {}
+                    for row in a_resp.get("rows", []):
+                        row_dict = dict(zip(headers, row))
+                        if "video" in row_dict:
+                            rows_by_vid[row_dict["video"]] = row_dict
+                    if rows_by_vid:
+                        for item in result["items"]:
+                            ar = rows_by_vid.get(item["id"])
+                            if not ar:
+                                continue
+                            if ar.get("averageViewDuration") is not None:
+                                item["avg_watch_time_ms"] = float(ar["averageViewDuration"]) * 1000.0
+                            if ar.get("averageViewPercentage") is not None:
+                                item["avg_view_pct"] = round(float(ar["averageViewPercentage"]), 1)
+                            if ar.get("estimatedMinutesWatched") is not None:
+                                item["watch_time_min"] = round(float(ar["estimatedMinutesWatched"]), 1)
+                            if ar.get("shares") is not None:
+                                item["shares"] = int(ar["shares"])
+                            if ar.get("subscribersGained") is not None:
+                                item["subs_gained"] = int(ar["subscribersGained"])
+                    else:
+                        result["notes"].append(
+                            "YouTube Analytics API v2 connected, but no rows returned yet "
+                            "(YouTube Analytics has a ~24–48h reporting delay for newly published Shorts)."
+                        )
+                except Exception as a_exc:
+                    a_msg = str(a_exc)
+                    if "403" in a_msg or "insufficientPermissions" in a_msg or "has not been used" in a_msg:
+                        result["notes"].append(
+                            "YouTube Analytics API v2 unavailable (enable YouTube Analytics API and include `yt-analytics.readonly` scope)."
+                        )
+                    else:
+                        result["notes"].append(f"YouTube Analytics API note: {a_msg[:200]}")
+
                 return result
         except Exception as exc:
             msg = str(exc)
@@ -740,6 +789,13 @@ def build_markdown_report(
     lines.append("| Platform | Views / Plays | Reach | Likes | Comments | Shares | Saves | Avg Watch | Link |")
     lines.append("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |")
 
+    def _fmt_watch(item: dict[str, Any]) -> str:
+        base = fmt_ms(item.get("avg_watch_time_ms"))
+        pct = item.get("avg_view_pct")
+        if pct is not None and base != "—":
+            return f"{base} ({pct}%)"
+        return base
+
     total_views = 0
     for block in (yt, ig, fb):
         plat = block["platform"]
@@ -757,7 +813,7 @@ def build_markdown_report(
             f"| **{plat}** | **{fmt_int(v)}** | {fmt_int(top.get('reach'))} | "
             f"{fmt_int(top.get('likes'))} | {fmt_int(top.get('comments'))} | "
             f"{fmt_int(top.get('shares'))} | {fmt_int(top.get('saved'))} | "
-            f"{fmt_ms(top.get('avg_watch_time_ms'))} | {link} |"
+            f"{_fmt_watch(top)} | {link} |"
         )
 
     lines.append(f"| **Total (Latest)** | **{fmt_int(total_views)}** | — | — | — | — | — | — | — |")
@@ -783,7 +839,7 @@ def build_markdown_report(
                     f"| `{pub}` | {title_cell} | {fmt_int(it.get('views'))} | "
                     f"{fmt_int(it.get('reach'))} | {fmt_int(it.get('likes'))} | "
                     f"{fmt_int(it.get('comments'))} | {fmt_int(it.get('shares'))} | "
-                    f"{fmt_int(it.get('saved'))} | {fmt_ms(it.get('avg_watch_time_ms'))} |"
+                    f"{fmt_int(it.get('saved'))} | {_fmt_watch(it)} |"
                 )
             lines.append("")
         notes = list(dict.fromkeys(block.get("notes", [])))
