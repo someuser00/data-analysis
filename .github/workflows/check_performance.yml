@@ -1,0 +1,78 @@
+name: Check Upload Performance
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Number of recent uploads to fetch per platform"
+        required: false
+        default: "1"
+        type: string
+      youtube_id:
+        description: "Optional specific YouTube video ID"
+        required: false
+        default: ""
+        type: string
+      instagram_id:
+        description: "Optional specific Instagram media ID"
+        required: false
+        default: ""
+        type: string
+      facebook_id:
+        description: "Optional specific Facebook Reel video ID"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  check-performance:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install lightweight API dependencies
+        run: |
+          python3 -m pip install --upgrade pip -q
+          pip install -q "requests>=2.32.0" "google-api-python-client>=2.140.0" "google-auth-oauthlib>=1.2.0"
+
+      - name: Fetch Performance Across YouTube, Instagram & Facebook
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+          FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
+          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+        run: |
+          ARGS=(--limit "${{ inputs.limit || '1' }}" --json-out output/performance_report.json --md-out output/performance_report.md)
+          if [ -n "${{ inputs.youtube_id }}" ]; then
+            ARGS+=(--youtube-id "${{ inputs.youtube_id }}")
+          fi
+          if [ -n "${{ inputs.instagram_id }}" ]; then
+            ARGS+=(--instagram-id "${{ inputs.instagram_id }}")
+          fi
+          if [ -n "${{ inputs.facebook_id }}" ]; then
+            ARGS+=(--facebook-id "${{ inputs.facebook_id }}")
+          fi
+          python3 check_performance.py "${ARGS[@]}"
+
+      - name: Upload performance report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-report-${{ github.run_number }}
+          path: |
+            output/performance_report.md
+            output/performance_report.json
+          retention-days: 14
+          if-no-files-found: ignore
