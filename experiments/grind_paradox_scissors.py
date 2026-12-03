@@ -38,7 +38,7 @@ WIDTH, HEIGHT = 1080, 1920
 FPS = 30
 SAMPLE_RATE = 48000
 VOICE = "en-US-AndrewNeural"
-VOICE_RATE = "+7%"
+VOICE_RATE = "+0%"   # Natural human documentary cadence — never rush dense data!
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "output"
@@ -78,9 +78,10 @@ OWID_SERIES: dict[str, list[tuple[int, float, float]]] = {
 }
 
 NARRATION_BEATS = [
-    "Workers in India log over a thousand more hours a year than Germans — six extra months of work — yet produce one-tenth the wealth per hour.",
-    "In 1980, South Korea worked the longest hours on Earth: fifty-five hours a week for six dollars an hour. Over forty years, Koreans cut nearly a thousand hours as hourly output surged nine-fold, overtaking Japan.",
-    "Even Japan slashed four hundred seventy hours — and today works less than the United States. Meanwhile, Americans still grind eleven more weeks a year than Germans just to tie them near eighty-three dollars an hour.",
+    "Does working longer hours actually make a country richer? Look at 1980: annual hours worked on the left, wealth per hour on the right.",
+    "Back then, South Koreans worked fifty-five hours a week — the longest grind on Earth — for under six dollars an hour. Then watch what happens as Korea grows richer: working hours plunge while hourly wealth surges nine-fold.",
+    "By 2003, India moves into the number-one grind, while Japan cuts over four hundred hours — dropping below the United States.",
+    "Now look at 2023. Workers in India log a thousand more hours a year than Germans for one-tenth the hourly output — while Germans match America near eighty-three dollars an hour, working eleven fewer weeks every year.",
     "Countries don't get rich by working longer — getting rich is how they buy their time back. Would you trade extra pay for eleven free weeks?",
 ]
 
@@ -256,12 +257,12 @@ def decode_audio_48k_stereo(path: Path) -> np.ndarray:
     if not chunks:
         return np.zeros((2, 0), dtype=np.float32)
     arr = np.concatenate(chunks, axis=1).astype(np.float32)
-    # Trim leading/trailing near-silence
+    # Keep gentle natural breath padding (80ms lead, 120ms trail) so speech never sounds clipped
     mono = np.abs(arr).max(axis=0)
     nz = np.where(mono > 0.008)[0]
     if len(nz) > 0:
-        s0 = max(0, int(nz[0]) - int(0.02 * SAMPLE_RATE))
-        s1 = min(arr.shape[1], int(nz[-1]) + int(0.04 * SAMPLE_RATE))
+        s0 = max(0, int(nz[0]) - int(0.08 * SAMPLE_RATE))
+        s1 = min(arr.shape[1], int(nz[-1]) + int(0.12 * SAMPLE_RATE))
         arr = arr[:, s0:s1]
     fade_n = min(int(0.025 * SAMPLE_RATE), arr.shape[1] // 4)
     if fade_n > 1:
@@ -281,9 +282,9 @@ def build_voice_and_subtitles() -> tuple[np.ndarray, list[tuple[float, float]], 
             asyncio.run(_tts_save(txt, mp3_path))
         clips.append(decode_audio_48k_stereo(mp3_path))
 
-    lead_in = 0.10
-    inter_gap = 0.28
-    tail_pad = 0.38   # Sharp cut right after CTA — zero 6s freeze!
+    lead_in = 0.22
+    inter_gap = 0.55   # Comfortable human breathing pause between ideas!
+    tail_pad = 0.50    # Clean landing without dead-air freeze
 
     beat_windows: list[tuple[float, float]] = []
     cursor = lead_in
@@ -302,7 +303,6 @@ def build_voice_and_subtitles() -> tuple[np.ndarray, list[tuple[float, float]], 
         i1 = min(total_samples, i0 + clip.shape[1])
         voice[:, i0:i1] += clip[:, : i1 - i0]
 
-        # Split beat into 4-5 word punchy subtitle chunks proportional to character count
         words = txt.split()
         chunks: list[str] = []
         cur_w: list[str] = []
@@ -346,28 +346,24 @@ def synthesize_music_and_sfx(
         default=65.41,
     )
     phase = 2.0 * math.pi * np.cumsum(freqs) / SAMPLE_RATE
-    bass = 0.52 * np.sin(phase) + 0.22 * np.sin(2.0 * phase)
-    # Subtle 120 BPM kinetic pulse
-    pulse_env = 0.35 + 0.65 * (0.5 + 0.5 * np.sin(2.0 * math.pi * 2.0 * t)) ** 2
-    shimmer_l = 0.14 * np.sin(2.0 * math.pi * 293.66 * t + 0.4 * np.sin(2.0 * math.pi * 0.25 * t))
-    shimmer_r = 0.14 * np.sin(2.0 * math.pi * 440.00 * t - 0.4 * np.sin(2.0 * math.pi * 0.25 * t))
+    bass = 0.50 * np.sin(phase) + 0.20 * np.sin(2.0 * phase)
+    pulse_env = 0.38 + 0.62 * (0.5 + 0.5 * np.sin(2.0 * math.pi * 1.75 * t)) ** 2
+    shimmer_l = 0.13 * np.sin(2.0 * math.pi * 293.66 * t + 0.4 * np.sin(2.0 * math.pi * 0.25 * t))
+    shimmer_r = 0.13 * np.sin(2.0 * math.pi * 440.00 * t - 0.4 * np.sin(2.0 * math.pi * 0.25 * t))
 
     music = np.vstack([
         (bass * pulse_env + shimmer_l).astype(np.float32),
         (bass * pulse_env + shimmer_r).astype(np.float32),
     ])
 
-    # Smooth auto-ducking envelope around voice
     v_env = np.abs(voice).max(axis=0)
     win = int(0.18 * SAMPLE_RATE)
     kernel = np.ones(win, dtype=np.float32) / win
     smooth_v = np.convolve(v_env, kernel, mode="same")
-    duck = np.where(smooth_v > 0.015, 0.11, 0.25).astype(np.float32)
+    duck = np.where(smooth_v > 0.015, 0.10, 0.24).astype(np.float32)
     duck_smooth = np.convolve(duck, kernel, mode="same")
     music *= duck_smooth
 
-    # Tactile SFX:
-    # 1) 0.04s Hydraulic Slam Impact
     sfx = np.zeros_like(voice)
 
     def add_impact(ts: float, dur_s: float, f0: float, f1: float, amp: float):
@@ -384,13 +380,11 @@ def synthesize_music_and_sfx(
         sfx[0, i0 : i0 + ln] += wave
         sfx[1, i0 : i0 + ln] += wave * 0.92
 
-    add_impact(0.04, 0.32, 135.0, 42.0, 0.26)   # Opening slam
-    add_impact(1.18, 0.24, 180.0, 380.0, 0.14)  # Whip-rewind to 1980
+    add_impact(0.05, 0.34, 130.0, 42.0, 0.24)   # Opening 1980 piston slam
     for st in swap_times:
-        add_impact(st, 0.14, 520.0, 780.0, 0.10)  # Subtle rank-swap chime
+        add_impact(st, 0.16, 520.0, 780.0, 0.10)  # Subtle rank-swap chime
 
-    # Fade out music cleanly in final 0.35s
-    fade_out_n = min(int(0.35 * SAMPLE_RATE), n)
+    fade_out_n = min(int(0.40 * SAMPLE_RATE), n)
     fo = np.linspace(1.0, 0.0, fade_out_n, dtype=np.float32)
     music[:, -fade_out_n:] *= fo
 
@@ -399,49 +393,73 @@ def synthesize_music_and_sfx(
 
 
 # ---------------------------------------------------------------------------
-# Timeline Mapping (0.0s–1.45s 2023 Shock Slam -> Rewind -> 1980..2023 Race)
+# 1-to-1 Chronological Timeline + Active Country Spotlighting
 # ---------------------------------------------------------------------------
 def year_at_time(t: float, beat_windows: list[tuple[float, float]], total_dur: float) -> tuple[float, str, float]:
     """
-    Returns (display_year_float, mode_tag, shock_spark_alpha).
-      - 0.00..1.10s: Instant 2023 Shock Slam (expands rapidly in first 0.38s!)
-      - 1.10..1.55s: Whip-rewind from 2023 -> 1980
-      - 1.55..(end - 3.6s): Smooth story-paced progression 1980 -> 2023
-      - final 3.6s: Hold 2023 with pulsing -11 WEEKS callout while CTA finishes
+    Smooth, unhurried 1980 -> 2023 progression that keeps bars & comets moving until ~80% of runtime:
+      - Beat 0 + early Beat 1: Slam into 1980 & gently drift 1980 -> 1984 while introducing axes & Korea 55h/wk
+      - Second half of Beat 1: 1984 -> 2000 (Korea's scissors open; Japan drops below US in 1998)
+      - Beat 2: 2000 -> 2012 (2003 India overtakes S. Korea for #1 grind; Japan keeps cutting)
+      - Beat 3: 2012 -> 2023 (2019 Korea passes Japan $/hr; arrives at 2023 right as US/Germany $83/hr lands!)
+      - Beat 4: Clean finale hold on 2023 for takeaway + CTA
     """
-    if t < 1.10:
-        return 2023.0, "SHOCK_2023", clamp(1.0 - t / 0.95)
-    if t < 1.55:
-        u = ease_in_out_cubic((t - 1.10) / 0.45)
-        return 2023.0 - u * (2023.0 - 1980.0), "REWIND", 0.0
+    b0_s, b0_e = beat_windows[0]
+    b1_s, b1_e = beat_windows[1]
+    b2_s, b2_e = beat_windows[2]
+    b3_s, b3_e = beat_windows[3]
 
-    race_start = 1.55
-    race_end = max(race_start + 10.0, total_dur - 3.6)
-    if t >= race_end:
-        return 2023.0, "FINAL_2023", 0.0
+    spark = clamp(1.0 - t / 0.95) if t < 0.95 else 0.0
+    t_k_start = b1_s + (b1_e - b1_s) * 0.45
+    if t <= t_k_start:
+        u = clamp((t - b0_e) / max(0.5, t_k_start - b0_e)) if t > b0_e else 0.0
+        return 1980.0 + u * 4.0, "INTRO_1980", spark
 
-    # Piecewise pacing aligned with narration beats:
-    # Beat 1..2: 1980 -> 2005; Beat 3: 2005 -> 2023
-    b2_end = beat_windows[1][1]
-    if t <= b2_end:
-        u = clamp((t - race_start) / max(0.5, b2_end - race_start))
-        return 1980.0 + u * (2004.0 - 1980.0), "RACE", 0.0
-    u = clamp((t - b2_end) / max(0.5, race_end - b2_end))
-    return 2004.0 + ease_out_cubic(u) * (2023.0 - 2004.0), "RACE", 0.0
+    if t <= b1_e:
+        u = ease_in_out_cubic((t - t_k_start) / max(0.5, b1_e - t_k_start))
+        return 1984.0 + u * (2000.0 - 1984.0), "RACE", 0.0
+
+    if t <= b2_e:
+        u = clamp((t - b1_e) / max(0.5, b2_e - b1_e))
+        return 2000.0 + u * (2012.0 - 2000.0), "RACE", 0.0
+
+    arrive_2023 = b3_e - 2.2
+    if t < arrive_2023:
+        u = ease_out_cubic((t - b2_e) / max(0.5, arrive_2023 - b2_e))
+        return 2012.0 + u * (2023.0 - 2012.0), "RACE", 0.0
+
+    return 2023.0, "FINAL_2023", 0.0
+
+
+def spotlight_countries(t: float, beat_windows: list[tuple[float, float]]) -> set[str]:
+    """Highlight the exact row(s) the narrator is talking about so the viewer never has to hunt."""
+    b1_s, b1_e = beat_windows[1]
+    b2_s, b2_e = beat_windows[2]
+    b3_s, b3_e = beat_windows[3]
+    b2_mid = b2_s + (b2_e - b2_s) * 0.45
+    b3_mid = b3_s + (b3_e - b3_s) * 0.52
+
+    if b1_s - 0.1 <= t <= b1_e + 0.2:
+        return {"South Korea"}
+    if b2_s - 0.1 <= t <= b2_mid:
+        return {"India", "South Korea"}
+    if b2_mid < t <= b2_e + 0.2:
+        return {"Japan", "United States"}
+    if b3_s - 0.1 <= t <= b3_mid:
+        return {"India", "Germany"}
+    if b3_mid < t <= b3_e + 0.3:
+        return {"Germany", "United States"}
+    return set()
 
 
 def milestone_text(yf: float, mode: str) -> tuple[str, tuple[int, int, int]]:
-    if mode == "SHOCK_2023":
-        return "2023 SHOCK GAP · +1,048 HRS vs 10x $/HR", GRIND_HI
-    if mode == "REWIND":
-        return "REWINDING TO 1980 START LINE...", (120, 200, 255)
-    if yf < 1994:
-        return "1980s: S. KOREA GRINDS 55 HRS/WK FOR $6/HR", (255, 110, 178)
-    if yf < 2002.5:
+    if yf < 1986:
+        return "1980 START: S. KOREA GRINDS 55 HRS/WK ($6/HR)", (255, 110, 178)
+    if yf < 2002.2:
         return "1998 TWIST: JAPAN DROPS BELOW USA HOURS!", (255, 214, 64)
-    if yf < 2016.5:
-        return "2003 SHIFT: INDIA #1 GRIND · KOREA SURGES", GRIND_HI
-    if yf < 2021.5:
+    if yf < 2017.5:
+        return "2003 SHIFT: INDIA #1 GRIND · KOREA SURGES 9x", GRIND_HI
+    if yf < 2022.2:
         return "2019 CROSSOVER: S. KOREA PASSES JAPAN $/HR!", WEALTH_HI
     return "2023: GERMANY TIES US $/HR IN 11 FEWER WKS!", WEALTH_HI
 
@@ -452,11 +470,9 @@ def milestone_text(yf: float, mode: str) -> tuple[str, tuple[int, int, int]]:
 def build_static_bg() -> Image.Image:
     img = Image.new("RGB", (WIDTH, HEIGHT), BG_DARK)
     draw = ImageDraw.Draw(img)
-    # Subtle dot matrix
     for y in range(28, HEIGHT, 44):
         for x in range(28, WIDTH, 44):
             draw.point((x, y), fill=(22, 32, 54))
-    # Dual neon top & bottom accent bars (Left = Molten Grind, Right = Electric Wealth)
     draw.rectangle((0, 0, WIDTH // 2, 12), fill=GRIND_LO)
     draw.rectangle((WIDTH // 2, 0, WIDTH, 12), fill=WEALTH_HI)
     draw.rectangle((0, HEIGHT - 10, WIDTH // 2, HEIGHT), fill=GRIND_LO)
@@ -473,8 +489,8 @@ def draw_subtitle_pill(draw: ImageDraw.ImageDraw, text: str):
     f_sub = get_font(FONT_BOLD, 31)
 
     words = text.split()
-    orange_kw = {"thousand", "hours", "six", "months", "fifty-five", "1980,", "four", "hundred", "seventy", "eleven", "weeks", "longer"}
-    green_kw = {"wealth", "nine-fold,", "eighty-three", "dollars", "rich", "time", "back.", "free", "weeks?"}
+    orange_kw = {"thousand", "hours", "fifty-five", "1980:", "four", "hundred", "twenty-five", "eleven", "weeks", "longer"}
+    green_kw = {"richer?", "richer:", "wealth", "nine-fold.", "eighty-three", "dollars", "rich", "time", "back.", "free", "weeks?"}
 
     word_widths = [draw.textbbox((0, 0), w + " ", font=f_sub)[2] for w in words]
     space_trim = draw.textbbox((0, 0), " ", font=f_sub)[2]
@@ -507,6 +523,7 @@ def render_frame(
     cur_vals: dict[str, tuple[float, float]],
     smooth_y: dict[str, float],
     swap_glow: dict[str, float],
+    spotlights: set[str],
     active_sub: str,
 ) -> np.ndarray:
     img = STATIC_BG.copy()
@@ -539,7 +556,6 @@ def render_frame(
     mw = draw.textbbox((0, 0), m_txt, font=f_mile)[2]
     draw.text((290 + (WIDTH - 338 - mw) // 2, 167), m_txt, font=f_mile, fill=m_col)
 
-    # Progress timeline bar (1980 -> 2023)
     tx0, tx1, ty = 304, WIDTH - 64, 230
     draw.line((tx0, ty, tx1, ty), fill=(40, 56, 88), width=6)
     prog = clamp((yf - 1980.0) / (2023.0 - 1980.0))
@@ -555,7 +571,7 @@ def render_frame(
         draw.text((mx - lw // 2, ty + 8), lbl, font=f_tiny, fill=TEXT_DIM)
     draw.ellipse((px - 9, ty - 9, px + 9, ty + 9), fill=TEXT_WHITE, outline=WEALTH_HI, width=3)
 
-    # 3. Synced Subtitle Pill (steady container so layout never flickers between beats)
+    # 3. Synced Subtitle Pill
     sub_display = active_sub if active_sub else ("Would you trade extra pay for 11 free weeks?" if yf >= 2022.5 and mode == "FINAL_2023" else "")
     if sub_display:
         draw_subtitle_pill(draw, sub_display)
@@ -575,18 +591,17 @@ def render_frame(
     draw.text((WIDTH - 84 - rhw, 360), r_hdr, font=f_col, fill=WEALTH_HI)
     draw.polygon([(WIDTH - 60, 372), (WIDTH - 74, 363), (WIDTH - 74, 381)], fill=WEALTH_HI)
 
-    # Opening 0.0..0.38s slam expansion factor
-    slam_scale = ease_out_cubic(t / 0.36) if mode == "SHOCK_2023" else 1.0
+    # Opening 0.0..0.42s kinetic slam into 1980 positions!
+    slam_scale = ease_out_cubic(t / 0.42) if t < 0.42 else 1.0
 
     # 5. Five Dynamic Country Piston Sleds (y: 408..1202)
     LEFT_SPINE = 452
     RIGHT_SPINE = 628
-    MAX_BAR_W = 392       # Leaves 60px outer margin on both sides
+    MAX_BAR_W = 392
     MAX_HOURS = 3000.0
     MAX_PROD = 90.0
     SLED_H = 148
 
-    # Background vertical scale reference gridlines across arena
     for gh in (1000, 2000, 3000):
         gx = int(LEFT_SPINE - (gh / MAX_HOURS) * MAX_BAR_W)
         draw.line((gx, 404, gx, 1206), fill=(24, 34, 56), width=1)
@@ -594,7 +609,6 @@ def render_frame(
         gx = int(RIGHT_SPINE + (gp / MAX_PROD) * MAX_BAR_W)
         draw.line((gx, 404, gx, 1206), fill=(24, 34, 56), width=1)
 
-    # Sort current ranks by hours worked descending for rank badge #1..#5
     ranked_keys = [
         k for k, _ in sorted(cur_vals.items(), key=lambda kv: -kv[1][0])
     ]
@@ -613,11 +627,12 @@ def render_frame(
 
         sy0 = int(round(smooth_y[k]))
         sy1 = sy0 + SLED_H
-        glow_a = clamp(swap_glow.get(k, 0.0))
+        is_spot = k in spotlights
+        glow_a = max(clamp(swap_glow.get(k, 0.0)), 0.85 if is_spot else 0.0)
 
-        card_outline = blend(BORDER_DIM, WEALTH_HI, glow_a * 0.9)
-        card_fill = blend(CARD_BG, (24, 42, 68), glow_a * 0.5)
-        draw_rrect(draw, (44, sy0, WIDTH - 44, sy1), r=18, fill=card_fill, outline=card_outline, width=2 if glow_a > 0.15 else 1)
+        card_outline = c["trail"] if is_spot else blend(BORDER_DIM, WEALTH_HI, glow_a * 0.9)
+        card_fill = blend(CARD_BG, (24, 38, 66), glow_a * 0.55)
+        draw_rrect(draw, (44, sy0, WIDTH - 44, sy1), r=18, fill=card_fill, outline=card_outline, width=3 if is_spot else (2 if glow_a > 0.15 else 1))
 
         # --- Upper Numeric Readout Lane (sy0 + 10 .. sy0 + 54): ZERO collision with bars! ---
         hrs_txt = f"{int(round(hrs)):,}h"
@@ -878,6 +893,7 @@ def main():
             cur_vals=vals,
             smooth_y=smooth_y_hist[fi],
             swap_glow=swap_glow_hist[fi],
+            spotlights=spotlight_countries(t, beat_windows),
             active_sub=active_sub,
         )
         if fi in qa_targets:
