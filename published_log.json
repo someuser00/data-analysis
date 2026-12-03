@@ -36,6 +36,14 @@
       "instagram": true,
       "facebook": true,
       "published_at_utc": "2026-12-02T06:23:50.660027+00:00"
+    },
+    "ep06_life_train": {
+      "spec": "episodes/ep06_life_train.json",
+      "privacy": "public",
+      "youtube": true,
+      "instagram": true,
+      "facebook": true,
+      "published_at_utc": "2026-12-03T12:54:18.107170+00:00"
     }
   }
 }
