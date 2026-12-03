@@ -44,7 +44,7 @@ SEATS_PER_HOUR = 4.0     # 1 Seat = 15 Minutes!
 N_ROWS = 9
 SEATS_PER_ROW = 8        # 4 left of aisle, 4 right of aisle = 72 seats
 VOICE = "en-US-AndrewNeural"
-VOICE_RATE = "+1%"       # Calm, rich documentary storyteller cadence
+VOICE_RATE = "+6%"       # Crisp, gripping storyteller pacing (~39s total)
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "output"
@@ -156,13 +156,12 @@ def build_smoothed_table() -> tuple[np.ndarray, np.ndarray]:
 
 AGES_ARR, HOURS_MAT = build_smoothed_table()
 
-# Experimental Second-Person Storyteller Script (Zero news-anchor clichés!)
+# Tightened 4-Beat Storyteller Script (~39s): 2-second gut-punch hook + zero outro lag!
 NARRATION_BEATS = [
-    "Imagine your waking day is a train car — fifteen minutes for every seat. At fifteen, your cabin is loud and crowded: family fills seventeen seats, and friends take up eight.",
-    "Then the train pulls into your twenties. Quietly, three out of four family members step off onto the platform. Half your friends get off right behind them — replaced by coworkers in the back rows, and a partner up front.",
-    "By thirty-eight, it's rush hour. Children fill seventeen seats, coworkers hold twelve, and childhood friends are down to just two seats in the corner — thirty minutes a day for the rest of your ride.",
-    "In your fifties, your kids pack their bags and step off into lives of their own. At Station 65, every coworker exits at once — leaving thirty-two quiet seats of solitude.",
-    "Yet time-use surveys show older passengers aren't lonelier at all. Because right up front, partner time reaches the highest point of your entire life. Which station are you passing right now?",
+    "After age twenty-two, three-quarters of your time with family is already behind you. Picture your waking day as this train cabin — fifteen minutes per seat.",
+    "At fifteen, family and friends pack twenty-five seats. Then your twenties arrive: family steps off, half your friends exit right behind them — replaced by coworkers in the back, and a partner up front.",
+    "By thirty-eight, kids fill seventeen seats while friends drop to just two. In your fifties, your kids step off — and at Station 65, every coworker exits at once.",
+    "Half the cabin goes quiet — eight hours of solitude a day. Yet seniors aren't lonelier at all, as partner time up front hits a lifetime high. Which station are you passing right now?",
 ]
 
 
@@ -258,7 +257,7 @@ def decode_audio_48k_stereo(path: Path) -> np.ndarray:
 def prepare_narration() -> tuple[list[dict], float, list[tuple[float, float]]]:
     TTS_CACHE.mkdir(parents=True, exist_ok=True)
     clips: list[dict] = []
-    cur_t = 0.30
+    cur_t = 0.12
 
     for idx, text in enumerate(NARRATION_BEATS):
         key = hashlib.sha1(f"{VOICE}|{VOICE_RATE}|{text}".encode()).hexdigest()[:12]
@@ -282,21 +281,20 @@ def prepare_narration() -> tuple[list[dict], float, list[tuple[float, float]]]:
             "dur": dur,
             "pcm": pcm,
         })
-        cur_t += dur + 0.42
+        cur_t += dur + 0.26
 
-    total_dur = cur_t + 1.00
+    # Sharp cut right after final question (eliminates 6s end-of-video swipe drop!)
+    total_dur = clips[-1]["end"] + 0.38
 
-    b0, b1, b2, b3, b4 = clips
+    b0, b1, b2, b3 = clips
     timeline_anchors = [
         (0.0, 15.0),
-        (b0["start"] + b0["dur"] * 0.48, 15.5),
-        (b1["start"], 19.0),
-        (b2["start"], 32.0),
-        (b2["start"] + b2["dur"] * 0.45, 39.0),
-        (b3["start"], 50.0),
-        (b3["start"] + b3["dur"] * 0.46, 65.0),
-        (b4["start"], 76.0),
-        (b4["start"] + b4["dur"] * 0.55, 80.0),
+        (0.5, 15.0),                             # Motion starts immediately at 0.5s!
+        (b1["start"] + 1.4, 18.5),               # Teens packed -> 20s wave begins
+        (b2["start"], 33.0),                     # 20s exits complete -> entering 30s
+        (b2["start"] + b2["dur"] * 0.38, 39.5),  # Age 38-39 Kids rush hour right on cue!
+        (b2["end"] - 0.4, 66.0),                 # Station 65 coworker exit hits right on "Station 65"!
+        (b3["end"] - 1.8, 80.0),                 # Keeps moving continuously until final 1.8s!
         (total_dur, 80.0),
     ]
     return clips, total_dur, timeline_anchors
@@ -612,8 +610,8 @@ def draw_human_bust_silhouette(draw: ImageDraw.ImageDraw, cx: float, cy_seat: fl
     sh_bot = cy_seat - 4.0 * sc
     neck_w = 7.0 * sc
 
-    core_fill = (*blend((14, 17, 32), color, 0.28), a)
-    rim_col = (*blend(color, (255, 255, 255), 0.28), a)
+    core_fill = (*blend((14, 17, 32), color, 0.42), a)
+    rim_col = (*blend(color, (255, 255, 255), 0.36), a)
 
     torso_pts = [
         (cx - sh_w, sh_bot),
@@ -628,14 +626,14 @@ def draw_human_bust_silhouette(draw: ImageDraw.ImageDraw, cx: float, cy_seat: fl
     # Subtle V-collar notch for Coworkers (grp == 2)
     if grp == 2 and sc > 0.62:
         draw.polygon([(hx - 4.5 * sc, sh_top + 1.0), (hx + 4.5 * sc, sh_top + 1.0), (hx, sh_top + 11.0 * sc)],
-                     fill=(*rim_col[:3], min(a, 180)))
+                     fill=(*rim_col[:3], min(a, 195)))
 
     # Sculpted human head silhouette (taller portrait proportion, NOT a round ball!)
     head_rx = 9.2 * sc
     head_ry = 11.6 * sc
     head_cy = sh_top - head_ry * 0.88
     draw.ellipse([hx - head_rx, head_cy - head_ry, hx + head_rx, head_cy + head_ry],
-                 fill=core_fill, outline=rim_col, width=max(2, int(2.4 * sc)))
+                 fill=core_fill, outline=rim_col, width=max(2, int(2.8 * sc)))
 
 
 def draw_walking_silhouette(draw: ImageDraw.ImageDraw, r_pos: float, color: tuple[int, int, int],
@@ -646,15 +644,15 @@ def draw_walking_silhouette(draw: ImageDraw.ImageDraw, r_pos: float, color: tupl
     y_feet = 668.0 + uz * 598.0
     sc = 0.56 + uz * 0.52
     fade = math.sin(clamp(prog) * math.pi)
-    a = int(235 * fade)
+    a = int(245 * fade)
     if a < 15:
         return
 
     # Slight walking stride bob
     bob = abs(math.sin(prog * math.pi * 6.0)) * 3.5 * sc
     cx = VP_X + ( -10.0 * sc if mode == "board" else 10.0 * sc )
-    fill_c = (*blend((16, 20, 38), color, 0.42), a)
-    rim_c = (*blend(color, (255, 255, 255), 0.35), a)
+    fill_c = (*blend((16, 20, 38), color, 0.52), a)
+    rim_c = (*blend(color, (255, 255, 255), 0.42), a)
 
     # Floor glow reflection
     draw.ellipse([cx - 14 * sc, y_feet - 3 * sc, cx + 14 * sc, y_feet + 3 * sc], fill=(*color, a // 3))
@@ -683,16 +681,19 @@ def draw_seat_unit(draw: ImageDraw.ImageDraw, cx: float, cy: float, sc: float,
     h = 34.0 * sc
     top_w = w * 0.84
 
+    # Opening 2.2s subtle spotlight pulse on FAMILY seats to hook the eye on Frame 1!
+    hook_boost = 0.28 * (0.5 + 0.5 * math.sin(t * 9.0)) if (t < 2.2 and owner == 0) else 0.0
+
     if owner == 5:
         # Solitude ("ALONE") Seat: serene glowing starlight-indigo architectural chair!
         c_sol = GROUPS[5]["color"]
         pulse = 0.85 + 0.15 * math.sin(t * 2.2 + seat_id * 0.4)
-        fill_s = (*blend((13, 18, 36), c_sol, 0.22 * fade * pulse), 235)
-        out_s = (*c_sol, int(165 * fade * pulse))
+        fill_s = (*blend((13, 18, 36), c_sol, 0.24 * fade * pulse), 235)
+        out_s = (*c_sol, int(175 * fade * pulse))
     elif owner >= 0 or fade > 0.05:
         c_grp = GROUPS[color_idx]["color"]
-        fill_s = (*blend((16, 19, 36), c_grp, 0.16 * fade), 240)
-        out_s = (*blend((48, 56, 92), c_grp, 0.65 * fade), 215)
+        fill_s = (*blend((16, 19, 36), c_grp, (0.20 + hook_boost) * fade), 242)
+        out_s = (*blend((48, 56, 92), c_grp, min(1.0, (0.72 + hook_boost) * fade)), 225)
     else:
         fill_s = (15, 18, 34, 230)
         out_s = (42, 48, 80, 150)
@@ -711,7 +712,7 @@ def draw_seat_unit(draw: ImageDraw.ImageDraw, cx: float, cy: float, sc: float,
 
     # Draw sculpted human silhouette if occupied by a companion (0..4)!
     if (0 <= owner <= 4) or (fade > 0.08 and 0 <= color_idx <= 4 and owner != 5):
-        sway = math.sin(t * 1.9 + seat_id * 0.7)
+        sway = math.sin(t * 2.2 + seat_id * 0.7)
         eff_fade = fade if (0 <= owner <= 4) else fade * 0.6
         draw_human_bust_silhouette(draw, cx, cy, sc, GROUPS[color_idx]["color"], eff_fade, color_idx, sway=sway)
 
@@ -773,7 +774,16 @@ def render_frame(img_bg: Image.Image, st: dict, finale_start: float,
     # --- 2. CINEMATIC DOCUMENTARY SUBTITLE LINE (y = 336..386) ---
     for s_start, s_end, s_txt in subs:
         if s_start <= t <= s_end:
-            draw.text((WIDTH // 2, 360), s_txt, font=get_font(FONT_BOLD, 28), fill=(242, 245, 255), anchor="mm")
+            sl = s_txt.lower()
+            sub_col = (
+                GROUPS[0]["color"] if ("twenty-two" in sl or "three-quarters" in sl or "family steps" in sl) else
+                GROUPS[1]["color"] if ("friends" in sl) else
+                GROUPS[2]["color"] if ("station 65" in sl or "coworker" in sl) else
+                GROUPS[4]["color"] if ("partner" in sl or "lifetime high" in sl) else
+                GROUPS[5]["color"] if ("solitude" in sl or "which station" in sl) else
+                (244, 247, 255)
+            )
+            draw.text((WIDTH // 2, 360), s_txt, font=get_font(FONT_BOLD, 29), fill=sub_col, anchor="mm")
             break
 
     # --- 3. 1-POINT PERSPECTIVE OBSERVATION TRAIN CABIN (y = 398..1326) ---
@@ -1098,14 +1108,14 @@ def main():
     astream.layout = "stereo"
     astream.bit_rate = 192000
 
-    finale_start = clips[-1]["start"]
+    finale_start = clips[-1]["end"] - 4.2
     subs = build_cinema_subtitles(clips)
     total_frames = len(frames_state)
     qa_frames = {
-        int((clips[0]["start"] + 4.5) * FPS): OUT_DIR / "exp_cine_1_15.png",
+        int(1.2 * FPS): OUT_DIR / "exp_cine_1_15.png",
         int((clips[1]["start"] + 4.0) * FPS): OUT_DIR / "exp_cine_2_25.png",
-        int((clips[2]["start"] + 4.0) * FPS): OUT_DIR / "exp_cine_3_39.png",
-        total_frames - 45: OUT_DIR / "exp_cine_4_80.png",
+        int((clips[2]["start"] + 3.0) * FPS): OUT_DIR / "exp_cine_3_39.png",
+        total_frames - 25: OUT_DIR / "exp_cine_4_80.png",
     }
 
     print(f"[exp8] Rendering {total_frames} frames -> {OUT_VIDEO.name} ...")
