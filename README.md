@@ -65,3 +65,16 @@ python3 upload_to_instagram.py \
 ```
 - Note: Meta's API accepts local MP4 uploads via Resumable Upload, while custom `cover_url` requires a publicly reachable HTTPS JPEG URL (e.g., S3, Cloudflare R2, or a GitHub Release asset). If `--cover-url` is omitted, `--thumb-offset 1500` selects a frame from the video.
 - **Headless / GitHub Actions:** Set env vars `INSTAGRAM_ACCESS_TOKEN` and `INSTAGRAM_USER_ID`.
+
+### 3. Facebook Page Reels (`upload_to_facebook.py`)
+Publishes directly to your Facebook Page via Meta's 3-phase `/{page_id}/video_reels` Graph API (`pages_show_list`, `pages_read_engagement`, `pages_manage_posts`).
+
+```bash
+python3 upload_to_facebook.py \
+  --spec episodes/ep05_humanity_migration.json \
+  --video output/ep05_humanity_migration.mp4 \
+  --thumbnail output/ep05_humanity_migration_thumbnail.jpg
+```
+- Automatically derives a Page Access Token if `FACEBOOK_PAGE_ACCESS_TOKEN` is a System User / User token.
+- Optional `--schedule-unix <UNIX_TIMESTAMP>` schedules a Facebook Reel 10 minutes to 29 days ahead (`video_state=SCHEDULED`).
+- **Headless / GitHub Actions:** Set env vars `FACEBOOK_PAGE_ACCESS_TOKEN` and `FACEBOOK_PAGE_ID`.

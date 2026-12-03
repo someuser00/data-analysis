@@ -2,8 +2,8 @@
 """
 MovingData — Zero-Touch Daily Publisher (4:00 PM IST / 10:30 UTC via GitHub Actions)
 
-Tracks YouTube and Instagram publish status independently per episode in `published_log.json`
-so a failure on one platform NEVER causes a duplicate upload on the other.
+Tracks YouTube, Instagram, and Facebook Page Reels publish status independently per episode
+in `published_log.json` so a failure on one platform NEVER causes a duplicate upload on another.
 
 For Instagram Reels, stages the MP4 + 1080x1920 cover thumbnail as assets on a rolling
 `media-staging` GitHub Release (when GH_TOKEN + GITHUB_REPOSITORY are available) to provide
@@ -40,7 +40,7 @@ def save_log(data: dict):
     LOG_FILE.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
-def _needs_publish(entry: dict | None, ig_enabled: bool) -> bool:
+def _needs_publish(entry: dict | None, ig_enabled: bool, fb_enabled: bool) -> bool:
     if not entry:
         return True
     # Backward compat: old entries without explicit youtube/instagram booleans count as fully done
@@ -50,17 +50,20 @@ def _needs_publish(entry: dict | None, ig_enabled: bool) -> bool:
         return True
     if ig_enabled and not entry.get("instagram", False):
         return True
+    # Only retry Facebook on entries that explicitly track `"facebook"` so pre-Facebook episodes (ep01-ep05) aren't re-queued
+    if fb_enabled and "facebook" in entry and not entry.get("facebook", False):
+        return True
     return False
 
 
-def pick_next_queued_episode(published: dict, ig_enabled: bool) -> Path | None:
+def pick_next_queued_episode(published: dict, ig_enabled: bool, fb_enabled: bool) -> Path | None:
     for spec_path in sorted(EPISODES_DIR.glob("*.json")):
         try:
             spec = json.loads(spec_path.read_text(encoding="utf-8"))
         except Exception:
             continue
         slug = spec.get("slug", spec_path.stem)
-        if _needs_publish(published.get(slug), ig_enabled):
+        if _needs_publish(published.get(slug), ig_enabled, fb_enabled):
             return spec_path
     return None
 
@@ -168,6 +171,7 @@ def main():
     args = parser.parse_args()
 
     ig_enabled = bool(os.environ.get("INSTAGRAM_ACCESS_TOKEN") and os.environ.get("INSTAGRAM_USER_ID"))
+    fb_enabled = bool(os.environ.get("FACEBOOK_PAGE_ACCESS_TOKEN") and os.environ.get("FACEBOOK_PAGE_ID"))
     log = load_log()
     pause_until = log.get("pause_until_utc")
     if pause_until and not args.dry_run and not args.ignore_pause:
@@ -178,7 +182,7 @@ def main():
             return
     published = log.setdefault("published", {})
 
-    spec_path = pick_next_queued_episode(published, ig_enabled)
+    spec_path = pick_next_queued_episode(published, ig_enabled, fb_enabled)
     if spec_path is None:
         spec_path = auto_generate_from_owid_rss(published)
 
@@ -195,9 +199,13 @@ def main():
         "privacy": args.privacy,
         "youtube": False,
         "instagram": False,
+        "facebook": False,
     })
 
-    print(f"=== Daily MovingData Pipeline: {slug} (yt_done={entry.get('youtube')}, ig_done={entry.get('instagram')}) ===")
+    print(
+        f"=== Daily MovingData Pipeline: {slug} "
+        f"(yt_done={entry.get('youtube')}, ig_done={entry.get('instagram')}, fb_done={entry.get('facebook')}) ==="
+    )
     if spec.get("custom_script"):
         run_cmd([sys.executable, spec["custom_script"]])
         custom_out = ROOT / spec["custom_output"]
@@ -249,6 +257,27 @@ def main():
         print(f"Recorded Instagram publish for {slug} in {LOG_FILE}.")
     elif entry.get("instagram", False):
         print(f"Skipping Instagram — {slug} already published to Instagram.")
+
+    # 3. Facebook Page Reels upload (direct MP4 upload via rupload.facebook.com + custom cover thumbnail)
+    if (args.dry_run or fb_enabled) and not entry.get("facebook", False):
+        fb_cmd = [
+            sys.executable,
+            "upload_to_facebook.py",
+            "--spec", str(spec_path),
+            "--video", str(video_path),
+            "--thumbnail", str(thumb_path),
+        ]
+        if args.dry_run:
+            fb_cmd.append("--dry-run")
+        run_cmd(fb_cmd)
+        if not args.dry_run:
+            entry["facebook"] = True
+            entry["published_at_utc"] = dt.datetime.now(dt.timezone.utc).isoformat()
+            published[slug] = entry
+            save_log(log)
+            print(f"Recorded Facebook Page Reel publish for {slug} in {LOG_FILE}.")
+    elif entry.get("facebook", False):
+        print(f"Skipping Facebook — {slug} already published to Facebook.")
 
 
 if __name__ == "__main__":
