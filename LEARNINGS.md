@@ -5,7 +5,7 @@
 
 ---
 
-## 1. Cross-Platform Performance Benchmarks (`ep01`–`ep06`)
+## 1. Cross-Platform Performance Benchmarks (`ep01`–`ep07`)
 
 Measured via YouTube Data/Analytics APIs, Instagram Graph API, and Facebook Page Reels API (`check_performance.py`):
 
@@ -15,8 +15,9 @@ Measured via YouTube Data/Analytics APIs, Instagram Graph API, and Facebook Page
 | `ep02` PISA Scores | Slide deck (`dual_lines` + bars) | `58s` | `12` | `30.0s` (`51.9%`) | `20` | `6.5s` | — | Abstract line charts lose muted IG scrollers in `<7s`. |
 | `ep03` AI Market Share | Slide deck (`territory_map` + donut) | `56s` | `20` | `33.0s` (`59.4%`) | `12` | `11.9s` | — | Better map metaphor, still hurt by static `title` opener. |
 | `ep04` Renewables > Coal | Gamified `28×30` pixel conquest | `43s` | `22` | **`34.0s` (`79.8%`)** | `11` | `3.4s` | — | Continuous territory takeover gave **#1 YT retention (`79.8%`)**, but 5s static `title` slide + posting `18m` after `ep03` killed IG reach. |
-| **`ep05` Humanity Migration** | **5 full-screen vertical glass physics silos** | `56.3s` | **`130`** | **`40.0s` (`70.4%`)** | **`6,122` (`4,597`)** | **`26.6s`** | `270` / `11.5s` | **Breakout winner (`56` IG likes, `9` saves).** Single full-screen arena + bright `0:00` pouring + `0.2s` country/continent rivalry. |
-| `ep06` Life Train Cabin | Dark 3D train cabin + bottom manifest | `41.0s` | **`132`** | *(processing)* | `136` (`112`) | `11.3s` | `141` / `3.5s` | Clean curiosity title + `6:24 PM IST` slot won YT seed views, **but** dark low-contrast palette + split top/bottom panels + `+7%` rushed voice capped IG/FB hold. |
+| **`ep05` Humanity Migration** | **5 full-screen vertical glass physics silos** | `56.3s` | **`130`** | **`40.0s` (`70.4%`)** | **`6,126` (`4,597`)** | **`26.6s`** | `270` / `11.5s` | **Breakout winner (`56` IG likes, `9` saves, `2` shares).** Single full-screen arena + bright `0:00` pouring + `0.2s` continent rivalry. |
+| `ep06` Life Train Cabin | Dark 3D train cabin + bottom manifest | `41.0s` | **`132`** | *(processing)* | `136` (`112`) | `11.4s` | `141` / `3.5s` | Clean curiosity title + `6:24 PM IST` slot won YT seed views, **but** dark low-contrast palette + split top/bottom panels + `+7%` rushed voice capped IG/FB hold (`0` likes/shares). |
+| **`ep07` Grind Paradox** *(at `75m`)* | **5 full-screen shafts: Press vs. 106 Gold Bars** | `39.3s` | `38` *(75m)* | *(processing)* | **`693` (`187`)** *(75m!)* | **`18.0s` (`45.8%`)** | *(indexing)* | **Fastest IG engagement velocity yet (`5.1×` `ep06`'s 25h views in `75m`):** `4` likes (`2.14%`/reach), **`2` DM shares (`1.07%` Sends/Reach — `24×` `ep05`'s share rate!)**, `3.71` plays/reach. |
 
 ---
 
