@@ -52,8 +52,8 @@ COL_LEFT0 = (WIDTH - (5 * COL_W + 4 * COL_GAP)) // 2
 
 MAX_HOURS = 3000.0
 MAX_PRESS_PX = 748.0                     # 3,000h crushes ~58% down the shaft
-BRICK_USD = 4.0                          # 1 Physical Ingot = $4.00/hr PPP
-BRICK_STEP = 29                          # 26px brick height + 3px mortar gap
+BRICK_USD = 2.5                          # 1 Gold Bullion Bar = $2.50/hr (~108 physical drops!)
+BRICK_STEP = 18                          # 15px sleek bullion bar + 3px gap (33 bars = 594px @ $83.5/hr)
 
 BG_TOP = (7, 10, 20)
 BG_BOT = (12, 16, 32)
@@ -85,11 +85,12 @@ OWID_SERIES: dict[str, list[tuple[int, float, float]]] = {
     'Germany': [(1980, 1756.1, 28.48), (1981, 1734.0, 28.2), (1982, 1723.0, 27.92), (1983, 1710.0, 28.31), (1984, 1698.9, 28.65), (1985, 1675.8, 28.88), (1986, 1656.8, 31.19), (1987, 1633.7, 32.79), (1988, 1628.7, 34.41), (1989, 1605.7, 36.07), (1990, 1582.6, 39.5), (1991, 1553.5, 43.38), (1992, 1564.9, 45.19), (1993, 1538.7, 47.03), (1994, 1534.2, 49.05), (1995, 1528.9, 50.69), (1996, 1515.5, 51.82), (1997, 1506.2, 53.6), (1998, 1503.0, 54.96), (1999, 1490.3, 57.0), (2000, 1464.5, 58.08), (2001, 1457.3, 59.58), (2002, 1448.3, 60.35), (2003, 1443.1, 62.54), (2004, 1442.7, 63.89), (2005, 1431.9, 67.48), (2006, 1452.4, 67.92), (2007, 1453.9, 70.65), (2008, 1446.9, 71.67), (2009, 1406.8, 68.89), (2010, 1425.4, 71.0), (2011, 1427.2, 74.04), (2012, 1406.0, 73.76), (2013, 1395.7, 73.89), (2014, 1400.0, 75.67), (2015, 1401.6, 74.1), (2016, 1395.8, 76.03), (2017, 1388.2, 78.2), (2018, 1380.7, 78.6), (2019, 1372.0, 81.12), (2020, 1313.6, 82.04), (2021, 1341.9, 82.91), (2022, 1340.1, 82.75), (2023, 1335.3, 82.5)],
 }
 
+# Zero UI meta-talk — story & motion launch immediately at 0:00 at natural +0% cadence!
 NARRATION_BEATS = [
-    "Does working longer hours actually make a country richer? Look at 1980: heavy working hours press down from the top, while hourly wealth stacks up from the floor.",
-    "Back then, South Koreans worked fifty-five hours a week — crushed under the heaviest grind on Earth — for under six dollars an hour. Then watch what happens as Korea grows richer: the red press lifts upward while gold wealth bricks stack nine-fold.",
-    "By 2003, India carries the heaviest work press on screen, while Japan lifts its hours higher than the United States.",
-    "Now look at 2023. Workers in India log a thousand more hours a year than Germans for one-tenth the hourly output — while Germans match America's towering wealth stack near eighty-three dollars an hour, working eleven fewer weeks every year.",
+    "Does working longer hours actually make a country richer? In 1980, South Koreans worked fifty-five hours a week for under six dollars an hour.",
+    "Watch what happens as Korea grows richer: its heavy work press lifts by nearly a thousand hours, while hourly wealth stacks nine-fold.",
+    "Meanwhile, India takes over the heaviest grind on screen — and Japan cuts over four hundred hours, lifting higher than the United States.",
+    "By 2023, workers in India log a thousand more hours a year than Germans for one-tenth the hourly output — while Germans match America's eighty-three-dollar stack in eleven fewer weeks.",
     "Countries don't get rich by working longer — getting rich is how they buy their time back. Would you trade extra pay for eleven free weeks?",
 ]
 
@@ -337,40 +338,50 @@ def build_voice_and_subtitles() -> tuple[np.ndarray, list[tuple[float, float]], 
 # Timeline + Discrete Falling Brick Physics Simulation
 # ---------------------------------------------------------------------------
 def year_at_time(t: float, beat_windows: list[tuple[float, float]]) -> tuple[float, str]:
+    """
+    ZERO stationary hold! Motion starts at Frame 0 and years advance continuously from t=0.45s:
+      - Beat 0 (0.45s -> b0_e): 1980 -> 1989 (Korea's 55h/wk press already starting to lift as gold rains in!)
+      - Beat 1 (b0_e  -> b1_e): 1989 -> 2003 (Korea plunges hours & surges wealth)
+      - Beat 2 (b1_e  -> b2_e): 2003 -> 2015 (India takes #1 heaviest press; Japan lifts above US)
+      - Beat 3 (b2_e  -> b3_e - 1.6s): 2015 -> 2023 (Korea passes Japan $/hr; Germany & US hit ~$83/hr)
+    """
     b0_s, b0_e = beat_windows[0]
     b1_s, b1_e = beat_windows[1]
     b2_s, b2_e = beat_windows[2]
     b3_s, b3_e = beat_windows[3]
 
-    t_k_start = b1_s + (b1_e - b1_s) * 0.45
-    if t <= t_k_start:
-        u = clamp((t - b0_e) / max(0.5, t_k_start - b0_e)) if t > b0_e else 0.0
-        return 1980.0 + u * 4.0, "INTRO_1980"
+    if t <= 0.45:
+        return 1980.0, "SLAM_1980"
+
+    if t <= b0_e:
+        u = clamp((t - 0.45) / max(0.5, b0_e - 0.45))
+        return 1980.0 + u * (1989.0 - 1980.0), "RACE"
 
     if t <= b1_e:
-        u = ease_in_out_cubic((t - t_k_start) / max(0.5, b1_e - t_k_start))
-        return 1984.0 + u * (2000.0 - 1984.0), "RACE"
+        u = clamp((t - b0_e) / max(0.5, b1_e - b0_e))
+        return 1989.0 + u * (2003.0 - 1989.0), "RACE"
 
     if t <= b2_e:
         u = clamp((t - b1_e) / max(0.5, b2_e - b1_e))
-        return 2000.0 + u * (2012.0 - 2000.0), "RACE"
+        return 2003.0 + u * (2015.0 - 2003.0), "RACE"
 
-    arrive_2023 = b3_e - 2.2
+    arrive_2023 = b3_e - 1.6
     if t < arrive_2023:
         u = ease_out_cubic((t - b2_e) / max(0.5, arrive_2023 - b2_e))
-        return 2012.0 + u * (2023.0 - 2012.0), "RACE"
+        return 2015.0 + u * (2023.0 - 2015.0), "RACE"
 
     return 2023.0, "FINAL_2023"
 
 
 def spotlight_countries(t: float, beat_windows: list[tuple[float, float]]) -> set[str]:
+    b0_s, b0_e = beat_windows[0]
     b1_s, b1_e = beat_windows[1]
     b2_s, b2_e = beat_windows[2]
     b3_s, b3_e = beat_windows[3]
-    b2_mid = b2_s + (b2_e - b2_s) * 0.46
+    b2_mid = b2_s + (b2_e - b2_s) * 0.45
     b3_mid = b3_s + (b3_e - b3_s) * 0.50
 
-    if b1_s - 0.1 <= t <= b1_e + 0.2:
+    if b0_s + 2.2 <= t <= b1_e + 0.2:
         return {"South Korea"}
     if b2_s - 0.1 <= t <= b2_mid:
         return {"India", "South Korea"}
@@ -386,26 +397,22 @@ def spotlight_countries(t: float, beat_windows: list[tuple[float, float]]) -> se
 def simulate_bricks_and_steam(
     total_frames: int,
     beat_windows: list[tuple[float, float]],
-) -> tuple[list[dict[str, list[tuple[float, float]]]], list[list[tuple[float, float, float]]], list[tuple[float, int]]]:
+) -> tuple[list[dict[str, list[tuple[float, float, bool]]]], list[list[tuple[float, float, float, str]]], list[tuple[float, int]]]:
     """
-    Pre-simulate 240 Hz falling & bouncing $4/hr Wealth Ingots + upward steam puffs when presses lift!
-    Returns:
-      - frame_bricks[fi][country_key] = list of (brick_bottom_y, landing_flash_0_to_1)
-      - frame_sparks[fi] = list of (x, y, alpha) golden landing sparks + cyan steam puffs
-      - clink_events = list of (landing_time_sec, col_idx) for stereo-panned audio chimes
+    Pre-simulate 240 Hz falling & bouncing $2.50/hr Gold Bullion Bars + upward steam puffs!
+    Pre-seeds mid-air bricks at Frame 0 so the very first frame is visibly in motion.
     """
     substeps = 8
     dt_sub = 1.0 / (FPS * substeps)
     gravity = 3200.0
 
-    # Active bricks per country: list of dicts {y, vy, target_idx, flash, landed}
     bricks: dict[str, list[dict]] = {c["key"]: [] for c in COUNTRIES}
     spawned_count: dict[str, int] = {c["key"]: 0 for c in COUNTRIES}
     prev_press_y: dict[str, float] = {}
-    sparks: list[dict] = []  # {x, y, vx, vy, life, max_life, kind}
+    sparks: list[dict] = []
     clinks: list[tuple[float, int]] = []
 
-    frame_bricks: list[dict[str, list[tuple[float, float]]]] = []
+    frame_bricks: list[dict[str, list[tuple[float, float, bool]]]] = []
     frame_sparks: list[list[tuple[float, float, float, str]]] = []
 
     for fi in range(total_frames):
@@ -413,8 +420,8 @@ def simulate_bricks_and_steam(
         yf, _ = year_at_time(t, beat_windows)
         vals = interp_year(yf)
 
-        # In opening 0.0..1.15s, stagger initial 1980 brick spawns rapidly so frame 1 is alive with falling gold!
-        intro_cap = int(1 + (t / 1.05) * 14) if t < 1.15 else 999
+        # Continuous staggered opening gold waterfall across 0.00s .. 2.10s (starting with 3 mid-air bars on Frame 0!)
+        intro_cap = int(3 + (t / 2.10) * 20) if t < 2.10 else 999
 
         for ci, c in enumerate(COUNTRIES):
             k = c["key"]
@@ -423,15 +430,15 @@ def simulate_bricks_and_steam(
             x0, x1 = col_x(ci)
             cx = 0.5 * (x0 + x1)
 
-            # Emit upward cyan-white release steam puff when press lifts meaningfully
-            if k in prev_press_y and (prev_press_y[k] - press_y) > 0.35 and (fi % 4 == 0):
+            # Emit upward cyan-white release steam puff whenever press lifts
+            if k in prev_press_y and (prev_press_y[k] - press_y) > 0.22 and (fi % 3 == 0):
                 sparks.append({
                     "x": cx + np.random.uniform(-44, 44),
                     "y": press_y - 78,
                     "vx": np.random.uniform(-18, 18),
-                    "vy": np.random.uniform(-95, -55),
-                    "life": 0.45,
-                    "max_life": 0.45,
+                    "vy": np.random.uniform(-105, -60),
+                    "life": 0.48,
+                    "max_life": 0.48,
                     "kind": "steam",
                 })
             prev_press_y[k] = press_y
@@ -440,20 +447,24 @@ def simulate_bricks_and_steam(
             while spawned_count[k] < target_n:
                 b_idx = spawned_count[k]
                 rest_y = float(SHAFT_B - 8 - b_idx * BRICK_STEP)
-                # Spawn cleanly in the open gap below press head
-                spawn_y = max(press_y + 42.0, rest_y - 240.0 - (b_idx % 3) * 28.0)
+                if fi == 0:
+                    # Stagger initial bars mid-air right inside the shaft on Frame 0!
+                    spawn_y = max(press_y + 48.0, rest_y - 75.0 - b_idx * 58.0)
+                    init_vy = 260.0
+                else:
+                    spawn_y = max(press_y + 42.0, rest_y - 250.0 - (b_idx % 3) * 32.0)
+                    init_vy = 140.0
                 bricks[k].append({
                     "y": spawn_y,
-                    "vy": 120.0,
+                    "vy": init_vy,
                     "idx": b_idx,
                     "flash": 0.0,
                     "landed": False,
                 })
                 spawned_count[k] += 1
 
-            # If prd dips slightly across a boundary, trim smoothly
-            raw_target = int(math.floor((prd + 0.35) / BRICK_USD))
-            if t >= 1.2 and len(bricks[k]) > raw_target:
+            raw_target = int(math.floor((prd + 0.30) / BRICK_USD))
+            if t >= 2.2 and len(bricks[k]) > raw_target:
                 bricks[k] = bricks[k][:raw_target]
                 spawned_count[k] = raw_target
 
@@ -673,7 +684,7 @@ def render_frame(
 
     # 1. Top Kicker & Headline
     draw.text((46, 26), "MOVINGDATA · TWIN PHYSICS DUEL", font=f_kicker, fill=GOLD_HI)
-    unit_lbl = "1 GOLD BRICK = $4/HR"
+    unit_lbl = "1 GOLD BAR = $2.5/HR"
     ulw = draw.textbbox((0, 0), unit_lbl, font=f_kicker)[2]
     draw.text((WIDTH - 46 - ulw, 26), unit_lbl, font=f_kicker, fill=GOLD_CAP)
     draw.line((46, 58, WIDTH - 46, 58), fill=(34, 48, 78), width=2)
@@ -724,8 +735,8 @@ def render_frame(
     draw.text((WIDTH - 90 - rlw, 339), r_leg, font=f_leg, fill=GOLD_HI)
     draw.polygon([(WIDTH - 80, 359), (WIDTH - 64, 359), (WIDTH - 72, 344)], fill=GOLD_HI)
 
-    # Opening 0.0..0.44s press slam factor
-    press_slam = ease_out_cubic(t / 0.44) if t < 0.44 else 1.0
+    # Opening 0.0..0.42s press slam factor (starts at 55% depth on Frame 0 so Frame 0 is bold & mid-slam!)
+    press_slam = (0.55 + 0.45 * ease_out_cubic(t / 0.42)) if t < 0.42 else 1.0
 
     # 5. FIVE FULL-SCREEN VERTICAL SHAFTS (Headers y: 386..456, Shafts y: 462..1756)
     f_cname = get_font(FONT_BOLD, 23)
@@ -801,18 +812,18 @@ def render_frame(
             draw_rrect(draw, (x0 + 14, cy0, x1 - 14, cy1), r=5, fill=(148, 102, 16), outline=GOLD_HI, width=1)
             settled_top = cy0
 
-        # Draw settled + falling 24K Gold Ingots (drawn before badge so badge sits crisply in front, or after!)
+        # Draw settled + falling 24K Gold Ingots ($2.50/hr per bar -> up to 33 sleek bullion bars)
         for b_idx_i, (by_bot_f, flash_a, _is_l) in enumerate(b_list):
             by1 = int(round(by_bot_f))
             by0 = by1 - (BRICK_STEP - 3)
 
-            u_stack = clamp(b_idx_i / 20.0)
+            u_stack = clamp(b_idx_i / 33.0)
             base_c = blend(GOLD_LO, GOLD_HI, u_stack)
             brick_c = blend(base_c, GOLD_CAP, flash_a * 0.85)
             rim_c = GOLD_CAP if flash_a > 0.2 else blend(base_c, (255, 244, 186), 0.50)
 
-            draw_rrect(draw, (x0 + 10, by0, x1 - 10, by1), r=7, fill=brick_c, outline=rim_c, width=1)
-            draw.line((x0 + 18, by0 + 4, x1 - 18, by0 + 4), fill=GOLD_CAP, width=2)
+            draw_rrect(draw, (x0 + 10, by0, x1 - 10, by1), r=5, fill=brick_c, outline=rim_c, width=1)
+            draw.line((x0 + 16, by0 + 3, x1 - 16, by0 + 3), fill=GOLD_CAP, width=1)
 
         # Crisp $/hr Floating Badge smoothly anchored to settled_top (never teleports mid-air!)
         p_str = f"${prd:.1f}/hr" if prd < 10.0 else f"${prd:.0f}/hr"
@@ -887,9 +898,9 @@ def main():
     a_stream.bit_rate = 192000
 
     qa_targets = {
-        int(0.85 * FPS): "exp_press_1_1980.png",
-        int((total_dur * 0.36) * FPS): "exp_press_2_1996.png",
-        int((total_dur * 0.56) * FPS): "exp_press_3_2010.png",
+        2: "exp_press_1_1980.png",
+        int(1.6 * FPS): "exp_press_2_1996.png",
+        int(5.5 * FPS): "exp_press_3_2010.png",
         max(0, total_frames - 15): "exp_press_4_2023.png",
     }
 
