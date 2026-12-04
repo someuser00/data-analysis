@@ -47,28 +47,42 @@ Measured via YouTube Data/Analytics APIs, Instagram Graph API, and Facebook Page
 1. **Natural Human Cadence (`VOICE_RATE = "+0%"`) — Never Speed Up TTS to Shorten Runtime:**
    - Speeding up `en-US-AndrewNeural` to `+7%` or `+8%` makes dense numbers hard to digest (`ep06` lesson).
    - Lock `VOICE_RATE = "+0%"` with **`0.50s–0.60s` inter-beat breath pauses** so every number lands clearly.
-   - **How to hit `38–48s` runtime:** Cut UI-explainer meta-talk (*"From the ceiling crushes... from the floor stacks..."* — let visual headers show that in `0.2s`) and trim dead outro tails (`<= 0.5s` pad).
-2. **4-Beat Journalistic Story Arc:**
-   - **Beat 0 (`0–8s`):** Relatable human question or paradox + concrete anchor stat — while the visual race is *already moving*.
-   - **Beat 1 (`8–18s`):** Primary breakout mover (`South Korea`, `Asia/Africa`, `Solar/Wind`) with hard verified numbers.
-   - **Beat 2 (`18–28s`):** Overtake / reversal twist across rival countries (`India` vs. `Japan` vs. `USA`).
-   - **Beat 3–4 (`28–43s`):** Present-day payoff + crisp causal thesis + **1-sentence personal choice CTA** driving comments (e.g., *"Would you trade extra pay for eleven free weeks?"*).
-3. **48 kHz Stereo Studio Mix (`fltp` AAC):**
+   - **How to hit `35–48s` runtime:** Cut UI-explainer meta-talk (*"From the ceiling crushes... from the floor stacks..."* — let visual headers show that in `0.2s`) and trim dead outro tails (`<= 0.5s` pad).
+2. **5th-Grade Readability Rule (Plain Spoken English, `<= 18–20` Words/Sentence):**
+   - Viral short-form script studies (Jenny Hoyos, 10B+ views crawl) show top-retaining Shorts read at a **5th-grade Flesch-Kincaid level or lower**.
+   - Use direct human verbs (*"Japan now works less than Americans"*, *"earns nine times more"*) instead of chart-mechanic metaphors (*"lifts higher than"*, *"eighty-three-dollar stack"*) or 30-word compound clauses that force viewers to decode while scrolling.
+3. **4-Beat "Curiosity + Foreshadow + But/Meanwhile" Arc:**
+   - **Beat 0 (`0–8s`):** Open loop + foreshadow the twist + concrete anchor stat — while the visual race is *already moving*.
+   - **Beat 1 (`8–16s`):** Primary breakout mover (`South Korea`, `Asia/Africa`, `Solar/Wind`) with crisp verified numbers.
+   - **Beat 2 (`16–25s`):** *"But / Meanwhile"* reversal twist across rival countries (`India` vs. `Japan` vs. `USA`) to create flat retention "shelves".
+   - **Beat 3–4 (`25–42s`):** Present-day payoff + causal thesis + **DM-share / personal-choice hook** before motion stops.
+4. **74%–85% Muted-Viewing Captions Rule (`t = 0.00s` Start, Zero Empty Flashes):**
+   - Over `74%–85%` of Reels/FB feed plays start on mute. Burned-in subtitle pills must display text starting on **Frame `0` (`t = 0.00s`)** (never show an empty subtitle box during `lead_in`), and bridge `0.55s` breath pauses smoothly so captions never blink empty.
+5. **Zero Late-Video Motion Freeze (`<= 3.5s` Final Hold):**
+   - Never let the data timeline reach its final year `8–10s` early and leave `20%+` of the video visually static while the narrator finishes talking — stretch timeline arrival near the start of the final beat and keep subtle highlight pulses/sparkles alive through the final frame.
+6. **48 kHz Stereo Studio Mix (`fltp` AAC):**
    - Auto-duck background score smoothly (`~0.28–0.30` in gaps, `~0.10–0.12` under voice).
    - Synthesize subtle stereo-panned physical micro-SFX synced to real data events (pentatonic gold bar clinks, overtake chimes, pneumatic steam vents) tucked strictly beneath the voiceover, with `25ms` cosine voice fades and `np.tanh` soft-limiting.
 
 ---
 
-## 4. Publishing, Titles & Distribution Laws
+## 4. Platform Ranking Signals, Titles & Distribution Laws (2025–2026 Industry Consensus)
 
-1. ** Curiosity-First Titles Without Academic Clutter:**
-   - Strip parenthetical dataset ranges like `(Age 15 to 80)` or `(1980–2023)` from public titles — put dates/sources on screen and in description metadata (`ep06` `"If Your Entire Life Were a Train Cabin"` drove MovingData's fastest YouTube Shorts launch).
-2. **Upload Timing & Minimum Spacing:**
-   - **Prime daily slot:** **`6:30 PM IST` (`13:00 UTC`)** — catches India evening scroll peak (`6:30–10:30 PM IST`), Europe afternoon, and US East Coast morning (`8:00–9:00 AM ET`). Secondary slot: `8:30–9:00 PM IST`.
+1. **Optimize for `Sends per Reach` (DM Shares) + Watch Time:**
+   - Instagram Head Adam Mosseri confirmed the **top 3 ranking signals** are **Average Watch Time** (incl. replays), **Sends per Reach** (DM shares ÷ reach — weighted **heaviest for non-follower/unconnected reach**, far above comments), and **Likes per Reach** (weighted higher for existing followers).
+   - YouTube Shorts (Todd Sherman) expands seed audiences based on **Viewed vs. Swiped Away** (`>= 75%` target) + **Average Percentage Viewed** (`>= 70%–80%+`).
+   - **Actionable design rule:** Include relatable country/peer rivalries or human truths that trigger instinctive **"I have to DM this to a friend / coworker"** sharing, plus a clean non-spammy share cue in the caption.
+2. **Beat the 3-Second "Skip Rate" Cliff:**
+   - Instagram's **Skip Rate** measures `%` swiping away in `0–3s` (`>= 60%` 3-second hold earns `5–10×` reach; Metricool's 2026 study puts average IG Reel watch time at `8.5s`, and Socialinsider puts highest reach in the **`30–60s`** window).
+3. **Curiosity-First Titles + 5-Hashtag Cap + Keyword SEO:**
+   - Strip parenthetical dataset ranges like `(Age 15 to 80)` or `(1980–2023)` from public titles.
+   - **Instagram/Facebook Hashtag Rule:** Cap captions at **`<= 5` targeted topic hashtags** (Instagram deprecated hashtag following and caps/penalizes hashtag stuffing; avoid generic filler like `#Reels` or `#Infographics`) and put searchable **SEO keywords** naturally in the first two lines of the caption.
+   - Never upload watermarked, bordered, or recycled clips (protects Meta Originality Score & YouTube Shorts originality boost).
+4. **Upload Timing & Minimum Spacing:**
+   - **Prime daily slot:** **`6:30 PM IST` (`13:00 UTC`)** — catches India evening scroll peak (`6:30–10:30 PM IST`), Europe afternoon, and US East Coast morning (`8:00–9:00 AM ET`) to maximize **first 30–60 minute engagement velocity**.
    - **Spacing guardrail:** Keep **`>= 18–24 hours`** between uploads (`ep04` uploaded `18 minutes` after `ep03` cannibalized initial feed distribution).
-3. **3-Platform Synchronized Publishing + ID Logging:**
-   - Publish `public` across **YouTube Shorts** (`upload_to_youtube.py`), **Instagram Reels** (`upload_to_instagram.py`), and **Facebook Page Reels** (`upload_to_facebook.py` 3-phase `rupload.facebook.com` + custom `1080×1920` cover thumbnail).
-   - Always record `youtube_id`, `instagram_media_id`, `facebook_video_id`, and `facebook_post_id` in `published_log.json` so `check_performance.py` / `.github/workflows/check_performance.yml` can audit every episode deterministically.
+5. **3-Platform Synchronized Publishing + ID Logging:**
+   - Publish `public` across **YouTube Shorts** (`upload_to_youtube.py`), **Instagram Reels** (`upload_to_instagram.py`), and **Facebook Page Reels** (`upload_to_facebook.py` 3-phase `rupload.facebook.com` + custom `1080×1920` cover thumbnail), automatically logging `youtube_id`, `instagram_media_id`, `facebook_video_id`, and `facebook_post_id` in `published_log.json`.
 
 ---
 
