@@ -20,19 +20,17 @@ Isolated sandbox for testing new visual storytelling formats, physics engines, a
 | 7 | `life_train_express.py` | Top-down bullet-train carriage + boarding/departing station platforms | Broke away from silos, though top-down silhouettes still resembled dots at phone scale. |
 | 8 | `life_train_cinematic.py` | **Published (`ep06`):** Zero-bubble 1-point perspective 72-seat train cabin, sculpted silhouettes, Dawn→Starlight sky, split-flap manifest, storyteller voice + felt piano (`41.0s`) | **Improved YouTube Shorts launch (`98` views in 3.6h)** via `6:24 PM IST` slot + story title, while IG (`11.2s` avg) & FB (`3.6s` avg) showed muted scrollers need brighter `0:00` kinetic motion & faster zero-legend decoding. |
 | 9 | `grind_paradox_scissors.py` | **Twin-Dataset Duel (v1):** Opposing horizontal pistons + bottom 2D Paradox Curve (`1980–2023`) | Natural `+0%` pacing felt great, **but** QA against `ep05` showed two stacked panels + 25 numbers risked repeating `ep06`'s dashboard-split fatigue. |
-| 10 | `grind_paradox_press.py` | **Twin-Dataset Physics Machine (`Concept A`):** 5 full-screen vertical shafts (`1,294px` tall, zero bottom chart) — **Crimson Hydraulic Work Press** crushing down from ceiling (`Hours/yr`) vs. **67 falling/bouncing 24K Gold Bullion Ingots** (`\$4/hr` each) stacking up from floor + stereo pentatonic clinks + `+0%` voice | **Hits all 4 `ep05` laws:** 1 single full-screen object, continuous discrete brick-drop physics every second, `0:00` action, and clear country rivalry. |
+| 10 | `grind_paradox_press.py` | **Twin-Dataset Physics Machine (`Concept A`):** 5 full-screen vertical shafts (`1,294px` tall, zero bottom chart) — **Crimson Hydraulic Work Press** crushing down from ceiling (`Hours/yr`) vs. **110 falling/bouncing 24K Gold Bullion Bars** (`$2.50/hr` each) stacking up from floor, Frame-0 mid-air motion + continuous year tick from `0.45s` + `+0%` natural voice (`43.0s`) | **Hits all empirical retention laws:** Frame-0 motion, zero `1980` freeze, 1 full-screen arena, `>2.5/sec` discrete gold bar drops, and clear country rivalry. |
 
 ---
 
-## Creative & Technical Playbook (Lessons Learned)
-1. **Interaction must *be* the data story:** Avoid decorative physics running alongside numbers. Every physical action (pouring, stacking, arcing across silos, beaming out) should map 1-to-1 to a real mechanism (births, cumulative totals, net migration, natural decrease).
-2. **MovingData narration consistency:**
-   - Never explain UI toys in the voiceover (e.g., avoid *"each little animo represents..."* — let the on-screen header legend show the unit).
-   - Always follow the channel's journalistic arc: **Bold Hook + Source Credibility → Hard Verified Numbers → "And here's the twist" Insight → Comment CTA**.
-   - Target **35–58 seconds** total runtime (`en-US-AndrewNeural`, `+6%` to `+8%`).
-3. **Audio mixing (48 kHz stereo `fltp` AAC):**
-   - Keep music strictly in the background with smooth auto-ducking (~0.30 in gaps, ~0.12 under voice).
-   - Tuck tactile SFX (landing pops, stereo-panning arcs) gently underneath narration, with 25ms cosine fades on voice clips and `np.tanh` soft-limiting.
-4. **2D Stacking Physics & Visual QA:**
-   - Always mutate NumPy arrays in-place (`xs[:] = ...`) inside sub-stepped physics functions, clamp velocities in dense stacks (`>200` bodies), and calibrate background scale lines (`1B–5B`) to actual stacked pixel heights.
-   - Always visually inspect start, mid-action, and finale keyframes before uploading to Drive.
+## Creative & Technical Playbook (Synced with [`../LEARNINGS.md`](../LEARNINGS.md))
+> See [`../LEARNINGS.md`](../LEARNINGS.md) for the full cross-platform analytics table (`ep01`–`ep06`) and mandatory production rules.
+
+1. **Motion at `0:00` + Single Full-Screen Arena:** Start with particles/bars already moving on Frame 0, advance years continuously from `<= 0.50s` (never freeze the starting year for `10s+`), and keep one unified full-screen machine rather than split top/bottom panels.
+2. **Interaction must *be* the data story:** Every physical action (pouring, stacking, pressing down, arcing across silos) must map 1-to-1 to a real causal variable.
+3. **MovingData narration & `+0%` natural pacing:**
+   - Keep `VOICE_RATE = "+0%"` with `0.55s` inter-beat breath pauses — shorten runtime (`38–48s`) by cutting UI-explainer meta-talk and outro dead air, **never** by rushing speech.
+   - Follow the 4-beat journalistic arc: **Concrete Paradox Hook → Breakout Mover → Rivalry Overtake Twist → Causal Payoff + Personal Choice CTA**.
+4. **Audio mixing (48 kHz stereo `fltp` AAC) & Engineering Guardrails:**
+   - Auto-duck music (`~0.30` in gaps, `~0.12` under voice), tuck stereo-panned physical SFX underneath narration, use 5x atomic `.tmp.mp3` retries for `edge-tts`, draw PIL vector polygons instead of Unicode arrows (`◀`/`▶`), and inspect 4 keyframes (`0.1s`, early, mid, finale) before Drive upload.
