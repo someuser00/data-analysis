@@ -1,0 +1,145 @@
+# Gallup World Poll 2023: % of adults who felt lonely a lot of the previous day (news.gallup.com/poll/646718).
+# gdp_ppp: GDP per person, PPP, constant 2021 intl-$, latest year <=2024 (World Bank via Our World in Data, CC BY).
+country,iso3,lonely_pct,gdp_ppp
+Vietnam,VNM,6,14396.0
+Kazakhstan,KAZ,10,35974.0
+Estonia,EST,10,41186.0
+Kosovo,XKX,10,15716.0
+Finland,FIN,11,55901.0
+Taiwan,TWN,11,
+Slovenia,SVN,11,48658.0
+Iceland,ISL,11,68230.0
+Poland,POL,11,45153.0
+Singapore,SGP,12,134549.0
+Tajikistan,TJK,12,4756.0
+Denmark,DNK,12,71035.0
+Somalia,SOM,12,1409.0
+Uzbekistan,UZB,13,10997.0
+Mongolia,MNG,13,16843.0
+Switzerland,CHE,13,85448.0
+Latvia,LVA,13,37615.0
+Kyrgyzstan,KGZ,13,7211.0
+Hungary,HUN,14,40747.0
+Sweden,SWE,14,62558.0
+Slovakia,SVK,14,40302.0
+Netherlands,NLD,14,70494.0
+Japan,JPN,14,47480.0
+Czechia,CZE,14,47973.0
+Norway,NOR,14,94804.0
+Malaysia,MYS,15,34116.0
+Mexico,MEX,15,21970.0
+Lithuania,LTU,15,47462.0
+Croatia,HRV,16,42829.0
+Egypt,EGY,16,16798.0
+Thailand,THA,16,21882.0
+Costa Rica,CRI,16,27325.0
+Luxembourg,LUX,16,128475.0
+Brazil,BRA,16,19652.0
+Portugal,PRT,16,42228.0
+Zimbabwe,ZWE,16,5212.0
+Russia,RUS,16,41891.0
+Uruguay,URY,16,32149.0
+New Zealand,NZL,17,48325.0
+Belgium,BEL,17,63311.0
+Hong Kong,HKG,17,66186.0
+Serbia,SRB,17,26901.0
+Ireland,IRL,17,118833.0
+Georgia,GEO,17,24147.0
+Paraguay,PRY,17,16367.0
+Bosnia and Herzegovina,BIH,17,20578.0
+Mauritius,MUS,18,27845.0
+Australia,AUS,18,60310.0
+Panama,PAN,18,36395.0
+Bulgaria,BGR,18,34221.0
+Malta,MLT,19,62398.0
+Palestine,PSE,19,4191.0
+Israel,ISR,19,47389.0
+Spain,ESP,19,48460.0
+Venezuela,VEN,19,
+Italy,ITA,19,53285.0
+Namibia,NAM,19,10276.0
+Montenegro,MNE,19,28106.0
+Cyprus,CYP,19,52862.0
+Austria,AUT,19,63788.0
+Tunisia,TUN,19,12775.0
+Chile,CHL,20,30268.0
+North Macedonia,MKD,20,24203.0
+Germany,DEU,20,62655.0
+Azerbaijan,AZE,20,22091.0
+United States,USA,20,75698.0
+Dominican Republic,DOM,20,24230.0
+Mali,MLI,20,2918.0
+United Kingdom,GBR,21,53412.0
+Nigeria,NGA,21,7994.0
+South Korea,KOR,21,55071.0
+Canada,CAN,21,57534.0
+Guatemala,GTM,21,12644.0
+Honduras,HND,21,6591.0
+Argentina,ARG,21,26772.0
+Colombia,COL,22,18482.0
+Romania,ROU,22,40504.0
+Indonesia,IDN,22,14471.0
+Armenia,ARM,23,20079.0
+Tanzania,TZA,23,3713.0
+Moldova,MDA,23,16394.0
+Ukraine,UKR,23,16371.0
+France,FRA,23,54799.0
+Cambodia,KHM,23,7012.0
+Ghana,GHA,23,7073.0
+China,CHN,23,23841.0
+Burkina Faso,BFA,24,2549.0
+South Africa,ZAF,24,13598.0
+El Salvador,SLV,24,11647.0
+Albania,ALB,24,21641.0
+India,IND,25,9416.0
+Greece,GRC,25,37474.0
+Sri Lanka,LKA,25,13793.0
+Ecuador,ECU,25,13922.0
+Pakistan,PAK,25,5502.0
+Nicaragua,NIC,26,7661.0
+Peru,PER,26,15709.0
+Saudi Arabia,SAU,26,63194.0
+Iran,IRN,26,17484.0
+Kenya,KEN,26,5842.0
+Uganda,UGA,27,2880.0
+United Arab Emirates,ARE,27,69702.0
+Zambia,ZMB,27,3708.0
+Cote d'Ivoire,CIV,27,6747.0
+Gambia,GMB,27,3058.0
+Eswatini,SWZ,27,10386.0
+Nepal,NPL,28,5047.0
+Laos,LAO,28,8600.0
+Togo,TGO,28,3351.0
+Yemen,YEM,28,
+Jordan,JOR,28,10468.0
+Botswana,BWA,29,18108.0
+Lebanon,LBN,29,10469.0
+Ethiopia,ETH,29,2892.0
+Northern Cyprus,NCY,29,
+Bangladesh,BGD,29,8487.0
+Morocco,MAR,30,9163.0
+Cameroon,CMR,30,4917.0
+Turkey,TUR,30,36154.0
+Myanmar,MMR,30,5276.0
+Malawi,MWI,31,1634.0
+Bolivia,BOL,31,11329.0
+Afghanistan,AFG,31,1964.0
+Bahrain,BHR,31,59060.0
+Libya,LBY,32,12584.0
+Congo,COG,32,6153.0
+Benin,BEN,32,3901.0
+Senegal,SEN,33,4478.0
+Philippines,PHL,33,10378.0
+Mozambique,MOZ,34,1501.0
+Gabon,GAB,34,18924.0
+Liberia,LBR,34,1646.0
+Democratic Republic of Congo,COD,34,1602.0
+Chad,TCD,35,2431.0
+Iraq,IRQ,35,12725.0
+Kuwait,KWT,36,46664.0
+Sierra Leone,SLE,36,3099.0
+Niger,NER,37,1796.0
+Mauritania,MRT,37,6483.0
+Guinea,GIN,39,4016.0
+Madagascar,MDG,40,1659.0
+Comoros,COM,45,3556.0
