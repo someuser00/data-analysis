@@ -48,6 +48,18 @@
       "facebook_video_id": "2166467980619225",
       "facebook_post_id": "122098305951572486",
       "published_at_utc": "2026-12-03T12:54:18.107170+00:00"
+    },
+    "ep07_grind_paradox": {
+      "spec": "episodes/ep07_grind_paradox.json",
+      "privacy": "public",
+      "youtube": true,
+      "instagram": true,
+      "facebook": true,
+      "youtube_id": "mOTVE6O625c",
+      "published_at_utc": "2026-12-04T12:59:07.590730+00:00",
+      "instagram_media_id": "18062915987813851",
+      "facebook_video_id": "1214980204185437",
+      "facebook_post_id": "122099172321572486"
     }
   }
 }
