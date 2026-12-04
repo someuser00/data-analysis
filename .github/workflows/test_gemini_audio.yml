@@ -1,0 +1,52 @@
+name: Test Gemini TTS Audio Samples
+
+on:
+  workflow_dispatch:
+    inputs:
+      lang:
+        description: "Language sample to generate (all, bhojpuri, hyderabadi, telugu, kannada)"
+        required: false
+        default: "all"
+        type: choice
+        options:
+          - all
+          - bhojpuri
+          - hyderabadi
+          - telugu
+          - kannada
+
+jobs:
+  generate-audio-samples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -q "requests>=2.32.0" "numpy>=2.0.0" "av>=14.0.0"
+
+      - name: Generate Gemini TTS regional audio samples
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python3 -u experiments/takeshi_gemini_audio.py --lang "${{ inputs.lang || 'all' }}"
+
+      - name: Upload audio samples and manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: takeshi-gemini-audio-samples
+          path: |
+            output/audio_samples/*.mp3
+            output/audio_samples/manifest.json
+          if-no-files-found: warn
+          retention-days: 7

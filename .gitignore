@@ -7,3 +7,4 @@ token.json
 *.png
 __pycache__/
 .venv/
+gemini_api_key.json
