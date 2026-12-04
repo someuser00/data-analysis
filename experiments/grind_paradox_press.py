@@ -447,20 +447,34 @@ def simulate_bricks_and_steam(
             while spawned_count[k] < target_n:
                 b_idx = spawned_count[k]
                 rest_y = float(SHAFT_B - 8 - b_idx * BRICK_STEP)
-                if fi == 0:
-                    # Stagger initial bars mid-air right inside the shaft on Frame 0!
-                    spawn_y = max(press_y + 48.0, rest_y - 75.0 - b_idx * 58.0)
-                    init_vy = 260.0
+                if fi == 0 and b_idx == 0:
+                    # Anchor base bar on floor at Frame 0 so $/hr badge sits cleanly above floor
+                    bricks[k].append({
+                        "y": rest_y,
+                        "vy": 0.0,
+                        "idx": b_idx,
+                        "flash": 0.85,
+                        "landed": True,
+                    })
+                elif fi == 0:
+                    # Stagger bars 1..2 visibly mid-air well above the $/hr badge on Frame 0!
+                    spawn_y = max(press_y + 52.0, rest_y - 115.0 - (b_idx - 1) * 76.0)
+                    bricks[k].append({
+                        "y": spawn_y,
+                        "vy": 280.0,
+                        "idx": b_idx,
+                        "flash": 0.0,
+                        "landed": False,
+                    })
                 else:
                     spawn_y = max(press_y + 42.0, rest_y - 250.0 - (b_idx % 3) * 32.0)
-                    init_vy = 140.0
-                bricks[k].append({
-                    "y": spawn_y,
-                    "vy": init_vy,
-                    "idx": b_idx,
-                    "flash": 0.0,
-                    "landed": False,
-                })
+                    bricks[k].append({
+                        "y": spawn_y,
+                        "vy": 140.0,
+                        "idx": b_idx,
+                        "flash": 0.0,
+                        "landed": False,
+                    })
                 spawned_count[k] += 1
 
             raw_target = int(math.floor((prd + 0.30) / BRICK_USD))

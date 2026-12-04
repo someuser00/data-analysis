@@ -158,9 +158,26 @@ def stage_assets_on_github_release(video_path: Path, thumb_path: Path) -> tuple[
     return video_url, cover_url
 
 
-def run_cmd(cmd: list[str]):
-    print(f"+ {' '.join(cmd)}")
-    subprocess.run(cmd, cwd=str(ROOT), check=True)
+def run_cmd(cmd: list[str]) -> str:
+    print(f"+ {' '.join(cmd)}", flush=True)
+    proc = subprocess.Popen(
+        cmd,
+        cwd=str(ROOT),
+        env={**os.environ, "PYTHONUNBUFFERED": "1"},
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        bufsize=1,
+    )
+    captured: list[str] = []
+    assert proc.stdout is not None
+    for line in proc.stdout:
+        print(line, end="", flush=True)
+        captured.append(line)
+    rc = proc.wait()
+    if rc != 0:
+        raise subprocess.CalledProcessError(rc, cmd)
+    return "".join(captured)
 
 
 def main():
@@ -201,6 +218,7 @@ def main():
         "instagram": False,
         "facebook": False,
     })
+    entry["privacy"] = args.privacy
 
     print(
         f"=== Daily MovingData Pipeline: {slug} "
@@ -230,9 +248,12 @@ def main():
         ]
         if args.dry_run:
             yt_cmd.append("--dry-run")
-        run_cmd(yt_cmd)
+        yt_out = run_cmd(yt_cmd)
         if not args.dry_run:
             entry["youtube"] = True
+            m_yt = re.search(r"Uploaded!\s+Video ID:\s+([A-Za-z0-9_-]+)", yt_out)
+            if m_yt:
+                entry["youtube_id"] = m_yt.group(1)
             entry["published_at_utc"] = dt.datetime.now(dt.timezone.utc).isoformat()
             published[slug] = entry
             save_log(log)
@@ -250,8 +271,11 @@ def main():
                 ig_cmd += ["--cover-url", cover_url]
         else:
             ig_cmd += ["--video", str(video_path)]
-        run_cmd(ig_cmd)
+        ig_out = run_cmd(ig_cmd)
         entry["instagram"] = True
+        m_ig = re.search(r"Published Instagram Reel!\s+Media ID:\s+(\d+)", ig_out)
+        if m_ig:
+            entry["instagram_media_id"] = m_ig.group(1)
         entry["published_at_utc"] = dt.datetime.now(dt.timezone.utc).isoformat()
         published[slug] = entry
         save_log(log)
@@ -270,9 +294,15 @@ def main():
         ]
         if args.dry_run:
             fb_cmd.append("--dry-run")
-        run_cmd(fb_cmd)
+        fb_out = run_cmd(fb_cmd)
         if not args.dry_run:
             entry["facebook"] = True
+            m_fb_vid = re.search(r"video_id=(\d+)", fb_out)
+            if m_fb_vid:
+                entry["facebook_video_id"] = m_fb_vid.group(1)
+            m_fb_post = re.search(r"'post_id':\s*'(\d+)'", fb_out)
+            if m_fb_post:
+                entry["facebook_post_id"] = m_fb_post.group(1)
             entry["published_at_utc"] = dt.datetime.now(dt.timezone.utc).isoformat()
             published[slug] = entry
             save_log(log)
