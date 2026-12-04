@@ -85,13 +85,13 @@ OWID_SERIES: dict[str, list[tuple[int, float, float]]] = {
     'Germany': [(1980, 1756.1, 28.48), (1981, 1734.0, 28.2), (1982, 1723.0, 27.92), (1983, 1710.0, 28.31), (1984, 1698.9, 28.65), (1985, 1675.8, 28.88), (1986, 1656.8, 31.19), (1987, 1633.7, 32.79), (1988, 1628.7, 34.41), (1989, 1605.7, 36.07), (1990, 1582.6, 39.5), (1991, 1553.5, 43.38), (1992, 1564.9, 45.19), (1993, 1538.7, 47.03), (1994, 1534.2, 49.05), (1995, 1528.9, 50.69), (1996, 1515.5, 51.82), (1997, 1506.2, 53.6), (1998, 1503.0, 54.96), (1999, 1490.3, 57.0), (2000, 1464.5, 58.08), (2001, 1457.3, 59.58), (2002, 1448.3, 60.35), (2003, 1443.1, 62.54), (2004, 1442.7, 63.89), (2005, 1431.9, 67.48), (2006, 1452.4, 67.92), (2007, 1453.9, 70.65), (2008, 1446.9, 71.67), (2009, 1406.8, 68.89), (2010, 1425.4, 71.0), (2011, 1427.2, 74.04), (2012, 1406.0, 73.76), (2013, 1395.7, 73.89), (2014, 1400.0, 75.67), (2015, 1401.6, 74.1), (2016, 1395.8, 76.03), (2017, 1388.2, 78.2), (2018, 1380.7, 78.6), (2019, 1372.0, 81.12), (2020, 1313.6, 82.04), (2021, 1341.9, 82.91), (2022, 1340.1, 82.75), (2023, 1335.3, 82.5)],
 }
 
-# Zero UI meta-talk — story & motion launch immediately at 0:00 at natural +0% cadence!
+# Grade 4–5 readability, zero UI meta-talk, instant muted numeral scanning, +0% natural cadence!
 NARRATION_BEATS = [
-    "Does working longer hours actually make a country richer? In 1980, South Koreans worked fifty-five hours a week for under six dollars an hour.",
-    "Watch what happens as Korea grows richer: its heavy work press lifts by nearly a thousand hours, while hourly wealth stacks nine-fold.",
-    "Meanwhile, India takes over the heaviest grind on screen — and Japan cuts over four hundred hours, lifting higher than the United States.",
-    "By 2023, workers in India log a thousand more hours a year than Germans for one-tenth the hourly output — while Germans match America's eighty-three-dollar stack in eleven fewer weeks.",
-    "Countries don't get rich by working longer — getting rich is how they buy their time back. Would you trade extra pay for eleven free weeks?",
+    "Does working longer hours make us richer? In 1980, South Koreans worked 55 hours a week for just $6 an hour.",
+    "Watch what happens next. South Korea cuts nearly 1,000 work hours — yet earns 9 times more per hour.",
+    "But soon, India takes on the heaviest grind. And Japan cuts 460 hours — now working less than Americans.",
+    "By 2023, Indians work 1,000 more hours than Germans for one-tenth the pay. Yet Germans match America's $83 an hour in 11 fewer weeks.",
+    "Getting rich is how countries buy their time back. Send this to an overworked friend — would you take extra pay, or 11 free weeks?",
 ]
 
 YEARS = np.arange(1980, 2024, dtype=np.float64)
@@ -331,6 +331,15 @@ def build_voice_and_subtitles() -> tuple[np.ndarray, list[tuple[float, float]], 
             subtitles.append((sc, sc + cdur, ch))
             sc += cdur
 
+    # Pin first caption to Frame 0 (t=0.00s) & bridge 0.55s breath pauses so muted viewers never see an empty box!
+    if subtitles:
+        bridged: list[tuple[float, float, str]] = []
+        for idx, (s0, _s1, txt) in enumerate(subtitles):
+            start_t = 0.0 if idx == 0 else s0
+            end_t = subtitles[idx + 1][0] if idx + 1 < len(subtitles) else total_dur
+            bridged.append((start_t, end_t, txt))
+        subtitles = bridged
+
     return voice, beat_windows, subtitles, total_dur
 
 
@@ -339,36 +348,42 @@ def build_voice_and_subtitles() -> tuple[np.ndarray, list[tuple[float, float]], 
 # ---------------------------------------------------------------------------
 def year_at_time(t: float, beat_windows: list[tuple[float, float]]) -> tuple[float, str]:
     """
-    ZERO stationary hold! Motion starts at Frame 0 and years advance continuously from t=0.45s:
-      - Beat 0 (0.45s -> b0_e): 1980 -> 1989 (Korea's 55h/wk press already starting to lift as gold rains in!)
-      - Beat 1 (b0_e  -> b1_e): 1989 -> 2003 (Korea plunges hours & surges wealth)
-      - Beat 2 (b1_e  -> b2_e): 2003 -> 2015 (India takes #1 heaviest press; Japan lifts above US)
-      - Beat 3 (b2_e  -> b3_e - 1.6s): 2015 -> 2023 (Korea passes Japan $/hr; Germany & US hit ~$83/hr)
+    Continuous motion from t=0.45s all the way into Beat 4 (<= ~3.2s final hold — zero 9.5s freeze!):
+      - Beat 0 (0.45s -> b0_e): 1980 -> 1988 (Korea's 55h/wk press already starting to lift as gold rains in!)
+      - Beat 1 (b0_e  -> b1_e): 1988 -> 2001 (Korea plunges hours & surges wealth)
+      - Beat 2 (b1_e  -> b2_e): 2001 -> 2012 (India takes #1 heaviest press; Japan cuts below USA!)
+      - Beat 3 (b2_e  -> b3_e): 2012 -> 2020 (India vs Germany gap widens; Korea passes Japan $/hr)
+      - Early Beat 4 (b3_e -> b4_s + 3.2s): 2020 -> 2023 (final gold bars keep dropping into the payoff!)
     """
     b0_s, b0_e = beat_windows[0]
     b1_s, b1_e = beat_windows[1]
     b2_s, b2_e = beat_windows[2]
     b3_s, b3_e = beat_windows[3]
+    b4_s, b4_e = beat_windows[4]
 
     if t <= 0.45:
         return 1980.0, "SLAM_1980"
 
     if t <= b0_e:
         u = clamp((t - 0.45) / max(0.5, b0_e - 0.45))
-        return 1980.0 + u * (1989.0 - 1980.0), "RACE"
+        return 1980.0 + u * (1988.0 - 1980.0), "RACE"
 
     if t <= b1_e:
         u = clamp((t - b0_e) / max(0.5, b1_e - b0_e))
-        return 1989.0 + u * (2003.0 - 1989.0), "RACE"
+        return 1988.0 + u * (2001.0 - 1988.0), "RACE"
 
     if t <= b2_e:
         u = clamp((t - b1_e) / max(0.5, b2_e - b1_e))
-        return 2003.0 + u * (2015.0 - 2003.0), "RACE"
+        return 2001.0 + u * (2012.0 - 2001.0), "RACE"
 
-    arrive_2023 = b3_e - 1.6
+    if t <= b3_e:
+        u = clamp((t - b2_e) / max(0.5, b3_e - b2_e))
+        return 2012.0 + u * (2020.0 - 2012.0), "RACE"
+
+    arrive_2023 = min(b4_e - 2.6, b4_s + 3.2)
     if t < arrive_2023:
-        u = ease_out_cubic((t - b2_e) / max(0.5, arrive_2023 - b2_e))
-        return 2015.0 + u * (2023.0 - 2015.0), "RACE"
+        u = ease_out_cubic((t - b3_e) / max(0.5, arrive_2023 - b3_e))
+        return 2020.0 + u * (2023.0 - 2020.0), "RACE"
 
     return 2023.0, "FINAL_2023"
 
@@ -378,10 +393,11 @@ def spotlight_countries(t: float, beat_windows: list[tuple[float, float]]) -> se
     b1_s, b1_e = beat_windows[1]
     b2_s, b2_e = beat_windows[2]
     b3_s, b3_e = beat_windows[3]
-    b2_mid = b2_s + (b2_e - b2_s) * 0.45
-    b3_mid = b3_s + (b3_e - b3_s) * 0.50
+    b4_s, b4_e = beat_windows[4]
+    b2_mid = b2_s + (b2_e - b2_s) * 0.44
+    b3_mid = b3_s + (b3_e - b3_s) * 0.48
 
-    if b0_s + 2.2 <= t <= b1_e + 0.2:
+    if b0_s + 2.0 <= t <= b1_e + 0.2:
         return {"South Korea"}
     if b2_s - 0.1 <= t <= b2_mid:
         return {"India", "South Korea"}
@@ -389,7 +405,7 @@ def spotlight_countries(t: float, beat_windows: list[tuple[float, float]]) -> se
         return {"Japan", "United States"}
     if b3_s - 0.1 <= t <= b3_mid:
         return {"India", "Germany"}
-    if b3_mid < t <= b3_e + 0.3:
+    if b3_mid < t <= b4_e + 0.5:
         return {"Germany", "United States"}
     return set()
 
@@ -417,7 +433,7 @@ def simulate_bricks_and_steam(
 
     for fi in range(total_frames):
         t = fi / FPS
-        yf, _ = year_at_time(t, beat_windows)
+        yf, mode = year_at_time(t, beat_windows)
         vals = interp_year(yf)
 
         # Continuous staggered opening gold waterfall across 0.00s .. 2.10s (starting with 3 mid-air bars on Frame 0!)
@@ -440,6 +456,18 @@ def simulate_bricks_and_steam(
                     "life": 0.48,
                     "max_life": 0.48,
                     "kind": "steam",
+                })
+            # Keep subtle golden vault shimmer rising off top wealth stacks during FINAL_2023 so screen never freezes!
+            if mode == "FINAL_2023" and k in ("United States", "Germany", "South Korea") and (fi % 4 == ci % 4):
+                top_bar_y = float(SHAFT_B - 8 - max(1, len(bricks[k])) * BRICK_STEP)
+                sparks.append({
+                    "x": cx + np.random.uniform(-56, 56),
+                    "y": top_bar_y - 6,
+                    "vx": np.random.uniform(-22, 22),
+                    "vy": np.random.uniform(-95, -45),
+                    "life": 0.55,
+                    "max_life": 0.55,
+                    "kind": "gold",
                 })
             prev_press_y[k] = press_y
 
@@ -635,14 +663,14 @@ STATIC_BG = build_static_bg()
 
 def milestone_text(yf: float) -> tuple[str, tuple[int, int, int]]:
     if yf < 1986:
-        return "1980: S. KOREA CRUSHED AT 55 HRS/WK ($6/HR)", (255, 110, 178)
-    if yf < 2002.2:
-        return "1998 TWIST: JAPAN LIFTS ABOVE USA HOURS!", (255, 214, 68)
-    if yf < 2017.5:
-        return "2003 SHIFT: INDIA HEAVIEST PRESS · KOREA 9x", PRESS_AMBER
-    if yf < 2022.2:
-        return "2019: S. KOREA GOLD VAULT PASSES JAPAN!", GOLD_HI
-    return "2023: GERMANY TIES US WEALTH IN 11 FEWER WKS!", GOLD_HI
+        return "1980: S. KOREA GRINDS 55 HRS/WK FOR $6/HR", (255, 110, 178)
+    if yf < 2001.5:
+        return "S. KOREA CUTS HOURS & SURGES 9x RICHER!", (255, 214, 68)
+    if yf < 2012.5:
+        return "TWIST: JAPAN NOW WORKS LESS THAN USA!", CYAN_FREE
+    if yf < 2021.8:
+        return "INDIA +1,050 HRS vs GERMANY · 1/10th PAY", PRESS_AMBER
+    return "2023: GERMANY TIES US PAY IN 11 FEWER WKS!", GOLD_HI
 
 
 def draw_subtitle_pill(draw: ImageDraw.ImageDraw, text: str):
@@ -651,8 +679,8 @@ def draw_subtitle_pill(draw: ImageDraw.ImageDraw, text: str):
     f_sub = get_font(FONT_BOLD, 30)
 
     words = text.split()
-    orange_kw = {"longer", "hours", "heavy", "press", "fifty-five", "heaviest", "grind", "thousand", "eleven", "weeks"}
-    green_kw = {"richer?", "richer:", "wealth", "gold", "bricks", "nine-fold.", "eighty-three", "dollars", "time", "back.", "free", "weeks?"}
+    orange_kw = {"longer", "hours", "55", "1,000", "heaviest", "grind", "460", "overworked"}
+    green_kw = {"richer", "richer?", "9", "less", "time", "back", "11", "free", "weeks", "friend"}
 
     word_widths = [draw.textbbox((0, 0), w + " ", font=f_sub)[2] for w in words]
     space_trim = draw.textbbox((0, 0), " ", font=f_sub)[2]
@@ -850,11 +878,39 @@ def render_frame(
         draw_rrect(draw, (cx - psw // 2 - 14, badge_y0, cx + psw // 2 + 14, badge_y1), r=10, fill=(42, 28, 8), outline=GOLD_HI, width=2)
         draw.text((cx - psw // 2, badge_y0 + 5), p_str, font=f_num, fill=GOLD_HI)
 
-        # Special 2021–2023 Sunlit Free-Time Gap Callout inside Germany's wide-open center!
+        # Muted-friendly shareable rivalry callouts inside open shaft centers!
+        pulse_pad = int(round(3.0 * math.sin(t * 5.2))) if mode == "FINAL_2023" else 0
+        if k == "Japan" and 2005.0 <= yf <= 2013.5:
+            gap_mid_y = (press_bot + badge_y0) // 2
+            if badge_y0 - press_bot > 120:
+                draw_rrect(draw, (x0 + 11, gap_mid_y - 34, x1 - 11, gap_mid_y + 34), r=12, fill=(10, 38, 52), outline=CYAN_FREE, width=2)
+                t1, t2 = "LESS HRS", "than USA!"
+                t1w = draw.textbbox((0, 0), t1, font=f_wk)[2]
+                t2w = draw.textbbox((0, 0), t2, font=f_wk)[2]
+                draw.text((cx - t1w // 2, gap_mid_y - 24), t1, font=f_wk, fill=CYAN_FREE)
+                draw.text((cx - t2w // 2, gap_mid_y + 4), t2, font=f_wk, fill=TEXT_WHITE)
+
+        if k == "India" and yf >= 2014.5:
+            gap_mid_y = (press_bot + badge_y0) // 2
+            if badge_y0 - press_bot > 120:
+                draw_rrect(draw, (x0 + 11, gap_mid_y - 34, x1 - 11, gap_mid_y + 34), r=12, fill=(42, 16, 26), outline=PRESS_AMBER, width=2)
+                t1, t2 = "+1,050h", "vs GER"
+                t1w = draw.textbbox((0, 0), t1, font=f_cname)[2]
+                t2w = draw.textbbox((0, 0), t2, font=f_wk)[2]
+                draw.text((cx - t1w // 2, gap_mid_y - 26), t1, font=f_cname, fill=PRESS_AMBER)
+                draw.text((cx - t2w // 2, gap_mid_y + 4), t2, font=f_wk, fill=TEXT_WHITE)
+
         if k == "Germany" and yf >= 2018.0:
             gap_mid_y = (press_bot + badge_y0) // 2
             if badge_y0 - press_bot > 110:
-                draw_rrect(draw, (x0 + 12, gap_mid_y - 34, x1 - 12, gap_mid_y + 34), r=12, fill=(10, 42, 54), outline=CYAN_FREE, width=2)
+                draw_rrect(
+                    draw,
+                    (x0 + 12 - pulse_pad, gap_mid_y - 34 - pulse_pad, x1 - 12 + pulse_pad, gap_mid_y + 34 + pulse_pad),
+                    r=12,
+                    fill=(10, 42, 54),
+                    outline=CYAN_FREE,
+                    width=3 if mode == "FINAL_2023" else 2,
+                )
                 t1 = "-11 WKS"
                 t2 = "vs USA!"
                 t1w = draw.textbbox((0, 0), t1, font=f_cname)[2]
@@ -893,9 +949,9 @@ def main():
     total_frames = int(math.ceil(total_dur * FPS))
     print(f"[exp10] Synced duration: {total_dur:.2f}s ({total_frames} frames @ {FPS}fps)")
 
-    print("[exp10] Simulating 240 Hz falling $4/hr Wealth Ingots & rising press steam...")
+    print("[exp10] Simulating 240 Hz falling $2.5/hr Gold Bullion Bars & rising press steam...")
     frame_bricks, frame_sparks, clinks = simulate_bricks_and_steam(total_frames, beat_windows)
-    print(f"[exp10] Simulated {len(clinks)} physical ingot landings across 5 country vaults")
+    print(f"[exp10] Simulated {len(clinks)} physical gold bar landings across 5 country vaults")
 
     print("[exp10] Mixing studio audio (voice + 112 BPM groove + stereo pentatonic ingot clinks)...")
     master_audio = synthesize_music_and_sfx(voice, clinks)
@@ -912,10 +968,10 @@ def main():
     a_stream.bit_rate = 192000
 
     qa_targets = {
-        2: "exp_press_1_1980.png",
-        int(1.6 * FPS): "exp_press_2_1996.png",
-        int(5.5 * FPS): "exp_press_3_2010.png",
-        max(0, total_frames - 15): "exp_press_4_2023.png",
+        0: "exp_press_1_1980.png",
+        int(10.0 * FPS): "exp_press_2_1996.png",
+        int(20.0 * FPS): "exp_press_3_2010.png",
+        max(0, total_frames - 12): "exp_press_4_2023.png",
     }
 
     sub_idx = 0
