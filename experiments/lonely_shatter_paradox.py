@@ -159,12 +159,12 @@ COLS = [
 ]
 
 NARRATION_BEATS = [
-    "More money means less loneliness, right? At first, yeah. In the poorest countries, almost one in three people felt lonely yesterday.",
-    "In rich countries, it drops to eighteen percent, and just eleven in the Nordics, where nearly half live on their own.",
-    "So you'd think rich Kuwait sits low too. Nope, it doubles to thirty-six percent, probably because most people there are migrant workers, miles from home.",
-    "Okay, big families must fix it, right? Even with ninety percent living with family, one in four in India, and one in three in the Philippines, still feel lonely.",
-    "And here's the wild part: the least lonely country on Earth isn't rich at all. It's Vietnam, at just six percent.",
-    "So yeah, living alone doesn't make you lonely. Feeling on your own in a full house does.",
+    "More money means less loneliness, right? At first, yeah. In the poorest countries, nearly one in three people felt lonely yesterday.",
+    "In rich countries, that drops to eighteen percent. And in the Nordics? Just eleven, even though almost half live alone.",
+    "So super-rich Kuwait should be fine too, right? Nope. It doubles to thirty-six percent. Most people there are migrant workers, miles from home.",
+    "Okay, big families must fix it then? Not really. Over ninety percent there live with family. Still, one in four in India, and one in three in the Philippines, feel lonely.",
+    "And the least lonely place on Earth? Not even rich. It's Vietnam, down at just six percent.",
+    "Living alone doesn't make you lonely. Feeling alone in a full house does. Go on, send this to someone you haven't checked in on lately.",
 ]
 
 MILESTONES = [
@@ -173,7 +173,7 @@ MILESTONES = [
     ("KUWAIT ($47K): EXPECTED 17% — DOUBLES TO 36%", CRIMSON_HI),
     ("90%+ LIVE WITH FAMILY — YET INDIA 25%, PHILIPPINES 33%", GOLD_HI),
     ("VIETNAM ($14K): EXPECTED 23% — DROPS TO JUST 6%", CYAN_CONN),
-    ("SOLO ISN'T LONELY — FEELING ALONE IN A FULL HOUSE IS", GOLD_HI),
+    ("SEND THIS TO SOMEONE YOU HAVEN'T CHECKED IN ON", GOLD_HI),
 ]
 
 
@@ -343,7 +343,7 @@ async def _tts_save_with_words(text: str, out_mp3: Path, out_json: Path) -> None
             await asyncio.sleep(1.2 * (attempt + 1))
 
 
-def decode_audio_48k_stereo(path: Path, evs: list[dict], max_pause_s: float = 0.28) -> tuple[np.ndarray, list[dict]]:
+def decode_audio_48k_stereo(path: Path, evs: list[dict], max_pause_s: float = 0.25) -> tuple[np.ndarray, list[dict]]:
     container = av.open(str(path))
     resampler = av.AudioResampler(format="fltp", layout="stereo", rate=SAMPLE_RATE)
     chunks: list[np.ndarray] = []
@@ -359,7 +359,7 @@ def decode_audio_48k_stereo(path: Path, evs: list[dict], max_pause_s: float = 0.
     mono = np.abs(arr).max(axis=0)
     nz = np.where(mono > 0.008)[0]
     s0 = max(0, int(nz[0]) - int(0.05 * SAMPLE_RATE)) if len(nz) > 0 else 0
-    s1 = min(arr.shape[1], int(nz[-1]) + int(0.09 * SAMPLE_RATE)) if len(nz) > 0 else arr.shape[1]
+    s1 = min(arr.shape[1], int(nz[-1]) + int(0.08 * SAMPLE_RATE)) if len(nz) > 0 else arr.shape[1]
     arr = arr[:, s0:s1]
 
     mono = np.abs(arr).max(axis=0)
@@ -417,8 +417,8 @@ def build_voice_and_subtitles():
         raw_words_per_beat.append(mapped_evs)
 
     lead_in = 0.16
-    inter_gap = 0.34
-    tail_pad = 0.42
+    inter_gap = 0.30
+    tail_pad = 0.40
 
     beat_windows: list[tuple[float, float]] = []
     cursor = lead_in
@@ -521,9 +521,9 @@ def build_triggers(beat_windows: list[tuple[float, float]], beat_words: list[lis
         "rich_drops": word_time(b1, "drops", bw[1][0] + 1.3),
         "rich_18": word_time(b1, "eighteen", bw[1][0] + 1.8),
         "rich_11": word_time(b1, "eleven", bw[1][0] + 3.2),
-        # Beat 2: Kuwait ("sits low too. Nope, it doubles to thirty-six ... migrant")
+        # Beat 2: Kuwait ("should be fine too, right? Nope. It doubles to thirty-six ... migrant")
         "kwt_start": bw[2][0] - 0.08,
-        "kwt_17": word_time(b2, "low", bw[2][0] + 1.6),
+        "kwt_17": word_time(b2, "fine", bw[2][0] + 1.6),
         "kwt_shatter": word_time(b2, "doubles", bw[2][0] + 3.2),
         "kwt_36": word_time(b2, "thirty-six", bw[2][0] + 3.7),
         "kwt_migrant": word_time(b2, "migrant", bw[2][1] - 2.2),
@@ -1036,7 +1036,7 @@ def draw_subtitle_pill(draw: ImageDraw.ImageDraw, t: float, text: str, word_timi
     f_sub = get_font(FONT_BOLD, 29)
     tokens = text.split()
     red_kw = {"lonely", "loneliness", "poorest", "nope", "doubles", "thirty-six", "migrant", "four", "three", "india", "philippines"}
-    gold_kw = {"money", "rich", "kuwait", "families", "family", "ninety", "full", "house"}
+    gold_kw = {"money", "rich", "super-rich", "kuwait", "families", "family", "ninety", "full", "house", "send", "checked"}
     cyan_kw = {"less", "drops", "eighteen", "eleven", "nordics", "least", "vietnam", "six", "alone"}
 
     word_widths = [draw.textbbox((0, 0), w + " ", font=f_sub)[2] for w in tokens]
