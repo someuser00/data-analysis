@@ -39,6 +39,8 @@ Measured via YouTube Data/Analytics APIs, Instagram Graph API, and Facebook Page
      - *Merged twin-dataset duel (`ep07` Grind Paradox):* Ceiling hydraulic press crushing down = annual working hours vs. 24K gold bullion bars stacking up from the floor = hourly output (`PPP $`), so the **open cyan gap between them** physically reveals free time + wealth.
 5. **High-Contrast 3-Color Semantic Discipline:**
    - Cold Reels/Shorts feeds punish dim, moody palettes (`ep06` on FB = `3.5s`). Use deep navy-obsidian (`#070A14`) strictly as background contrast behind **high-luminance neon/metallic focal objects** (e.g., Crimson-Ruby = cost/grind, 24K Gold = wealth/gain, Electric Cyan = free-time/overtake highlight).
+   - **Zero Bright "Inverse Filler" Wallpaper (`ep08` prototype lesson):** Never pad small bars to 100% with bright neutral/cyan windows or blocks — it makes `6%` and `36%` look identical at a glance. Let the primary metric rise cleanly against dark obsidian space so `36%` is visually `6×` taller than `6%`.
+   - **Physical Expectation-Shatter Mechanic:** For paradox/myth-breaker topics, draw the viewer's assumption directly on the chart (`EXP 17%` glass gate / `FAMILY 15%` shield) and physically shatter it into `240 Hz` shards on impact so passive and muted viewers immediately feel the contradiction.
    - Never contradict copy with color (if a legend says `"GOLD BAR"`, render 24K gold, not green).
 
 ---
@@ -47,23 +49,25 @@ Measured via YouTube Data/Analytics APIs, Instagram Graph API, and Facebook Page
 
 1. **Natural Human Cadence (`VOICE_RATE = "+0%"`) — Never Speed Up TTS to Shorten Runtime:**
    - Speeding up `en-US-AndrewNeural` to `+7%` or `+8%` makes dense numbers hard to digest (`ep06` lesson).
-   - Lock `VOICE_RATE = "+0%"` with **`0.50s–0.60s` inter-beat breath pauses** so every number lands clearly.
-   - **How to hit `35–48s` runtime:** Cut UI-explainer meta-talk (*"From the ceiling crushes... from the floor stacks..."* — let visual headers show that in `0.2s`) and trim dead outro tails (`<= 0.5s` pad).
-2. **5th-Grade Readability Rule (Plain Spoken English, `<= 18–20` Words/Sentence):**
+   - Lock `VOICE_RATE = "+0%"` with **`0.30s–0.55s` inter-beat breath pauses** so every number lands clearly.
+   - **Tighten Artificial TTS Dead Air Without Speeding Speech (`ep08` prototype lesson):** Edge TTS often inserts `600–750ms` of digital silence after internal periods/question marks. Cap internal silent runs (`mono <= 0.006`) to **`0.25s–0.28s`** and remap `WordBoundary` timestamps with a sample-exact `np.cumsum(keep)` prefix sum to preserve exact sync at natural `+0%` speaking speed.
+   - **How to hit `35–48s` runtime:** Cut UI-explainer meta-talk (*"From the ceiling crushes... from the floor stacks..."* — let visual headers show that in `0.2s`), use short spoken sentences, and trim dead outro tails (`<= 0.45s` pad).
+2. **Modern Conversational Delivery + 5th-Grade Readability (`<= 12–18` Words/Sentence):**
    - Viral short-form script studies (Jenny Hoyos, 10B+ views crawl) show top-retaining Shorts read at a **5th-grade Flesch-Kincaid level or lower**.
-   - Use direct human verbs (*"Japan now works less than Americans"*, *"earns nine times more"*) instead of chart-mechanic metaphors (*"lifts higher than"*, *"eighty-three-dollar stack"*) or 30-word compound clauses that force viewers to decode while scrolling.
-3. **4-Beat "Curiosity + Foreshadow + But/Meanwhile" Arc:**
-   - **Beat 0 (`0–8s`):** Open loop + foreshadow the twist + concrete anchor stat — while the visual race is *already moving*.
-   - **Beat 1 (`8–16s`):** Primary breakout mover (`South Korea`, `Asia/Africa`, `Solar/Wind`) with crisp verified numbers.
-   - **Beat 2 (`16–25s`):** *"But / Meanwhile"* reversal twist across rival countries (`India` vs. `Japan` vs. `USA`) to create flat retention "shelves".
-   - **Beat 3–4 (`25–42s`):** Present-day payoff + causal thesis + **DM-share / personal-choice hook** before motion stops.
+   - **Break long clauses into short 5–12 word spoken sentences with modern connectors** (*"right?"*, *"Nope."*, *"Not really."*, contractions). Long comma-chained documentary sentences flatten neural TTS pitch and sound robotic; short contrast sentences trigger natural pitch arcs.
+   - Use direct human verbs (*"Japan now works less than Americans"*, *"earns nine times more"*) instead of chart-mechanic metaphors (*"lifts higher than"*, *"eighty-three-dollar stack"*).
+3. **4-Beat "Curiosity + Foreshadow + But/Meanwhile" Arc + Natural DM-Send CTA:**
+   - **Beat 0 (`0–8s`):** Open loop + foreshadow the twist + concrete anchor stat — while the visual race is *already moving*. Give the macro baseline (`POOR -> RICH`) real breathing room instead of skimming past it in `<4s`.
+   - **Beat 1 (`8–16s`):** Primary breakout mover (`South Korea`, `Asia/Africa`, `Solar/Wind`, `Rich/Nordics`) with crisp verified numbers.
+   - **Beat 2 (`16–25s`):** *"But / Meanwhile"* reversal twist across rival countries (`India` vs. `Japan` vs. `USA`, `Kuwait` vs. `India/Philippines`) to create flat retention "shelves".
+   - **Beat 3–4 (`25–48s`):** Present-day payoff + causal thesis + **casual, human DM-send nudge** (*"Go on, send this to someone you haven't checked in on lately."*) paired with a matching muted-viewer banner — avoid stiff Hallmark/corporate CTA commands.
 4. **74%–85% Muted-Viewing Captions Rule (`t = 0.00s` Start, Zero Empty Flashes):**
-   - Over `74%–85%` of Reels/FB feed plays start on mute. Burned-in subtitle pills must display text starting on **Frame `0` (`t = 0.00s`)** (never show an empty subtitle box during `lead_in`), and bridge `0.55s` breath pauses smoothly so captions never blink empty.
+   - Over `74%–85%` of Reels/FB feed plays start on mute. Burned-in subtitle pills must display text starting on **Frame `0` (`t = 0.00s`)** (never show an empty subtitle box during `lead_in`), and bridge breath pauses smoothly so captions never blink empty.
 5. **Zero Late-Video Motion Freeze (`<= 3.5s` Final Hold):**
-   - Never let the data timeline reach its final year `8–10s` early and leave `20%+` of the video visually static while the narrator finishes talking — stretch timeline arrival near the start of the final beat and keep subtle highlight pulses/sparkles alive through the final frame.
-6. **48 kHz Stereo Studio Mix (`fltp` AAC):**
-   - Auto-duck background score smoothly (`~0.28–0.30` in gaps, `~0.10–0.12` under voice).
-   - Synthesize subtle stereo-panned physical micro-SFX synced to real data events (pentatonic gold bar clinks, overtake chimes, pneumatic steam vents) tucked strictly beneath the voiceover, with `25ms` cosine voice fades and `np.tanh` soft-limiting.
+   - Never let the data timeline reach its final year `8–10s` early and leave `20%+` of the video visually static while the narrator finishes talking — stretch timeline arrival near the start of the final beat and keep subtle highlight pulses/sparkles or two-stage column spotlights alive through the final frame.
+6. **48 kHz Stereo Studio Mix (`fltp` AAC) + Anti-Pumping Ducking:**
+   - Auto-duck background score smoothly using a **wide `0.75s` smoothing window** and gentle range (`~0.075–0.10` under voice, `~0.17–0.22` in gaps) so music never "pumps" up mid-sentence during brief breaths.
+   - Synthesize subtle stereo-panned physical micro-SFX synced to real data events (pentatonic gold bar clinks, glass/shield shatter impacts, overtake chimes, pneumatic steam vents) tucked strictly beneath the voiceover, with `25ms` cosine voice fades and `np.tanh` soft-limiting.
 
 ---
 
@@ -72,7 +76,7 @@ Measured via YouTube Data/Analytics APIs, Instagram Graph API, and Facebook Page
 1. **Optimize for `Sends per Reach` (DM Shares) + Watch Time:**
    - Instagram Head Adam Mosseri confirmed the **top 3 ranking signals** are **Average Watch Time** (incl. replays), **Sends per Reach** (DM shares ÷ reach — weighted **heaviest for non-follower/unconnected reach**, far above comments), and **Likes per Reach** (weighted higher for existing followers).
    - YouTube Shorts (Todd Sherman) expands seed audiences based on **Viewed vs. Swiped Away** (`>= 75%` target) + **Average Percentage Viewed** (`>= 70%–80%+`).
-   - **Actionable design rule:** Include relatable country/peer rivalries or human truths that trigger instinctive **"I have to DM this to a friend / coworker"** sharing, plus a clean non-spammy share cue in the caption.
+   - **Actionable design rule:** Include relatable country/peer rivalries or human truths that trigger instinctive **"I have to DM this to a friend / coworker"** sharing, plus a casual spoken + banner share cue and clean caption hook.
 2. **Beat the 3-Second "Skip Rate" Cliff:**
    - Instagram's **Skip Rate** measures `%` swiping away in `0–3s` (`>= 60%` 3-second hold earns `5–10×` reach; Metricool's 2026 study puts average IG Reel watch time at `8.5s`, and Socialinsider puts highest reach in the **`30–60s`** window).
 3. **Curiosity-First Titles + 5-Hashtag Cap + Keyword SEO:**
@@ -89,11 +93,14 @@ Measured via YouTube Data/Analytics APIs, Instagram Graph API, and Facebook Page
 
 ## 5. Engineering & Visual QA Guardrails
 
-1. **`edge-tts` Transient WebSocket Resilience:**
+1. **`edge-tts` WordBoundary Sync & Transient WebSocket Resilience:**
+   - Stream `boundary="WordBoundary"` from `edge-tts` and anchor every visual trigger, shatter impact, SFX hit, and subtitle underline directly to exact spoken word timestamps (normalizing curly apostrophes when matching contractions).
    - Microsoft Edge TTS occasionally drops WebSockets (`ConnectionClosedBeforeAudio`, code `1006`) and leaves a `0-byte` `.mp3` that crashes `PyAV`. Always synthesize to `.tmp.mp3` inside a **5-attempt exponential-backoff retry loop**, check `st_size > 500`, and atomically `.replace(out_mp3)`.
+   - Note on British voices: `en-GB-RyanNeural`, `en-GB-ThomasNeural`, `en-GB-SoniaNeural`, and `en-GB-LibbyNeural` reliably support `WordBoundary` on `edge-tts` (whereas `en-GB-*MultilingualNeural` currently return close code `1007`).
 2. **Font Glyph Safety on Linux Runners (`LiberationSans-Bold`):**
-   - Never use Unicode geometric triangles (`◀`, `▶`, `▲`, `▼`) or emojis in PIL text calls — they render as missing-glyph boxes (`□`) on Ubuntu CI/devboxes. Draw arrows, flags, and icons with crisp `ImageDraw.polygon` / vector primitives.
+   - Never use Unicode geometric triangles (`◀`, `▶`, `▲`, `▼`), `≠`, or emojis in PIL text calls — they render as missing-glyph boxes (`□`) on Ubuntu CI/devboxes. Draw arrows, flags, and icons with crisp `ImageDraw.polygon` / vector primitives.
 3. **Physics Badge Stability:**
    - Anchor floating value badges (`$83/hr`, `4.7B`) strictly to **`landed` / settled bodies**, never to newly spawned mid-air particles, so labels rise smoothly instead of jumping `200px` mid-air.
 4. **Mandatory 4-Keyframe Visual QA:**
-   - Before uploading to Google Drive or publishing, render and visually inspect keyframes at **`t ≈ 0.1s` (Frame-0 motion check)**, **`t ≈ 2–5s` (early progression)**, **mid-video overtake**, and **final hold** to verify zero text collisions and safe-zone compliance (`y < 1850`, right margin clear of Reels icons).
+   - Before uploading to Google Drive or publishing, render and visually inspect keyframes at **`t ≈ 0.1s` (Frame-0 motion check)**, **`t ≈ 2–5s` (early progression)**, **mid-video overtake/shatter**, and **final hold** to verify zero text collisions and safe-zone compliance (`y < 1850`, right margin clear of Reels icons).
+
