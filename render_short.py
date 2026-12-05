@@ -57,6 +57,8 @@ PALETTE = {
     "blue": (59, 130, 246),     # Blue
     "orange": (249, 115, 22),   # Orange
     "purple": (168, 85, 247),   # Purple
+    "cyan": (52, 242, 222),     # Electric cyan (positive low-loneliness / free-time highlight)
+    "soft": (182, 196, 224),     # Soft slate-white connector
     "muted_dark": (40, 52, 74),
 }
 
@@ -1086,11 +1088,29 @@ def render_thumbnail(spec: dict, out_video: Path) -> Path:
     draw_pill(draw, cx0 + 44, cy0 + 46, brand, bg=accent, fg=TEXT_PRIMARY, font=f_mono, pad_x=24, pad_y=12)
     draw.text((cx0 + 44, cy0 + 124), kicker, font=get_font(FONT_MONO, 24), fill=PALETTE["amber"])
 
-    # Giant Hero Stat
-    f_stat = get_font(FONT_BOLD, 210)
-    sb = draw.textbbox((0, 0), hero_stat, font=f_stat)
-    sw = sb[2] - sb[0]
-    draw.text(((WIDTH - sw) // 2, cy0 + 185), hero_stat, font=f_stat, fill=accent)
+    # Giant Hero Stat (supports multi-color `hero_segments` + auto-fits cleanly inside card margins)
+    hero_segments = th.get("hero_segments")
+    stat_text_full = "".join(seg[0] for seg in hero_segments) if hero_segments else hero_stat
+    stat_size = 210
+    max_stat_w = (cx1 - cx0) - 88
+    f_stat = get_font(FONT_BOLD, stat_size)
+    sb = draw.textbbox((0, 0), stat_text_full, font=f_stat)
+    while stat_size > 84 and (sb[2] - sb[0]) > max_stat_w:
+        stat_size -= 6
+        f_stat = get_font(FONT_BOLD, stat_size)
+        sb = draw.textbbox((0, 0), stat_text_full, font=f_stat)
+    sh = sb[3] - sb[1]
+    stat_y = cy0 + 185 + max(0, (190 - sh) // 2)
+    if hero_segments:
+        seg_advs = [draw.textlength(seg[0], font=f_stat) for seg in hero_segments]
+        tot_adv = sum(seg_advs)
+        cur_x = (WIDTH - tot_adv) / 2.0
+        for (seg_txt, seg_col), adv in zip(hero_segments, seg_advs):
+            draw.text((int(round(cur_x)), stat_y), seg_txt, font=f_stat, fill=resolve_color(seg_col))
+            cur_x += adv
+    else:
+        sw = sb[2] - sb[0]
+        draw.text(((WIDTH - sw) // 2, stat_y), hero_stat, font=f_stat, fill=accent)
 
     # Hero Stat Subtitle Pill
     f_hsub = get_font(FONT_BOLD, 34)

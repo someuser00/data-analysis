@@ -1,0 +1,47 @@
+{
+  "slug": "ep08_loneliness_paradox",
+  "custom_script": "experiments/lonely_shatter_paradox.py",
+  "custom_output": "output/exp_lonely_shatter.mp4",
+  "source_footer": "Source: Gallup World Poll (142 Countries) · World Bank PPP GDP · Statistics Finland",
+  "youtube": {
+    "title": "Does Money Cure Loneliness? #shorts",
+    "description": "Loneliness vs. wealth across 142 countries: does having more money or living with a big family actually cure loneliness?\n\nKey verified numbers (Gallup World Poll, World Bank PPP GDP, Statistics Finland & PACI):\n• Poorest Countries (<$5K PPP, 25 nations): 30% felt lonely a lot of the day yesterday\n• Rich Countries (>$40K PPP, 42 nations): Drops to 18% — and just 11% in Finland, where nearly half of all homes (47%) are single-person\n• Kuwait ($47K PPP): Income predicts 18%, yet loneliness doubles to 36% — around 70% of residents are migrant workers far from home\n• Philippines ($10K PPP): Income predicts 24%, yet 1 in 3 (33%) feel lonely despite big family households, with millions separated working abroad\n• Vietnam ($14K PPP): Income predicts 23% — and plunges nearly 4x lower to just 6%, the least lonely country on Earth\n\nLiving alone doesn't make you lonely — feeling disconnected does. Send this to someone you haven't checked in on lately!",
+    "hashtags": ["#Loneliness", "#Psychology", "#Economics", "#DataVisualization", "#Shorts"],
+    "tags": [
+      "Loneliness by Country",
+      "Does Money Cure Loneliness",
+      "Gallup World Poll",
+      "Vietnam Least Lonely Country",
+      "Philippines Loneliness",
+      "Kuwait Migrant Workers",
+      "Finland Living Alone",
+      "World Bank GDP",
+      "Data Visualization",
+      "MovingData",
+      "Shorts"
+    ],
+    "category_id": "27"
+  },
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "GALLUP WORLD POLL · 142 COUNTRIES",
+    "hero_stat": "36% vs 6%",
+    "hero_segments": [
+      ["36%", "neg"],
+      [" vs ", "soft"],
+      ["6%", "cyan"]
+    ],
+    "hero_sub": "SUPER-RICH KUWAIT vs. VIETNAM",
+    "headline": "Does Money Actually Cure Loneliness?",
+    "accent": "neg"
+  },
+  "instagram": {
+    "caption": "Loneliness vs. wealth across 142 countries: does having more money or bigger family homes actually cure loneliness?\n\n• Poorest countries (<$5K): 30% felt lonely yesterday\n• Rich countries (>$40K): Drops to 18% — and 11% in Finland, where 47% of homes are single-person\n• Kuwait ($47K): Expected 18%, doubles to 36% (~70% migrant workers far from home)\n• Philippines ($10K): Expected 24%, hits 33% (1 in 3) despite big families, with millions working abroad\n• Vietnam ($14K): Expected 23% — plunges to just 6%, the least lonely place on Earth\n\nSource: Gallup World Poll · World Bank GDP (PPP) · Statistics Finland\n\nSend this to someone you haven't checked in on lately.",
+    "hashtags": ["#Loneliness", "#Psychology", "#SocialScience", "#DataVisualization", "#GlobalData"]
+  },
+  "facebook": {
+    "title": "Does Money Cure Loneliness?",
+    "caption": "Loneliness vs. wealth across 142 countries: does having more money or bigger family homes actually cure loneliness?\n\n• Poorest countries (<$5K): 30% felt lonely yesterday\n• Rich countries (>$40K): Drops to 18% — and 11% in Finland, where 47% of homes are single-person\n• Kuwait ($47K): Expected 18%, doubles to 36% (~70% migrant workers far from home)\n• Philippines ($10K): Expected 24%, hits 33% (1 in 3) despite big families, with millions working abroad\n• Vietnam ($14K): Expected 23% — plunges to just 6%, the least lonely place on Earth\n\nSource: Gallup World Poll · World Bank GDP (PPP) · Statistics Finland\n\nSend this to someone you haven't checked in on lately.",
+    "hashtags": ["#Loneliness", "#Psychology", "#SocialScience", "#DataVisualization", "#GlobalData"]
+  }
+}

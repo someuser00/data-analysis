@@ -16,8 +16,8 @@ Measured via YouTube Data/Analytics APIs, Instagram Graph API, and Facebook Page
 | `ep03` AI Market Share | Slide deck (`territory_map` + donut) | `56s` | `20` | `33.0s` (`59.4%`) | `12` | `11.9s` | — | Better map metaphor, still hurt by static `title` opener. |
 | `ep04` Renewables > Coal | Gamified `28×30` pixel conquest | `43s` | `22` | **`34.0s` (`79.8%`)** | `11` | `3.4s` | — | Continuous territory takeover gave **#1 YT retention (`79.8%`)**, but 5s static `title` slide + posting `18m` after `ep03` killed IG reach. |
 | **`ep05` Humanity Migration** | **5 full-screen vertical glass physics silos** | `56.3s` | **`130`** | **`40.0s` (`70.4%`)** | **`6,137` (`4,607`)** | **`26.6s` (`47.2%`)** | `270` / `11.5s` | **Breakout winner (`56` IG likes, `9` saves, `2` shares).** Single full-screen arena + bright `0:00` pouring + `0.2s` continent rivalry. |
-| `ep06` Life Train Cabin | Dark 3D train cabin + bottom manifest | `41.0s` | `119` | *(processing)* | `136` (`112`) | `11.3s` (`27.6%`) | `142` / `3.5s` | Clean curiosity title + `6:24 PM IST` slot won initial YT seed, **but** dark low-contrast palette + split top/bottom panels + `+7%` rushed voice capped IG/FB hold (`0` likes/shares). |
-| **`ep07` Grind Paradox** *(at `6h`)* | **5 full-screen shafts: Press vs. 106 Gold Bars** | `39.3s` | **`252` (`#1`!)** | *(processing)* | **`1,537` (`1,248`)** | **`19.5s` (`49.6%`!)** | `44` / `5.4s` (`1` like) | **`#1` All-Time YouTube Short in 6h (`252` views, `5` likes — `1.94×` `ep05`!)** + **highest IG `%` watched yet (`49.6%`, rising as reach grew `6.7×` to `1,248`)** + `8` IG likes, `2` DM shares, and first-ever FB like. |
+| `ep06` Life Train Cabin | Dark 3D train cabin + bottom manifest | `41.0s` | `130` | *(processing)* | `136` (`112`) | `11.3s` (`27.6%`) | `142` / `3.5s` | Clean curiosity title + `6:24 PM IST` slot won initial YT seed, **but** dark low-contrast palette + split top/bottom panels + `+7%` rushed voice capped IG/FB hold (`0` likes/shares). |
+| **`ep07` Grind Paradox** *(at `~28h` YT / `6h` IG)* | **5 full-screen shafts: Press vs. 106 Gold Bars** | `39.3s` | **`357` (`#1`!)** | *(processing)* | **`1,537` (`1,248`)** | **`19.5s` (`49.6%`!)** | `44` / `5.4s` (`1` like) | **`#1` All-Time YouTube Short (`357` views, `5` likes — `2.75×` `ep05` and still climbing!)** + **highest IG `%` watched yet (`49.6%`)** + `8` IG likes, `2` DM shares, and first-ever FB like. |
 
 ---
 
@@ -26,7 +26,7 @@ Measured via YouTube Data/Analytics APIs, Instagram Graph API, and Facebook Page
 1. **Motion Must Already Be Underway at Frame `0:00` (Zero Opening Freeze):**
    - **Never** open with a static `title` slide (`ep01`–`ep04` lost IG viewers at `3.4s–6.5s`).
    - **Never** hold the starting year (`1980`, `1950`, `Age 15`) visually frozen for `10–15s` while introducing the topic.
-   - Pre-seed Frame 0 with mid-air/active particles or ingots, finish any opening slam within `<= 0.45s`, and **advance the data timeline continuously starting at `t <= 0.50s`**.
+   - Pre-seed Frame 0 with mid-air/active particles or ingots, finish any opening slam within `<= 0.45s`, and **advance the data timeline continuously starting at `t <= 0.50s`**. Never leave 4–5 columns as blank `"?"` placeholders for the first `8s` — sweep up a translucent holographic "expected" skyline across all columns in `0.0–0.5s` so 100% of the arena is alive inside the 3-second skip window (`ep08` fix).
 2. **One Full-Screen Visual Arena — Zero Split Dashboards:**
    - Give the viewer **one** unified physical machine (`~1,250–1,350px` tall) instead of stacking a top chart above a bottom scatter plot or split-flap manifest (`ep05` single arena = `26.6s` IG watch vs. `ep06` cabin + manifest = `11.3s` IG / `3.5s` FB).
    - Keep simultaneous live numbers on screen `<= 10` (e.g., 5 columns × 2 values) with active spotlighting on the country/category currently narrated.
@@ -40,7 +40,7 @@ Measured via YouTube Data/Analytics APIs, Instagram Graph API, and Facebook Page
 5. **High-Contrast 3-Color Semantic Discipline:**
    - Cold Reels/Shorts feeds punish dim, moody palettes (`ep06` on FB = `3.5s`). Use deep navy-obsidian (`#070A14`) strictly as background contrast behind **high-luminance neon/metallic focal objects** (e.g., Crimson-Ruby = cost/grind, 24K Gold = wealth/gain, Electric Cyan = free-time/overtake highlight).
    - **Zero Bright "Inverse Filler" Wallpaper (`ep08` prototype lesson):** Never pad small bars to 100% with bright neutral/cyan windows or blocks — it makes `6%` and `36%` look identical at a glance. Let the primary metric rise cleanly against dark obsidian space so `36%` is visually `6×` taller than `6%`.
-   - **Physical Expectation-Shatter Mechanic:** For paradox/myth-breaker topics, draw the viewer's assumption directly on the chart (`EXP 17%` glass gate / `FAMILY 15%` shield) and physically shatter it into `240 Hz` shards on impact so passive and muted viewers immediately feel the contradiction.
+   - **Physical Expectation-Shatter Mechanic:** For paradox/myth-breaker topics, draw a **data-derived** expectation directly on the chart (`EXP 18%` / `EXP 24%` from log-GDP fit — never invent arbitrary thresholds) with a **phone-legible `>= 23px` Bold solid pill cleanly ABOVE the gate line** (never crossed by dashes), and physically shatter it into `240 Hz` shards on impact.
    - Never contradict copy with color (if a legend says `"GOLD BAR"`, render 24K gold, not green).
 
 ---
@@ -96,11 +96,13 @@ Measured via YouTube Data/Analytics APIs, Instagram Graph API, and Facebook Page
 1. **`edge-tts` WordBoundary Sync & Transient WebSocket Resilience:**
    - Stream `boundary="WordBoundary"` from `edge-tts` and anchor every visual trigger, shatter impact, SFX hit, and subtitle underline directly to exact spoken word timestamps (normalizing curly apostrophes when matching contractions).
    - Microsoft Edge TTS occasionally drops WebSockets (`ConnectionClosedBeforeAudio`, code `1006`) and leaves a `0-byte` `.mp3` that crashes `PyAV`. Always synthesize to `.tmp.mp3` inside a **5-attempt exponential-backoff retry loop**, check `st_size > 500`, and atomically `.replace(out_mp3)`.
-   - Note on British voices: `en-GB-RyanNeural`, `en-GB-ThomasNeural`, `en-GB-SoniaNeural`, and `en-GB-LibbyNeural` reliably support `WordBoundary` on `edge-tts` (whereas `en-GB-*MultilingualNeural` currently return close code `1007`).
+   - Note on `WordBoundary` voices: Both our baseline `en-US-AndrewNeural` (keep voice constant when testing new visual mechanics so experiments stay unconfounded!) and UK voices (`en-GB-RyanNeural`, `en-GB-ThomasNeural`, `en-GB-SoniaNeural`, `en-GB-LibbyNeural`) reliably support `WordBoundary` on `edge-tts` (whereas `en-GB-*MultilingualNeural` currently return close code `1007`).
 2. **Font Glyph Safety on Linux Runners (`LiberationSans-Bold`):**
    - Never use Unicode geometric triangles (`◀`, `▶`, `▲`, `▼`), `≠`, or emojis in PIL text calls — they render as missing-glyph boxes (`□`) on Ubuntu CI/devboxes. Draw arrows, flags, and icons with crisp `ImageDraw.polygon` / vector primitives.
 3. **Physics Badge Stability:**
-   - Anchor floating value badges (`$83/hr`, `4.7B`) strictly to **`landed` / settled bodies**, never to newly spawned mid-air particles, so labels rise smoothly instead of jumping `200px` mid-air.
-4. **Mandatory 4-Keyframe Visual QA:**
-   - Before uploading to Google Drive or publishing, render and visually inspect keyframes at **`t ≈ 0.1s` (Frame-0 motion check)**, **`t ≈ 2–5s` (early progression)**, **mid-video overtake/shatter**, and **final hold** to verify zero text collisions and safe-zone compliance (`y < 1850`, right margin clear of Reels icons).
+   - Anchor floating value badges (`$83/hr`, `4.7B`, `36%`) strictly to **`landed` / settled bodies**, never to newly spawned mid-air particles, so labels rise smoothly instead of jumping `200px` mid-air.
+4. **Right-Rail & Bottom UI Safe-Zone Guardrail (`ep08` fix):**
+   - Never place a low-altitude hero payoff (like Vietnam's `6%`) in the rightmost column (`x > 920, y = 1020..1720`), where Reels/Shorts/TikTok Like/Comment/Share buttons cover it. Place hero payoffs in **center columns (`cx ≈ 340–740`)** and keep `VAULT_B <= 1710` / footers `< 1750`.
+5. **Mandatory 4-Keyframe Visual QA:**
+   - Before uploading to Google Drive or publishing, render and visually inspect keyframes at **`t ≈ 0.1s` (Frame-0 motion + full skyline check)**, **`t ≈ 2–5s` (early progression)**, **mid-video overtake/shatter**, and **payoff/final hold** to verify zero text collisions, `>= 22px` gate legibility, fact-checked numbers against raw CSVs, and safe-zone compliance.
 
