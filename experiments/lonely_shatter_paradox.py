@@ -159,21 +159,21 @@ COLS = [
 ]
 
 NARRATION_BEATS = [
-    "Can money buy company? In the world's poorest nations, nearly one in three adults felt lonely yesterday.",
-    "In wealthy nations, loneliness falls almost in half, and down to eleven percent in the Nordics, where nearly half live alone.",
-    "So wealthy Kuwait ought to look just as calm. Instead, loneliness doubles to thirty-six percent, perhaps because most residents are migrant workers far from home.",
-    "Surely big families help? Almost everyone there lives with family, yet a quarter of Indians, and a third of Filipinos, still feel lonely. How can a full house feel so alone?",
-    "And the least lonely place on Earth isn't wealthy at all. It's Vietnam, dropping to just six percent.",
-    "Send this to someone far from home, and ask how they're really doing.",
+    "More money means less loneliness, right? At first, yeah. In the poorest countries, almost one in three people felt lonely yesterday.",
+    "In rich countries, it drops to eighteen percent, and just eleven in the Nordics, where nearly half live on their own.",
+    "So you'd think rich Kuwait sits low too. Nope, it doubles to thirty-six percent, probably because most people there are migrant workers, miles from home.",
+    "Okay, big families must fix it, right? Even with ninety percent living with family, one in four in India, and one in three in the Philippines, still feel lonely.",
+    "And here's the wild part: the least lonely country on Earth isn't rich at all. It's Vietnam, at just six percent.",
+    "So yeah, living alone doesn't make you lonely. Feeling on your own in a full house does.",
 ]
 
 MILESTONES = [
-    ("142 COUNTRIES · POOREST NATIONS: 30% FELT LONELY", CRIMSON_HI),
-    ("WEALTHY NATIONS: 18% · NORDICS JUST 11% (44% SOLO)", CYAN_CONN),
+    ("142 COUNTRIES · POOREST PLACES: 30% FELT LONELY", CRIMSON_HI),
+    ("RICH COUNTRIES: 18% · NORDICS JUST 11% (44% SOLO)", CYAN_CONN),
     ("KUWAIT ($47K): EXPECTED 17% — DOUBLES TO 36%", CRIMSON_HI),
     ("90%+ LIVE WITH FAMILY — YET INDIA 25%, PHILIPPINES 33%", GOLD_HI),
     ("VIETNAM ($14K): EXPECTED 23% — DROPS TO JUST 6%", CYAN_CONN),
-    ("SEND THIS TO SOMEONE LIVING FAR FROM HOME", GOLD_HI),
+    ("SOLO ISN'T LONELY — FEELING ALONE IN A FULL HOUSE IS", GOLD_HI),
 ]
 
 
@@ -343,7 +343,7 @@ async def _tts_save_with_words(text: str, out_mp3: Path, out_json: Path) -> None
             await asyncio.sleep(1.2 * (attempt + 1))
 
 
-def decode_audio_48k_stereo(path: Path) -> tuple[np.ndarray, float]:
+def decode_audio_48k_stereo(path: Path, evs: list[dict], max_pause_s: float = 0.28) -> tuple[np.ndarray, list[dict]]:
     container = av.open(str(path))
     resampler = av.AudioResampler(format="fltp", layout="stereo", rate=SAMPLE_RATE)
     chunks: list[np.ndarray] = []
@@ -354,28 +354,55 @@ def decode_audio_48k_stereo(path: Path) -> tuple[np.ndarray, float]:
         chunks.append(rf.to_ndarray())
     container.close()
     if not chunks:
-        return np.zeros((2, 0), dtype=np.float32), 0.0
+        return np.zeros((2, 0), dtype=np.float32), []
     arr = np.concatenate(chunks, axis=1).astype(np.float32)
     mono = np.abs(arr).max(axis=0)
     nz = np.where(mono > 0.008)[0]
-    lead_trim_s = 0.0
-    if len(nz) > 0:
-        s0 = max(0, int(nz[0]) - int(0.08 * SAMPLE_RATE))
-        s1 = min(arr.shape[1], int(nz[-1]) + int(0.12 * SAMPLE_RATE))
-        lead_trim_s = s0 / SAMPLE_RATE
-        arr = arr[:, s0:s1]
+    s0 = max(0, int(nz[0]) - int(0.05 * SAMPLE_RATE)) if len(nz) > 0 else 0
+    s1 = min(arr.shape[1], int(nz[-1]) + int(0.09 * SAMPLE_RATE)) if len(nz) > 0 else arr.shape[1]
+    arr = arr[:, s0:s1]
+
+    mono = np.abs(arr).max(axis=0)
+    is_sil = mono <= 0.006
+    max_len = int(max_pause_s * SAMPLE_RATE)
+    keep = np.ones(arr.shape[1], dtype=bool)
+    i, n = 0, len(is_sil)
+    while i < n:
+        if is_sil[i]:
+            j = i
+            while j < n and is_sil[j]:
+                j += 1
+            if (j - i) > max_len:
+                half = max_len // 2
+                keep[i + half : j - (max_len - half)] = False
+            i = j
+        else:
+            i += 1
+
+    prefix = np.concatenate([[0], np.cumsum(keep)])
+
+    def map_t(t_raw: float) -> float:
+        idx = max(0, min(len(keep), int(round(t_raw * SAMPLE_RATE)) - s0))
+        return float(prefix[idx]) / SAMPLE_RATE
+
+    remapped_evs: list[dict] = []
+    for ev in evs:
+        ws = map_t(ev["offset_s"])
+        we = max(ws + 0.05, map_t(ev["offset_s"] + ev["dur_s"]))
+        remapped_evs.append({"offset_s": ws, "dur_s": we - ws, "text": ev["text"]})
+
+    arr = arr[:, keep]
     fade_n = min(int(0.025 * SAMPLE_RATE), arr.shape[1] // 4)
     if fade_n > 1:
         fade = 0.5 - 0.5 * np.cos(np.linspace(0.0, math.pi, fade_n, dtype=np.float32))
         arr[:, :fade_n] *= fade
         arr[:, -fade_n:] *= fade[::-1]
-    return arr, lead_trim_s
+    return arr, remapped_evs
 
 
 def build_voice_and_subtitles():
     TTS_CACHE.mkdir(parents=True, exist_ok=True)
     clips: list[np.ndarray] = []
-    lead_trims: list[float] = []
     raw_words_per_beat: list[list[dict]] = []
 
     for idx, txt in enumerate(NARRATION_BEATS):
@@ -384,14 +411,14 @@ def build_voice_and_subtitles():
         json_path = TTS_CACHE / f"sbeat_{idx}_{h}.json"
         if not (mp3_path.exists() and mp3_path.stat().st_size > 500 and json_path.exists()):
             asyncio.run(_tts_save_with_words(txt, mp3_path, json_path))
-        arr, trim_s = decode_audio_48k_stereo(mp3_path)
+        raw_evs = json.loads(json_path.read_text(encoding="utf-8"))
+        arr, mapped_evs = decode_audio_48k_stereo(mp3_path, raw_evs)
         clips.append(arr)
-        lead_trims.append(trim_s)
-        raw_words_per_beat.append(json.loads(json_path.read_text(encoding="utf-8")))
+        raw_words_per_beat.append(mapped_evs)
 
-    lead_in = 0.18
-    inter_gap = 0.40
-    tail_pad = 0.45
+    lead_in = 0.16
+    inter_gap = 0.34
+    tail_pad = 0.42
 
     beat_windows: list[tuple[float, float]] = []
     cursor = lead_in
@@ -406,8 +433,8 @@ def build_voice_and_subtitles():
     beat_words: list[list[dict]] = []
     subtitles: list[tuple[float, float, str, list[dict]]] = []
 
-    for b_idx, ((t0, t1), clip, txt, trim_s, evs) in enumerate(
-        zip(beat_windows, clips, NARRATION_BEATS, lead_trims, raw_words_per_beat)
+    for b_idx, ((t0, t1), clip, txt, evs) in enumerate(
+        zip(beat_windows, clips, NARRATION_BEATS, raw_words_per_beat)
     ):
         i0 = int(round(t0 * SAMPLE_RATE))
         i1 = min(total_samples, i0 + clip.shape[1])
@@ -415,8 +442,8 @@ def build_voice_and_subtitles():
 
         abs_words: list[dict] = []
         for ev in evs:
-            ws = max(0.0, t0 + ev["offset_s"] - trim_s)
-            we = max(ws + 0.05, t0 + ev["offset_s"] + ev["dur_s"] - trim_s)
+            ws = max(0.0, t0 + ev["offset_s"])
+            we = max(ws + 0.05, t0 + ev["offset_s"] + ev["dur_s"])
             abs_words.append({"t0": ws, "t1": we, "text": ev["text"]})
         beat_words.append(abs_words)
 
@@ -426,14 +453,14 @@ def build_voice_and_subtitles():
         mapped: list[tuple[str, float, float]] = []
         ei = 0
         for tok in raw_tokens:
-            clean_tok = tok.lower().strip(".,:—?!-")
+            clean_tok = tok.lower().replace("’", "'").strip(".,:—?!-")
             matched = False
             for j in range(ei, len(abs_words)):
-                ev_txt = abs_words[j]["text"].lower()
+                ev_txt = abs_words[j]["text"].lower().replace("’", "'")
                 if clean_tok and (clean_tok in ev_txt or ev_txt in clean_tok):
                     mapped.append((tok, abs_words[j]["t0"], abs_words[j]["t1"]))
                     # Advance event cursor unless this event holds multiple tokens (like "17 percent")
-                    if len(ev_txt.split()) == 1 or tok.lower().strip(".,") == ev_txt.split()[-1].strip(".,"):
+                    if len(ev_txt.split()) == 1 or tok.lower().replace("’", "'").strip(".,") == ev_txt.split()[-1].strip(".,"):
                         ei = j + 1
                     matched = True
                     break
@@ -487,30 +514,33 @@ def build_triggers(beat_windows: list[tuple[float, float]], beat_words: list[lis
     bw = beat_windows
     b0, b1, b2, b3, b4, b5 = beat_words
     tr = {
-        # Beat 0: Poor ("nearly one in three")
-        "poor_30": word_time(b0, "three", bw[0][1] - 1.2),
-        # Beat 1: Rich + Nordics ("wealthy nations ... falls almost in half ... eleven")
-        "rich_twenty": word_time(b1, "nations", bw[1][0] + 0.9),
-        "rich_drops": word_time(b1, "falls", bw[1][0] + 1.8),
-        "rich_18": word_time(b1, "half", bw[1][0] + 2.7),
-        "rich_11": word_time(b1, "eleven", bw[1][0] + 4.0),
-        # Beat 2: Kuwait ("ought to look just as calm. Instead, loneliness doubles to thirty-six ... migrant")
+        # Beat 0: Poor ("almost one in three")
+        "poor_30": word_time(b0, "three", bw[0][1] - 1.8),
+        # Beat 1: Rich + Nordics ("rich countries, it drops to eighteen percent, and just eleven in the Nordics")
+        "rich_twenty": word_time(b1, "countries", bw[1][0] + 0.6),
+        "rich_drops": word_time(b1, "drops", bw[1][0] + 1.3),
+        "rich_18": word_time(b1, "eighteen", bw[1][0] + 1.8),
+        "rich_11": word_time(b1, "eleven", bw[1][0] + 3.2),
+        # Beat 2: Kuwait ("sits low too. Nope, it doubles to thirty-six ... migrant")
         "kwt_start": bw[2][0] - 0.08,
-        "kwt_17": word_time(b2, "calm", bw[2][0] + 1.9),
-        "kwt_shatter": word_time(b2, "doubles", bw[2][0] + 4.5),
-        "kwt_36": word_time(b2, "thirty-six", bw[2][0] + 5.1),
-        "kwt_migrant": word_time(b2, "migrant", bw[2][1] - 1.5),
-        # Beat 3: Family Shield ("lives with family, yet a quarter of Indians, and a third of Filipinos ... full")
-        "fam_start": bw[3][0] + 0.15,
-        "fam_90": word_time(b3, "family", bw[3][0] + 3.6),
-        "ind_smash": word_time(b3, "quarter", bw[3][0] + 4.8),
-        "phl_smash": word_time(b3, "third", bw[3][0] + 6.4),
-        "fam_why": word_time(b3, "full", bw[3][1] - 1.4),
-        # Beat 4: Vietnam ("isn't wealthy ... dropping to just six percent")
+        "kwt_17": word_time(b2, "low", bw[2][0] + 1.6),
+        "kwt_shatter": word_time(b2, "doubles", bw[2][0] + 3.2),
+        "kwt_36": word_time(b2, "thirty-six", bw[2][0] + 3.7),
+        "kwt_migrant": word_time(b2, "migrant", bw[2][1] - 2.2),
+        # Beat 3: Family Shield ("living with family, one in four in India, and one in three in the Philippines")
+        "fam_start": bw[3][0] + 0.12,
+        "fam_90": word_time(b3, "family", bw[3][0] + 4.3),
+        "ind_smash": word_time(b3, "four", bw[3][0] + 5.5),
+        "phl_smash": word_time(b3, "three", bw[3][0] + 7.0),
+        "fam_why": word_time(b3, "Philippines", bw[3][0] + 7.5),
+        # Beat 4: Vietnam ("isn't rich at all. It's Vietnam, at just six percent")
         "vnm_start": bw[4][0] - 0.06,
-        "vnm_23": word_time(b4, "wealthy", bw[4][0] + 2.0),
-        "vnm_drop": word_time(b4, "dropping", bw[4][0] + 4.6),
-        "vnm_6": word_time(b4, "six", bw[4][0] + 5.4),
+        "vnm_23": word_time(b4, "rich", bw[4][0] + 3.2),
+        "vnm_drop": word_time(b4, "Vietnam", bw[4][0] + 4.4),
+        "vnm_6": word_time(b4, "six", bw[4][0] + 5.6),
+        # Beat 5: Organic two-stage ending ("living alone ... Feeling on your own in a full house does")
+        "end_alone": word_time(b5, "alone", bw[5][0] + 0.9),
+        "end_full": word_time(b5, "Feeling", bw[5][0] + 2.5),
         # Beat windows
         "bw": bw,
     }
@@ -525,13 +555,14 @@ def col_pct_and_state(t: float, tr: dict) -> dict[str, dict]:
     """Compute exact continuous percentage height & gate states per column at time t."""
     bw = tr["bw"]
     st: dict[str, dict] = {}
+    end_full_flash = 0.35 * clamp(1.0 - abs(t - tr["end_full"]) / 0.40) if t >= tr["end_full"] - 0.1 else 0.0
 
     # 0. POOR: already surging at 15% on Frame 0 (t=0.00s) -> locks 30% on "30"
     u0 = ease_out_cubic(t / max(0.25, tr["poor_30"]))
     p0 = 15.0 + 15.0 * u0
     st["poor"] = {"visible": True, "pct": p0, "gate": None, "shattered": False, "tag_on": t >= tr["poor_30"], "flash": clamp(1.0 - abs(t - tr["poor_30"]) / 0.35)}
 
-    # 1. RICH: appears when beat 1 opens at 30% poor ref, compresses DOWN to 18% between "drops" and "18"
+    # 1. RICH: appears when beat 1 opens at 30% poor ref, compresses DOWN to 18% smoothly across "drops to eighteen percent"
     if t < bw[1][0] - 0.15:
         st["rich"] = {"visible": False, "pct": 0.0, "gate": None, "shattered": False, "tag_on": False, "nordic": False, "flash": 0.0}
     else:
@@ -539,7 +570,7 @@ def col_pct_and_state(t: float, tr: dict) -> dict[str, dict]:
         if t < tr["rich_drops"]:
             p1 = 30.0 * fade_in
         else:
-            u_d = ease_in_out_cubic((t - tr["rich_drops"]) / max(0.20, tr["rich_18"] - tr["rich_drops"]))
+            u_d = ease_in_out_cubic((t - tr["rich_drops"]) / max(0.35, (tr["rich_18"] + 0.35) - tr["rich_drops"]))
             p1 = 30.0 - 12.0 * u_d
         st["rich"] = {
             "visible": True,
@@ -572,10 +603,10 @@ def col_pct_and_state(t: float, tr: dict) -> dict[str, dict]:
             "shattered": shat,
             "shat_age": max(0.0, t - tr["kwt_shatter"]),
             "tag_on": t >= tr["kwt_migrant"],
-            "flash": clamp(1.0 - abs(t - tr["kwt_36"]) / 0.40) if shat else 0.0,
+            "flash": max(clamp(1.0 - abs(t - tr["kwt_36"]) / 0.40) if shat else 0.0, end_full_flash),
         }
 
-    # 3. INDIA: Family Shield locks at 15%; bar pauses at 15%, SMASHES on "25" -> 25%
+    # 3. INDIA: Family Shield locks at 15%; bar pauses at 15%, SMASHES on "four" -> 25%
     if t < tr["fam_start"]:
         st["india"] = {"visible": False, "pct": 0.0, "gate": None, "shattered": False, "tag_on": False, "flash": 0.0}
     else:
@@ -595,10 +626,10 @@ def col_pct_and_state(t: float, tr: dict) -> dict[str, dict]:
             "shattered": shat,
             "shat_age": max(0.0, t - tr["ind_smash"]),
             "tag_on": t >= tr["ind_smash"] + 0.25,
-            "flash": clamp(1.0 - abs(t - (tr["ind_smash"] + 0.2)) / 0.38) if shat else 0.0,
+            "flash": max(clamp(1.0 - abs(t - (tr["ind_smash"] + 0.2)) / 0.38) if shat else 0.0, end_full_flash),
         }
 
-    # 4. PHILIPPINES: Shares Family Shield at 15%; pauses at 15%, SMASHES on "33" -> 33%
+    # 4. PHILIPPINES: Shares Family Shield at 15%; pauses at 15%, SMASHES on "three" -> 33%
     if t < tr["fam_start"]:
         st["philippines"] = {"visible": False, "pct": 0.0, "gate": None, "shattered": False, "tag_on": False, "flash": 0.0}
     else:
@@ -618,7 +649,7 @@ def col_pct_and_state(t: float, tr: dict) -> dict[str, dict]:
             "shattered": shat,
             "shat_age": max(0.0, t - tr["phl_smash"]),
             "tag_on": t >= max(tr["phl_smash"] + 0.25, tr["fam_why"]),
-            "flash": clamp(1.0 - abs(t - (tr["phl_smash"] + 0.2)) / 0.40) if shat else 0.0,
+            "flash": max(clamp(1.0 - abs(t - (tr["phl_smash"] + 0.2)) / 0.40) if shat else 0.0, end_full_flash),
         }
 
     # 5. VIETNAM: EXP 23% gate locks; bar climbs to 23% on "23", then PLUNGES on "drops" -> 6% by "6"
@@ -772,6 +803,19 @@ def simulate_physics(total_frames: int, tr: dict):
                 "life": 0.55,
                 "max_life": 0.55,
                 "kind": "cyan" if fi % 6 == 0 else "gold",
+            })
+        if t >= tr["end_full"] and fi % 4 == 0:
+            ci_f = 3 if (fi % 8 == 0) else 4
+            k_f = "india" if ci_f == 3 else "philippines"
+            cx_f = 0.5 * sum(col_x(ci_f))
+            sparks.append({
+                "x": cx_f + np.random.uniform(-46, 46),
+                "y": y_of_pct(col_st[k_f]["pct"]) - 4,
+                "vx": np.random.uniform(-24, 24),
+                "vy": np.random.uniform(-120, -55),
+                "life": 0.50,
+                "max_life": 0.50,
+                "kind": "gold" if ci_f == 3 else "crimson",
             })
 
         # Sub-step physics at 240 Hz
@@ -991,9 +1035,9 @@ def draw_subtitle_pill(draw: ImageDraw.ImageDraw, t: float, text: str, word_timi
     draw_rrect(draw, box, r=18, fill=(15, 22, 42), outline=(54, 74, 118), width=2)
     f_sub = get_font(FONT_BOLD, 29)
     tokens = text.split()
-    red_kw = {"lonely", "poorest", "doubles", "thirty-six", "migrant", "quarter", "third", "indians", "filipinos", "alone"}
-    gold_kw = {"money", "wealthy", "kuwait", "families", "family", "full", "house", "home", "send", "doing"}
-    cyan_kw = {"company", "falls", "half", "eleven", "nordics", "least", "vietnam", "dropping", "six"}
+    red_kw = {"lonely", "loneliness", "poorest", "nope", "doubles", "thirty-six", "migrant", "four", "three", "india", "philippines"}
+    gold_kw = {"money", "rich", "kuwait", "families", "family", "ninety", "full", "house"}
+    cyan_kw = {"less", "drops", "eighteen", "eleven", "nordics", "least", "vietnam", "six", "alone"}
 
     word_widths = [draw.textbbox((0, 0), w + " ", font=f_sub)[2] for w in tokens]
     space_trim = draw.textbbox((0, 0), " ", font=f_sub)[2]
@@ -1007,7 +1051,7 @@ def draw_subtitle_pill(draw: ImageDraw.ImageDraw, t: float, text: str, word_timi
     cx = (WIDTH - total_w) // 2
     cy = 214 if f_sub.size >= 28 else 217
     for idx, (w, ww) in enumerate(zip(tokens, word_widths)):
-        clean_w = w.lower().strip(".,:—?!")
+        clean_w = w.lower().replace("’", "'").strip(".,:—?!")
         if clean_w in red_kw:
             col = CRIMSON_HI
         elif clean_w in gold_kw:
@@ -1033,7 +1077,7 @@ def active_beat_index(t: float, bw: list[tuple[float, float]]) -> int:
     return 0
 
 
-def spotlight_set(beat_idx: int) -> set[str]:
+def spotlight_set(beat_idx: int, t: float, tr: dict) -> set[str]:
     if beat_idx == 0:
         return {"poor"}
     if beat_idx == 1:
@@ -1044,7 +1088,9 @@ def spotlight_set(beat_idx: int) -> set[str]:
         return {"india", "philippines"}
     if beat_idx == 4:
         return {"vietnam"}
-    return {"kuwait", "india", "philippines", "vietnam"}
+    if t < tr["end_full"]:
+        return {"rich", "vietnam"}
+    return {"kuwait", "india", "philippines"}
 
 
 def draw_dashed_h(draw: ImageDraw.ImageDraw, x0: int, x1: int, y: int, col, width: int = 2, dash: int = 8, gap: int = 6):
@@ -1069,7 +1115,7 @@ def render_frame(
 
     bw = tr["bw"]
     b_idx = active_beat_index(t, bw)
-    spots = spotlight_set(b_idx)
+    spots = spotlight_set(b_idx, t, tr)
     col_st = col_pct_and_state(t, tr)
 
     # Dynamic Beat Banner (y = 126..182)
