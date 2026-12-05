@@ -35,7 +35,7 @@ from PIL import Image, ImageDraw, ImageFont
 WIDTH, HEIGHT = 1080, 1920
 FPS = 30
 SAMPLE_RATE = 48000
-VOICE = "en-US-AndrewNeural"
+VOICE = "en-GB-RyanNeural"
 VOICE_RATE = "+0%"
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -118,7 +118,7 @@ COLS = [
         "gold_bars": 10,
         "accent": CRIMSON_HI,
         "gate_lbl": "EXP 17%",
-        "tag": ("2.1x EXP!", "MIGRANT?"),
+        "tag": ("2.1x EXP", "MIGRANTS?"),
     },
     {
         "key": "india",
@@ -130,7 +130,7 @@ COLS = [
         "gold_bars": 2,
         "accent": (255, 158, 64),
         "gate_lbl": "FAMILY 15%",
-        "tag": ("1 IN 4!", "WHY?"),
+        "tag": ("1 IN 4", "FULL HOME?"),
     },
     {
         "key": "philippines",
@@ -142,7 +142,7 @@ COLS = [
         "gold_bars": 2,
         "accent": CRIMSON_HI,
         "gate_lbl": "FAMILY 15%",
-        "tag": ("1 IN 3!", "WHY?"),
+        "tag": ("1 IN 3", "FULL HOME?"),
     },
     {
         "key": "vietnam",
@@ -154,26 +154,26 @@ COLS = [
         "gold_bars": 3,
         "accent": CYAN_CONN,
         "gate_lbl": "EXP 23%",
-        "tag": ("-4x vs EXP", "#1 LEAST!"),
+        "tag": ("4x LOWER", "#1 LEAST"),
     },
 ]
 
 NARRATION_BEATS = [
-    "Does money cure loneliness? In the poorest countries, 30 percent of adults felt lonely yesterday.",
-    "In rich countries, wealth jumps twenty times, and loneliness drops to 18 — just 11 in Nordic nations, where nearly half live alone.",
-    "So rich Kuwait should sit near 17, right? Instead, it doubles to 36 — worse than poor nations! Migrant workers far from home?",
-    "Then big families must protect you? Over 90 percent live with family, yet India hits 25, and the Philippines hits 33. Why?",
-    "Meanwhile, middle-income Vietnam should sit near 23 — yet drops to just 6 percent, the least lonely country on Earth.",
-    "Send this to someone far from home — what actually keeps us connected?",
+    "Can money buy company? In the world's poorest nations, nearly one in three adults felt lonely yesterday.",
+    "In wealthy nations, loneliness falls almost in half, and down to eleven percent in the Nordics, where nearly half live alone.",
+    "So wealthy Kuwait ought to look just as calm. Instead, loneliness doubles to thirty-six percent, perhaps because most residents are migrant workers far from home.",
+    "Surely big families help? Almost everyone there lives with family, yet a quarter of Indians, and a third of Filipinos, still feel lonely. How can a full house feel so alone?",
+    "And the least lonely place on Earth isn't wealthy at all. It's Vietnam, dropping to just six percent.",
+    "Send this to someone far from home, and ask how they're really doing.",
 ]
 
 MILESTONES = [
     ("142 COUNTRIES · POOREST NATIONS: 30% FELT LONELY", CRIMSON_HI),
-    ("WEALTH RULE: 20x RICHER = 18% LONELY (NORDICS 11%!)", CYAN_CONN),
-    ("SHATTER #1 · RICH KUWAIT EXPECTED 17% — HITS 36%!", CRIMSON_HI),
-    ("SHATTER #2 · 90%+ LIVE WITH FAMILY — YET 25% & 33%!", GOLD_HI),
-    ("REVERSE SHATTER · VIETNAM EXPECTED 23%, DROPS TO 6%!", CYAN_CONN),
-    ("SEND THIS TO SOMEONE FAR FROM HOME · WHO DO YOU MISS?", GOLD_HI),
+    ("WEALTHY NATIONS: 18% · NORDICS JUST 11% (44% SOLO)", CYAN_CONN),
+    ("KUWAIT ($47K): EXPECTED 17% — DOUBLES TO 36%", CRIMSON_HI),
+    ("90%+ LIVE WITH FAMILY — YET INDIA 25%, PHILIPPINES 33%", GOLD_HI),
+    ("VIETNAM ($14K): EXPECTED 23% — DROPS TO JUST 6%", CYAN_CONN),
+    ("SEND THIS TO SOMEONE LIVING FAR FROM HOME", GOLD_HI),
 ]
 
 
@@ -389,9 +389,9 @@ def build_voice_and_subtitles():
         lead_trims.append(trim_s)
         raw_words_per_beat.append(json.loads(json_path.read_text(encoding="utf-8")))
 
-    lead_in = 0.20
-    inter_gap = 0.52
-    tail_pad = 0.48
+    lead_in = 0.18
+    inter_gap = 0.40
+    tail_pad = 0.45
 
     beat_windows: list[tuple[float, float]] = []
     cursor = lead_in
@@ -487,30 +487,30 @@ def build_triggers(beat_windows: list[tuple[float, float]], beat_words: list[lis
     bw = beat_windows
     b0, b1, b2, b3, b4, b5 = beat_words
     tr = {
-        # Beat 0: Poor
-        "poor_30": word_time(b0, "30", bw[0][1] - 1.2),
-        # Beat 1: Rich + Nordics
-        "rich_twenty": word_time(b1, "twenty", bw[1][0] + 1.2),
-        "rich_drops": word_time(b1, "drops", bw[1][0] + 2.4),
-        "rich_18": word_time(b1, "18", bw[1][0] + 3.4),
-        "rich_11": word_time(b1, "11", bw[1][0] + 4.4),
-        # Beat 2: Kuwait
-        "kwt_start": bw[2][0] - 0.10,
-        "kwt_17": word_time(b2, "17", bw[2][0] + 1.4),
-        "kwt_shatter": word_time(b2, "doubles", bw[2][0] + 3.2),
-        "kwt_36": word_time(b2, "36", bw[2][0] + 3.8),
-        "kwt_migrant": word_time(b2, "migrant", bw[2][1] - 1.2),
-        # Beat 3: Family Shield (India & Philippines)
-        "fam_start": word_time(b3, "families", bw[3][0] + 0.35),
-        "fam_90": word_time(b3, "90", bw[3][0] + 1.6),
-        "ind_smash": word_time(b3, "25", bw[3][0] + 3.8),
-        "phl_smash": word_time(b3, "33", bw[3][1] - 1.0),
-        "fam_why": word_time(b3, "why", bw[3][1] - 0.4),
-        # Beat 4: Vietnam Plunge
-        "vnm_start": bw[4][0] - 0.08,
-        "vnm_23": word_time(b4, "23", bw[4][0] + 2.0),
-        "vnm_drop": word_time(b4, "drops", bw[4][0] + 3.1),
-        "vnm_6": word_time(b4, "6", bw[4][0] + 3.9),
+        # Beat 0: Poor ("nearly one in three")
+        "poor_30": word_time(b0, "three", bw[0][1] - 1.2),
+        # Beat 1: Rich + Nordics ("wealthy nations ... falls almost in half ... eleven")
+        "rich_twenty": word_time(b1, "nations", bw[1][0] + 0.9),
+        "rich_drops": word_time(b1, "falls", bw[1][0] + 1.8),
+        "rich_18": word_time(b1, "half", bw[1][0] + 2.7),
+        "rich_11": word_time(b1, "eleven", bw[1][0] + 4.0),
+        # Beat 2: Kuwait ("ought to look just as calm. Instead, loneliness doubles to thirty-six ... migrant")
+        "kwt_start": bw[2][0] - 0.08,
+        "kwt_17": word_time(b2, "calm", bw[2][0] + 1.9),
+        "kwt_shatter": word_time(b2, "doubles", bw[2][0] + 4.5),
+        "kwt_36": word_time(b2, "thirty-six", bw[2][0] + 5.1),
+        "kwt_migrant": word_time(b2, "migrant", bw[2][1] - 1.5),
+        # Beat 3: Family Shield ("lives with family, yet a quarter of Indians, and a third of Filipinos ... full")
+        "fam_start": bw[3][0] + 0.15,
+        "fam_90": word_time(b3, "family", bw[3][0] + 3.6),
+        "ind_smash": word_time(b3, "quarter", bw[3][0] + 4.8),
+        "phl_smash": word_time(b3, "third", bw[3][0] + 6.4),
+        "fam_why": word_time(b3, "full", bw[3][1] - 1.4),
+        # Beat 4: Vietnam ("isn't wealthy ... dropping to just six percent")
+        "vnm_start": bw[4][0] - 0.06,
+        "vnm_23": word_time(b4, "wealthy", bw[4][0] + 2.0),
+        "vnm_drop": word_time(b4, "dropping", bw[4][0] + 4.6),
+        "vnm_6": word_time(b4, "six", bw[4][0] + 5.4),
         # Beat windows
         "bw": bw,
     }
@@ -857,17 +857,17 @@ def synthesize_music_and_sfx(voice: np.ndarray, tr: dict, clinks: list[tuple[flo
 
     freqs = np.select([(t % 8.0) < 2.0, (t % 8.0) < 4.0, (t % 8.0) < 6.0], [73.42, 58.27, 87.31], default=65.41)
     phase = 2.0 * math.pi * np.cumsum(freqs) / SAMPLE_RATE
-    bass = 0.46 * np.sin(phase) + 0.19 * np.sin(2.0 * phase)
-    pulse_env = 0.36 + 0.64 * (0.5 + 0.5 * np.sin(2.0 * math.pi * (112.0 / 60.0) * t)) ** 2
-    pad_l = 0.12 * np.sin(2.0 * math.pi * 293.66 * t + 0.35 * np.sin(2.0 * math.pi * 0.25 * t))
-    pad_r = 0.12 * np.sin(2.0 * math.pi * 440.00 * t - 0.35 * np.sin(2.0 * math.pi * 0.25 * t))
+    bass = 0.34 * np.sin(phase) + 0.12 * np.sin(2.0 * phase)
+    pulse_env = 0.58 + 0.42 * (0.5 + 0.5 * np.sin(2.0 * math.pi * (92.0 / 60.0) * t))
+    pad_l = 0.11 * np.sin(2.0 * math.pi * 293.66 * t + 0.35 * np.sin(2.0 * math.pi * 0.20 * t))
+    pad_r = 0.11 * np.sin(2.0 * math.pi * 440.00 * t - 0.35 * np.sin(2.0 * math.pi * 0.20 * t))
     music = np.vstack([(bass * pulse_env + pad_l).astype(np.float32), (bass * pulse_env + pad_r).astype(np.float32)])
 
     v_env = np.abs(voice).max(axis=0)
-    win = int(0.18 * SAMPLE_RATE)
+    win = int(0.75 * SAMPLE_RATE)
     kernel = np.ones(win, dtype=np.float32) / win
     smooth_v = np.convolve(v_env, kernel, mode="same")
-    duck = np.where(smooth_v > 0.015, 0.10, 0.25).astype(np.float32)
+    duck = np.where(smooth_v > 0.012, 0.075, 0.17).astype(np.float32)
     music *= np.convolve(duck, kernel, mode="same")
 
     sfx = np.zeros_like(voice)
@@ -940,7 +940,7 @@ def synthesize_music_and_sfx(voice: np.ndarray, tr: dict, clinks: list[tuple[flo
     fade_out_n = min(int(0.40 * SAMPLE_RATE), n)
     music[:, -fade_out_n:] *= np.linspace(1.0, 0.0, fade_out_n, dtype=np.float32)
 
-    return np.tanh((voice * 1.06 + music + sfx) * 0.95).astype(np.float32)
+    return np.tanh((voice * 1.10 + music + sfx) * 0.94).astype(np.float32)
 
 
 # ---------------------------------------------------------------------------
@@ -991,9 +991,9 @@ def draw_subtitle_pill(draw: ImageDraw.ImageDraw, t: float, text: str, word_timi
     draw_rrect(draw, box, r=18, fill=(15, 22, 42), outline=(54, 74, 118), width=2)
     f_sub = get_font(FONT_BOLD, 29)
     tokens = text.split()
-    red_kw = {"lonely", "poorest", "poor", "doubles", "worse", "30", "36", "25", "33", "migrant", "hits"}
-    gold_kw = {"money", "wealth", "twenty", "17", "90", "family", "families", "why", "home", "send", "23"}
-    cyan_kw = {"rich", "drops", "18", "11", "nordic", "6", "vietnam", "least", "connected", "alone"}
+    red_kw = {"lonely", "poorest", "doubles", "thirty-six", "migrant", "quarter", "third", "indians", "filipinos", "alone"}
+    gold_kw = {"money", "wealthy", "kuwait", "families", "family", "full", "house", "home", "send", "doing"}
+    cyan_kw = {"company", "falls", "half", "eleven", "nordics", "least", "vietnam", "dropping", "six"}
 
     word_widths = [draw.textbbox((0, 0), w + " ", font=f_sub)[2] for w in tokens]
     space_trim = draw.textbbox((0, 0), " ", font=f_sub)[2]
