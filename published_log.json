@@ -72,6 +72,18 @@
       "instagram_media_id": "18129753686296629",
       "facebook_video_id": "1046562141819190",
       "facebook_post_id": "122100182943572486"
+    },
+    "ep09_health_lifespan_paradox": {
+      "spec": "episodes/ep09_health_lifespan_paradox.json",
+      "privacy": "public",
+      "youtube": true,
+      "instagram": true,
+      "facebook": true,
+      "youtube_id": "Yn7t_tHJbdU",
+      "published_at_utc": "2026-12-06T13:29:46.383972+00:00",
+      "instagram_media_id": "18143695897651748",
+      "facebook_video_id": "2569752536843815",
+      "facebook_post_id": "122101065189572486"
     }
   }
 }
