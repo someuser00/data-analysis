@@ -1,0 +1,47 @@
+{
+  "slug": "ep09_health_lifespan_paradox",
+  "custom_script": "experiments/health_lifespan_paradox.py",
+  "custom_output": "output/exp_health_lifespan_v2.mp4",
+  "source_footer": "Source: WHO Global Health Expenditure Database · UN WPP · Our World in Data",
+  "youtube": {
+    "title": "Does Spending More on Healthcare Buy Longer Life? #shorts",
+    "description": "Healthcare spending vs. life expectancy by country: does paying more for doctors and hospitals actually buy a longer life?\n\nKey verified numbers (WHO Global Health Expenditure Database PPP int-$ & UN World Population Prospects, 2000 to 2023 across 192 countries):\n• United States ($4,549 to $13,473/yr): Annual medical bills nearly triple — yet lifespan stalls at 79.3 years (below 80, and 5.4 years short of the 84.7 years predicted by global spending)\n• South Korea ($718 to $4,798/yr): Lived shorter than Americans in 2000 (76.2 vs. 76.8 yrs) — now lives 5 full years longer (84.3 yrs) at nearly one-third the cost\n• Costa Rica ($532 to $1,928/yr): Spends 7 times less than the US — and outlives Americans (80.8 vs. 79.3 yrs) through universal neighborhood primary care\n• India ($86 to $346/yr): Adds over 9.2 years of life since 2000 (62.8 to 72.0 yrs) on a tiny fraction of US spending\n• Japan ($1,917 to $5,365/yr): Reaches 84.7 years (#1) while paying less than half what Americans pay — saving over $8,100 per person every year\n\nEarly checkups and daily habits beat pricey hospital bills. Send this to someone tired of medical bills!",
+    "hashtags": ["#Healthcare", "#Longevity", "#Economics", "#DataVisualization", "#Shorts"],
+    "tags": [
+      "Healthcare Spending vs Life Expectancy",
+      "US Healthcare Costs",
+      "Life Expectancy by Country",
+      "Costa Rica Healthcare",
+      "South Korea Life Expectancy",
+      "Japan Longevity",
+      "India Life Expectancy",
+      "Our World in Data",
+      "Data Visualization",
+      "MovingData",
+      "Shorts"
+    ],
+    "category_id": "27"
+  },
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "WHO & UN DATA · 192 COUNTRIES",
+    "hero_stat": "$13K vs $2K",
+    "hero_segments": [
+      ["$13K", "neg"],
+      [" vs ", "soft"],
+      ["$2K", "cyan"]
+    ],
+    "hero_sub": "YET COSTA RICA OUTLIVES AMERICA",
+    "headline": "Does Health Spending Buy Longer Life?",
+    "accent": "neg"
+  },
+  "instagram": {
+    "caption": "Healthcare spending vs. life expectancy across 192 countries: does spending more on doctors and hospitals actually buy a longer life?\n\n• United States ($13,473/yr): Medical bills tripled since 2000 — yet lifespan stalled at 79.3 yrs (5.4 yrs below expected)\n• South Korea ($4,798/yr): Started behind the US in 2000 — now lives 5 years longer (84.3 yrs) at nearly a third of the bill\n• Costa Rica ($1,928/yr): Outlives Americans (80.8 yrs) while spending 7x less\n• India ($346/yr): Added over 9 years of life since 2000 (62.8 → 72.0 yrs)\n• Japan ($5,365/yr): Reaches 84.7 yrs (#1) paying less than half what Americans pay\n\nSource: WHO Global Health Expenditure Database (PPP) · UN WPP · Our World in Data\n\nSend this to someone tired of medical bills.",
+    "hashtags": ["#Healthcare", "#Longevity", "#Economics", "#PublicHealth", "#DataVisualization"]
+  },
+  "facebook": {
+    "title": "Does Spending More on Healthcare Buy Longer Life?",
+    "caption": "Healthcare spending vs. life expectancy across 192 countries: does spending more on doctors and hospitals actually buy a longer life?\n\n• United States ($13,473/yr): Medical bills tripled since 2000 — yet lifespan stalled at 79.3 yrs (5.4 yrs below expected)\n• South Korea ($4,798/yr): Started behind the US in 2000 — now lives 5 years longer (84.3 yrs) at nearly a third of the bill\n• Costa Rica ($1,928/yr): Outlives Americans (80.8 yrs) while spending 7x less\n• India ($346/yr): Added over 9 years of life since 2000 (62.8 → 72.0 yrs)\n• Japan ($5,365/yr): Reaches 84.7 yrs (#1) paying less than half what Americans pay\n\nSource: WHO Global Health Expenditure Database (PPP) · UN WPP · Our World in Data\n\nSend this to someone tired of medical bills.",
+    "hashtags": ["#Healthcare", "#Longevity", "#Economics", "#PublicHealth", "#DataVisualization"]
+  }
+}

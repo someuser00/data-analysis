@@ -5,9 +5,9 @@
 
 ---
 
-## 1. Cross-Platform Performance Benchmarks (`ep01`–`ep07`)
+## 1. Cross-Platform Performance Benchmarks (`ep01`–`ep08`)
 
-Measured via YouTube Data/Analytics APIs, Instagram Graph API, and Facebook Page Reels API (`check_performance.py`):
+Measured via YouTube Data/Analytics APIs, Instagram Graph API, and Facebook Page Reels API (`check_performance.py`, latest pull `2026-12-06 12:06 UTC`):
 
 | Episode | Visual Format | Runtime | YT Views | YT Avg View (`%`) | IG Plays (Reach) | IG Avg Watch | FB Plays / Avg | Key Takeaway |
 |---|---|---:|---:|---:|---:|---:|---:|---|
@@ -15,9 +15,10 @@ Measured via YouTube Data/Analytics APIs, Instagram Graph API, and Facebook Page
 | `ep02` PISA Scores | Slide deck (`dual_lines` + bars) | `58s` | `12` | `30.0s` (`51.9%`) | `20` | `6.5s` | — | Abstract line charts lose muted IG scrollers in `<7s`. |
 | `ep03` AI Market Share | Slide deck (`territory_map` + donut) | `56s` | `20` | `33.0s` (`59.4%`) | `12` | `11.9s` | — | Better map metaphor, still hurt by static `title` opener. |
 | `ep04` Renewables > Coal | Gamified `28×30` pixel conquest | `43s` | `22` | **`34.0s` (`79.8%`)** | `11` | `3.4s` | — | Continuous territory takeover gave **#1 YT retention (`79.8%`)**, but 5s static `title` slide + posting `18m` after `ep03` killed IG reach. |
-| **`ep05` Humanity Migration** | **5 full-screen vertical glass physics silos** | `56.3s` | **`130`** | **`40.0s` (`70.4%`)** | **`6,137` (`4,607`)** | **`26.6s` (`47.2%`)** | `270` / `11.5s` | **Breakout winner (`56` IG likes, `9` saves, `2` shares).** Single full-screen arena + bright `0:00` pouring + `0.2s` continent rivalry. |
-| `ep06` Life Train Cabin | Dark 3D train cabin + bottom manifest | `41.0s` | `130` | *(processing)* | `136` (`112`) | `11.3s` (`27.6%`) | `142` / `3.5s` | Clean curiosity title + `6:24 PM IST` slot won initial YT seed, **but** dark low-contrast palette + split top/bottom panels + `+7%` rushed voice capped IG/FB hold (`0` likes/shares). |
-| **`ep07` Grind Paradox** *(at `~28h` YT / `6h` IG)* | **5 full-screen shafts: Press vs. 106 Gold Bars** | `39.3s` | **`357` (`#1`!)** | *(processing)* | **`1,537` (`1,248`)** | **`19.5s` (`49.6%`!)** | `44` / `5.4s` (`1` like) | **`#1` All-Time YouTube Short (`357` views, `5` likes — `2.75×` `ep05` and still climbing!)** + **highest IG `%` watched yet (`49.6%`)** + `8` IG likes, `2` DM shares, and first-ever FB like. |
+| **`ep05` Humanity Migration** | **5 full-screen vertical glass physics silos** | `56.3s` | **`130`** | **`40.0s` (`70.4%`)** *(34.0s / 60.9% curr.)* | **`6,216` (`4,626`)** | **`26.6s` (`47.2%`)** | **`271` / `11.4s`** | **Breakout winner (`56` IG likes, `9` saves, `2` shares).** Single full-screen arena + bright `0:00` pouring + `0.2s` continent rivalry + `→ 2050` race. |
+| `ep06` Life Train Cabin | Dark 3D train cabin + bottom manifest | `41.0s` | `133` | `21.0s` (`50.8%`) | `136` (`112`) | `11.3s` (`27.6%`) | `142` / `3.5s` | Clean curiosity title + `6:24 PM IST` slot won initial YT seed, **but** dark low-contrast palette + split top/bottom panels + `+7%` rushed voice capped IG/FB hold (`0` likes/shares). |
+| **`ep07` Grind Paradox** | **5 full-screen shafts: Press vs. 106 Gold Bars** | `39.3s` | **`377` (`#1`!)** | *(processing)* | **`1,568` (`1,271`)** | **`19.4s` (`49.4%`!)** | `49` / `6.5s` (`1` like) | **`#1` All-Time YouTube Short (`377` views, `5` likes — `2.8×` `ep05`)** + **highest IG `%` watched (`49.4%`)** + `7` IG likes, `2` DM shares, and first-ever FB like. |
+| `ep08` Loneliness Paradox *(~22h)* | 5-col `EXP` glass shatter + 24K Gold vault | `40.5s` | `87` | *(processing)* | `1,322` (`1,161`) | `16.5s` (`40.7%`) | **`204` / `7.1s`** | **#2 all-time Facebook Plays (`204`, `7.1s` avg)** + `6` IG likes, `1` share, `1` save; single-year snapshot trailed multi-decade time races on YT & IG watch `%`. |
 
 ---
 
@@ -56,6 +57,7 @@ Measured via YouTube Data/Analytics APIs, Instagram Graph API, and Facebook Page
    - Viral short-form script studies (Jenny Hoyos, 10B+ views crawl) show top-retaining Shorts read at a **5th-grade Flesch-Kincaid level or lower**.
    - **Break long clauses into short 5–12 word spoken sentences with modern connectors** (*"right?"*, *"Nope."*, *"Not really."*, contractions). Long comma-chained documentary sentences flatten neural TTS pitch and sound robotic; short contrast sentences trigger natural pitch arcs.
    - Use direct human verbs (*"Japan now works less than Americans"*, *"earns nine times more"*) instead of chart-mechanic metaphors (*"lifts higher than"*, *"eighty-three-dollar stack"*).
+   - **Zero Multi-Digit Spoken Numbers Rule (`ep09` prototype lesson):** Reading out `$13,500`, `2000`, or `$8,000` burns `1.5–2.5s` of monotone syllables and makes viewers disengage. Replace multi-digit numbers in spoken narration with fast `1–2` syllable human ratios (*"way more"*, *"two decades ago"*, *"tripled"*, *"seven times less"*, *"less than half"*), while keeping exact figures (`$13.5K`, `$1.9K`, `$346`, `2000 → 2023`) crisp on visual badges.
 3. **4-Beat "Curiosity + Foreshadow + But/Meanwhile" Arc + Natural DM-Send CTA:**
    - **Beat 0 (`0–8s`):** Open loop + foreshadow the twist + concrete anchor stat — while the visual race is *already moving*. Give the macro baseline (`POOR -> RICH`) real breathing room instead of skimming past it in `<4s`.
    - **Beat 1 (`8–16s`):** Primary breakout mover (`South Korea`, `Asia/Africa`, `Solar/Wind`, `Rich/Nordics`) with crisp verified numbers.
