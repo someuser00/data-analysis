@@ -5,9 +5,9 @@
 
 ---
 
-## 1. Cross-Platform Performance Benchmarks (`ep01`–`ep08`)
+## 1. Cross-Platform Performance Benchmarks (`ep01`–`ep09`)
 
-Measured via YouTube Data/Analytics APIs, Instagram Graph API, and Facebook Page Reels API (`check_performance.py`, latest pull `2026-12-06 12:06 UTC`):
+Measured via YouTube Data/Analytics APIs, Instagram Graph API, and Facebook Page Reels API (`check_performance.py`, latest pull `2026-12-07 00:24 UTC`):
 
 | Episode | Visual Format | Runtime | YT Views | YT Avg View (`%`) | IG Plays (Reach) | IG Avg Watch | FB Plays / Avg | Key Takeaway |
 |---|---|---:|---:|---:|---:|---:|---:|---|
@@ -15,10 +15,11 @@ Measured via YouTube Data/Analytics APIs, Instagram Graph API, and Facebook Page
 | `ep02` PISA Scores | Slide deck (`dual_lines` + bars) | `58s` | `12` | `30.0s` (`51.9%`) | `20` | `6.5s` | — | Abstract line charts lose muted IG scrollers in `<7s`. |
 | `ep03` AI Market Share | Slide deck (`territory_map` + donut) | `56s` | `20` | `33.0s` (`59.4%`) | `12` | `11.9s` | — | Better map metaphor, still hurt by static `title` opener. |
 | `ep04` Renewables > Coal | Gamified `28×30` pixel conquest | `43s` | `22` | **`34.0s` (`79.8%`)** | `11` | `3.4s` | — | Continuous territory takeover gave **#1 YT retention (`79.8%`)**, but 5s static `title` slide + posting `18m` after `ep03` killed IG reach. |
-| **`ep05` Humanity Migration** | **5 full-screen vertical glass physics silos** | `56.3s` | **`130`** | **`40.0s` (`70.4%`)** *(34.0s / 60.9% curr.)* | **`6,216` (`4,626`)** | **`26.6s` (`47.2%`)** | **`271` / `11.4s`** | **Breakout winner (`56` IG likes, `9` saves, `2` shares).** Single full-screen arena + bright `0:00` pouring + `0.2s` continent rivalry + `→ 2050` race. |
-| `ep06` Life Train Cabin | Dark 3D train cabin + bottom manifest | `41.0s` | `133` | `21.0s` (`50.8%`) | `136` (`112`) | `11.3s` (`27.6%`) | `142` / `3.5s` | Clean curiosity title + `6:24 PM IST` slot won initial YT seed, **but** dark low-contrast palette + split top/bottom panels + `+7%` rushed voice capped IG/FB hold (`0` likes/shares). |
-| **`ep07` Grind Paradox** | **5 full-screen shafts: Press vs. 106 Gold Bars** | `39.3s` | **`377` (`#1`!)** | *(processing)* | **`1,568` (`1,271`)** | **`19.4s` (`49.4%`!)** | `49` / `6.5s` (`1` like) | **`#1` All-Time YouTube Short (`377` views, `5` likes — `2.8×` `ep05`)** + **highest IG `%` watched (`49.4%`)** + `7` IG likes, `2` DM shares, and first-ever FB like. |
-| `ep08` Loneliness Paradox *(~22h)* | 5-col `EXP` glass shatter + 24K Gold vault | `40.5s` | `87` | *(processing)* | `1,322` (`1,161`) | `16.5s` (`40.7%`) | **`204` / `7.1s`** | **#2 all-time Facebook Plays (`204`, `7.1s` avg)** + `6` IG likes, `1` share, `1` save; single-year snapshot trailed multi-decade time races on YT & IG watch `%`. |
+| **`ep05` Humanity Migration** | **5 full-screen vertical glass physics silos** | `56.3s` | **`130`** | **`40.0s` (`70.4%`)** *(34.0s / 60.9% curr.)* | **`6,245` (`4,645`)** | **`26.6s` (`47.2%`)** | `273` / `11.3s` | **Breakout IG winner (`57` IG likes, `9` saves, `2` shares).** Single full-screen arena + bright `0:00` pouring + `0.2s` continent rivalry + `→ 2050` race. |
+| `ep06` Life Train Cabin | Dark 3D train cabin + bottom manifest | `41.0s` | `134` | `21.0s` (`50.3%`) | `136` (`112`) | `11.2s` (`27.3%`) | `142` / `3.5s` | Clean curiosity title + `6:24 PM IST` slot won initial YT seed, **but** dark low-contrast palette + split top/bottom panels + `+7%` rushed voice capped IG/FB hold (`0` likes/shares). |
+| **`ep07` Grind Paradox** | **5 full-screen shafts: Press vs. 106 Gold Bars** | `39.3s` | **`374` (`#1`!)** | **`31.0s` (`77.9%`!)** | `1,568` (`1,271`) | `19.4s` (`49.4%`) | `49` / `6.5s` (`1` like) | **`#1` All-Time YouTube Short (`374` views, `77.9%` avg view %, `92` watch min, `5` likes)** + `7` IG likes, `2` DM shares, and first-ever FB like. |
+| `ep08` Loneliness Paradox | 5-col `EXP` glass shatter + 24K Gold vault | `40.5s` | `95` | *(processing)* | `1,325` (`1,165`) | `16.5s` (`40.7%`) | `204` / `7.1s` | Solid FB launch (`204` plays, `7.1s` avg) + `6` IG likes, `1` share, `1` save; single-year snapshot trailed multi-decade time races on YT & IG watch `%`. |
+| **`ep09` Health vs. Lifespan** *(~11h)* | **Kinetic dual-nozzle waterfall + ECG + arcs** | `36.8s` | `99` | *(processing)* | **`1,844` (`1,543`)** | **`19.0s` (`51.7%`!)** | **`311` (`#1`!) / `6.6s`** | **`#1` All-Time Facebook Plays (`311`, first `2` FB shares!) + `#1` IG `%` watched (`51.7%`!)** + `12` IG likes, `4` saves, `1` share in just 11h (`2,254` cross-platform plays). |
 
 ---
 
@@ -79,6 +80,7 @@ Measured via YouTube Data/Analytics APIs, Instagram Graph API, and Facebook Page
    - Instagram Head Adam Mosseri confirmed the **top 3 ranking signals** are **Average Watch Time** (incl. replays), **Sends per Reach** (DM shares ÷ reach — weighted **heaviest for non-follower/unconnected reach**, far above comments), and **Likes per Reach** (weighted higher for existing followers).
    - YouTube Shorts (Todd Sherman) expands seed audiences based on **Viewed vs. Swiped Away** (`>= 75%` target) + **Average Percentage Viewed** (`>= 70%–80%+`).
    - **Actionable design rule:** Include relatable country/peer rivalries or human truths that trigger instinctive **"I have to DM this to a friend / coworker"** sharing, plus a casual spoken + banner share cue and clean caption hook.
+   - **Breakout Bottleneck Diagnosis (`ep01`–`ep09`):** Retention is now elite (`51.7%` IG watch on `ep09`, `77.9%` YT avg view on `ep07`), yet socio-economic 5-country columns plateau around `1.5K–2.2K` plays with **`0` comments on IG/FB** across 9 episodes. Breaking out of cold-account seed pools requires **comment-section debate + group-chat DM shares** alongside `>50%` watch time — test **non-country / sports & human-limit physical simulations** (where units like meters, seconds, `km/h`, and goals need zero legend explanation and trigger instant fan debate).
 2. **Beat the 3-Second "Skip Rate" Cliff:**
    - Instagram's **Skip Rate** measures `%` swiping away in `0–3s` (`>= 60%` 3-second hold earns `5–10×` reach; Metricool's 2026 study puts average IG Reel watch time at `8.5s`, and Socialinsider puts highest reach in the **`30–60s`** window).
 3. **Curiosity-First Titles + 5-Hashtag Cap + Keyword SEO:**
