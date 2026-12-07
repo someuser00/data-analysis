@@ -1,0 +1,47 @@
+{
+  "slug": "ep10_marathon_pace_gauntlet",
+  "custom_script": "experiments/marathon_pace_gauntlet.py",
+  "custom_output": "output/exp_marathon_pace_gauntlet_v4.mp4",
+  "source_footer": "Source: World Athletics Chicago '23 & London '26 · 42.195 km Splits",
+  "youtube": {
+    "title": "Could You Survive 2-Hour Marathon Pace for 1 Minute? #shorts",
+    "description": "You vs. 2-hour marathon pace (21.1 km/h for 42.195 km): how long could a fit adult, an average marathon runner, or even a commercial gym treadmill last against Sabastian Sawe's 1:59:30 world record?\n\nThe 5-tier 2-hour pace survival ladder (verified World Athletics splits, Chicago '23 & London '26):\n• Tier 1 — You (All-Out Sprint at 21.2 km/h): 68 seconds per 400m track lap — most fit adults gas out after a single lap (0.4 km)\n• Tier 2 — Average Marathon Runner (4:36:28 / 9.2 km/h): Moves at under half world-record speed — only 18.4 km done (not even halfway) when the 2-hour mark hits\n• Tier 3 — Max Gym Treadmill (20.0 km/h ceiling): Commercial club treadmills top out slower than elite marathon cruising speed — falling 2.0+ km behind the lead\n• Tier 4 — Former World Record Holder Kelvin Kiptum (2:00:35): Even his historic 2023 Chicago world record stayed behind the 2:00:00 line, finishing 35 seconds short\n• Tier 5 — Sabastian Sawe (1:59:30): The only human to speed up past the 30 km wall (closing at 22.5 km/h) and shatter the 2-hour barrier — over 105 straight sprint laps\n\nSend this to a gym friend who thinks they could last a minute!",
+    "hashtags": ["#Marathon", "#Running", "#WorldRecord", "#DataVisualization", "#Shorts"],
+    "tags": [
+      "You vs Marathon World Record Pace",
+      "2 Hour Marathon Pace",
+      "Sabastian Sawe 1:59:30",
+      "Kelvin Kiptum 2:00:35",
+      "Treadmill Challenge 21 km/h",
+      "Running Pace Comparison",
+      "Marathon Speed Visualization",
+      "World Athletics Marathon",
+      "Data Visualization",
+      "MovingData",
+      "Shorts"
+    ],
+    "category_id": "27"
+  },
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "WORLD ATHLETICS · 42.2 KM SPLITS",
+    "hero_stat": "1 LAP vs 105",
+    "hero_segments": [
+      ["1 LAP", "neg"],
+      [" vs ", "soft"],
+      ["105", [255, 214, 62]]
+    ],
+    "hero_sub": "AT 2-HOUR MARATHON PACE (21.2 KM/H)",
+    "headline": "Could You Survive 2-Hour Marathon Pace?",
+    "accent": [255, 214, 62]
+  },
+  "instagram": {
+    "caption": "You vs. 2-hour marathon pace (21.1 km/h): could you survive world-record running speed for just 1 minute?\n\n• Tier 1 — You (All-Out Sprint): Most fit adults gas out after 1 single track lap (0.4 km in 68s)\n• Tier 2 — Average Marathoner (9.2 km/h): Under half speed — only 18.4 km done (not even halfway!) at the 2-hour mark\n• Tier 3 — Gym Treadmill (20.0 km/h max): Tops out too slow to keep up\n• Tier 4 — Kelvin Kiptum (2:00:35): Even the former world record fell 35s short of 2:00:00\n• Tier 5 — Sabastian Sawe (1:59:30): Sped up past the 30 km wall to shatter 2 hours — 105 straight sprint laps\n\nSource: World Athletics Chicago '23 & London '26 · 42.195 km Splits\n\nSend this to a gym friend who thinks they could last a minute.",
+    "hashtags": ["#Marathon", "#Running", "#WorldRecord", "#FitnessData", "#DataVisualization"]
+  },
+  "facebook": {
+    "title": "Could You Survive 2-Hour Marathon Pace for 1 Minute?",
+    "caption": "You vs. 2-hour marathon pace (21.1 km/h): could you survive world-record running speed for just 1 minute?\n\n• Tier 1 — You (All-Out Sprint): Most fit adults gas out after 1 single track lap (0.4 km in 68s)\n• Tier 2 — Average Marathoner (9.2 km/h): Under half speed — only 18.4 km done (not even halfway!) at the 2-hour mark\n• Tier 3 — Gym Treadmill (20.0 km/h max): Tops out too slow to keep up\n• Tier 4 — Kelvin Kiptum (2:00:35): Even the former world record fell 35s short of 2:00:00\n• Tier 5 — Sabastian Sawe (1:59:30): Sped up past the 30 km wall to shatter 2 hours — 105 straight sprint laps\n\nSource: World Athletics Chicago '23 & London '26 · 42.195 km Splits\n\nSend this to a gym friend who thinks they could last a minute.",
+    "hashtags": ["#Marathon", "#Running", "#WorldRecord", "#FitnessData", "#DataVisualization"]
+  }
+}
