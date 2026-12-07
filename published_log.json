@@ -84,6 +84,18 @@
       "instagram_media_id": "18143695897651748",
       "facebook_video_id": "2569752536843815",
       "facebook_post_id": "122101065189572486"
+    },
+    "ep10_marathon_pace_gauntlet": {
+      "spec": "episodes/ep10_marathon_pace_gauntlet.json",
+      "privacy": "public",
+      "youtube": true,
+      "instagram": true,
+      "facebook": true,
+      "youtube_id": "JUZqkmRRFmo",
+      "published_at_utc": "2026-12-07T08:04:41.902197+00:00",
+      "instagram_media_id": "17916449415668083",
+      "facebook_video_id": "1695407862217323",
+      "facebook_post_id": "122101732359572486"
     }
   }
 }
