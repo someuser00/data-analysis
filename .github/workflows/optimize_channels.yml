@@ -1,0 +1,57 @@
+name: Optimize Channels & Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Apply optimizations (false = audit dry-run only)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  optimize-channels:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install lightweight API dependencies
+        run: |
+          python3 -m pip install --upgrade pip -q
+          pip install -q "requests>=2.32.0" "google-api-python-client>=2.140.0" "google-auth-oauthlib>=1.2.0"
+
+      - name: Audit & Optimize YouTube, Instagram & Facebook Presence
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+          FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
+          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+        run: |
+          ARGS=(--md-out output/channel_optimization_report.md --json-out output/channel_optimization_report.json)
+          if [ "${{ inputs.apply }}" = "true" ]; then
+            ARGS+=(--apply)
+          fi
+          python3 optimize_channels.py "${ARGS[@]}"
+
+      - name: Upload channel optimization report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: channel-optimization-report-${{ github.run_number }}
+          path: |
+            output/channel_optimization_report.md
+            output/channel_optimization_report.json
+          retention-days: 14
+          if-no-files-found: ignore
