@@ -67,14 +67,40 @@ def truncate(text: str | None, max_len: int = 60) -> str:
     return first_line[: max_len - 1] + "…"
 
 
-def load_latest_published_entry() -> tuple[str | None, dict[str, Any]]:
+def load_published_log() -> dict[str, Any]:
     if not PUBLISHED_LOG.exists():
-        return None, {}
+        return {}
     try:
         data = json.loads(PUBLISHED_LOG.read_text(encoding="utf-8"))
-        published = data.get("published", {})
-        if not published:
-            return None, {}
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def load_published_entries() -> dict[str, dict[str, Any]]:
+    published = load_published_log().get("published", {})
+    return published if isinstance(published, dict) else {}
+
+
+def load_recent_youtube_ids(limit: int) -> list[str]:
+    entries = load_published_entries()
+    yt_entries = [
+        (slug, entry)
+        for slug, entry in entries.items()
+        if isinstance(entry, dict) and entry.get("youtube_id")
+    ]
+    yt_entries.sort(
+        key=lambda kv: kv[1].get("youtube_published_at_utc") or kv[1].get("published_at_utc") or "",
+        reverse=True,
+    )
+    return [str(entry["youtube_id"]) for _, entry in yt_entries[: max(1, limit)]]
+
+
+def load_latest_published_entry() -> tuple[str | None, dict[str, Any]]:
+    published = load_published_entries()
+    if not published:
+        return None, {}
+    try:
         slug, entry = max(
             published.items(),
             key=lambda kv: kv[1].get("published_at_utc", ""),
@@ -341,20 +367,20 @@ def check_youtube(limit: int, explicit_video_id: str | None = None) -> dict[str,
             else:
                 result["notes"].append(f"YouTube Data API error: {msg}")
 
-    # Fallback: public watch-page metadata for explicit_video_id or latest published_log.json entry
-    fallback_id = explicit_video_id
-    if not fallback_id:
-        _, latest = load_latest_published_entry()
-        fallback_id = latest.get("youtube_id")
-
-    if fallback_id:
-        try:
-            result["items"].append(_youtube_public_fallback(fallback_id))
+    # Fallback: public watch-page metadata for explicit_video_id or recent YouTube entries in published_log.json
+    fallback_ids = [explicit_video_id] if explicit_video_id else load_recent_youtube_ids(limit)
+    if fallback_ids:
+        any_ok = False
+        for vid in fallback_ids:
+            try:
+                result["items"].append(_youtube_public_fallback(vid))
+                any_ok = True
+            except Exception as exc:
+                result["notes"].append(f"Public YouTube fallback failed for {vid}: {exc}")
+        if any_ok:
             return result
-        except Exception as exc:
-            result["status"] = "error"
-            result["notes"].append(f"Public YouTube fallback failed for {fallback_id}: {exc}")
-            return result
+        result["status"] = "error"
+        return result
 
     result["status"] = "skipped"
     result["notes"].append(
@@ -770,6 +796,150 @@ def check_facebook(limit: int, explicit_video_id: str | None = None) -> dict[str
 
 
 # ---------------------------------------------------------------------------
+# Parallel track annotation & cross-promotion radar
+# ---------------------------------------------------------------------------
+def annotate_items_from_log(
+    yt: dict[str, Any],
+    ig: dict[str, Any],
+    fb: dict[str, Any],
+    log_data: dict[str, Any],
+) -> None:
+    published = log_data.get("published", {})
+    if not isinstance(published, dict):
+        return
+
+    yt_map: dict[str, tuple[str, dict[str, Any]]] = {}
+    ig_map: dict[str, tuple[str, dict[str, Any]]] = {}
+    fb_map: dict[str, tuple[str, dict[str, Any]]] = {}
+    for slug, entry in published.items():
+        if not isinstance(entry, dict):
+            continue
+        if entry.get("youtube_id"):
+            yt_map[str(entry["youtube_id"])] = (slug, entry)
+        if entry.get("instagram_media_id"):
+            ig_map[str(entry["instagram_media_id"])] = (slug, entry)
+        if entry.get("facebook_video_id"):
+            fb_map[str(entry["facebook_video_id"])] = (slug, entry)
+
+    for block, id_map, default_track in (
+        (yt, yt_map, "youtube"),
+        (ig, ig_map, "instagram"),
+        (fb, fb_map, "facebook"),
+    ):
+        for item in block.get("items", []):
+            item_id = str(item.get("id") or "")
+            match = id_map.get(item_id)
+            if not match:
+                continue
+            slug, entry = match
+            published_platforms = [
+                p for p in ("youtube", "instagram", "facebook") if entry.get(p)
+            ]
+            track = entry.get("track") or (
+                entry.get("fb_source_track")
+                if default_track == "facebook"
+                else default_track if default_track in ("youtube", "instagram") else None
+            )
+            item["episode_slug"] = slug
+            if track:
+                item["track"] = track
+            if entry.get("fb_source_track"):
+                item["fb_source_track"] = entry["fb_source_track"]
+            item["published_platforms"] = published_platforms
+
+
+def find_cross_promotion_candidates(
+    yt: dict[str, Any],
+    ig: dict[str, Any],
+) -> list[dict[str, Any]]:
+    candidates: list[dict[str, Any]] = []
+    seen: set[tuple[str, tuple[str, ...]]] = set()
+
+    for item in yt.get("items", []):
+        slug = item.get("episode_slug")
+        published_platforms = item.get("published_platforms")
+        if not slug or not isinstance(published_platforms, list):
+            continue
+        if "instagram" in published_platforms:
+            continue
+
+        avg_pct = item.get("avg_view_pct")
+        views = item.get("views") or 0
+        shares = item.get("shares") or 0
+        comments = item.get("comments") or 0
+
+        reasons: list[str] = []
+        if avg_pct is not None and float(avg_pct) >= 75.0:
+            reasons.append(f"avg_view_pct={float(avg_pct):.1f}%")
+        if views >= 1000:
+            reasons.append(f"views={int(views):,}")
+        if shares >= 2:
+            reasons.append(f"shares={int(shares)}")
+        if comments >= 3:
+            reasons.append(f"comments={int(comments)}")
+
+        if reasons:
+            targets = ["instagram"] + (["facebook"] if "facebook" not in published_platforms else [])
+            key = (slug, tuple(targets))
+            if key not in seen:
+                seen.add(key)
+                candidates.append(
+                    {
+                        "source": "YouTube Shorts",
+                        "episode_slug": slug,
+                        "targets": targets,
+                        "reasons": reasons,
+                        "command": (
+                            f"python3 auto_publish_daily.py --promote {slug} "
+                            f"--to {','.join(targets)} --privacy public --ignore-pause"
+                        ),
+                    }
+                )
+
+    for item in ig.get("items", []):
+        slug = item.get("episode_slug")
+        published_platforms = item.get("published_platforms")
+        if not slug or not isinstance(published_platforms, list):
+            continue
+        if "youtube" in published_platforms:
+            continue
+
+        views = item.get("views") or 0
+        reach = item.get("reach") or 0
+        shares = item.get("shares")
+        comments = item.get("comments") or 0
+        sends_per_reach = (float(shares) / float(reach)) if (shares is not None and reach) else None
+
+        reasons = []
+        if sends_per_reach is not None and reach >= 200 and sends_per_reach >= 0.015:
+            reasons.append(f"sends_per_reach={sends_per_reach:.1%}")
+        if views >= 5000:
+            reasons.append(f"views={int(views):,}")
+        if comments >= 3:
+            reasons.append(f"comments={int(comments)}")
+
+        if reasons:
+            targets = ["youtube"] + (["facebook"] if "facebook" not in published_platforms else [])
+            key = (slug, tuple(targets))
+            if key not in seen:
+                seen.add(key)
+                candidates.append(
+                    {
+                        "source": "Instagram Reels",
+                        "episode_slug": slug,
+                        "targets": targets,
+                        "reasons": reasons,
+                        "command": (
+                            f"python3 auto_publish_daily.py --promote {slug} "
+                            f"--to {','.join(targets)} --privacy public --ignore-pause"
+                        ),
+                    }
+                )
+
+    return candidates
+
+
+# ---------------------------------------------------------------------------
 # Report formatting
 # ---------------------------------------------------------------------------
 def build_markdown_report(
@@ -777,17 +947,25 @@ def build_markdown_report(
     ig: dict[str, Any],
     fb: dict[str, Any],
     generated_at: str,
+    log_data: dict[str, Any] | None = None,
 ) -> str:
     lines: list[str] = []
     lines.append("# MovingData — Cross-Platform Performance Report")
     lines.append(f"*Generated at `{generated_at}`*")
+    last_fb = (log_data or {}).get("last_fb_source_track")
+    if last_fb in ("youtube", "instagram"):
+        next_fb = "instagram" if last_fb == "youtube" else "youtube"
+        lines.append(
+            f"*Facebook alternation: last published from `{last_fb}` track → next daily FB slot: `{next_fb}` track*"
+        )
     lines.append("")
 
-    # Quick latest-upload comparison table
-    lines.append("## Latest Upload Summary")
-    lines.append("")
-    lines.append("| Platform | Views / Plays | Reach | Likes | Comments | Shares | Saves | Avg Watch | Link |")
-    lines.append("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |")
+    def _fmt_episode_track(item: dict[str, Any]) -> str:
+        slug = item.get("episode_slug")
+        if not slug:
+            return "—"
+        track = item.get("fb_source_track") or item.get("track")
+        return f"`{slug}` ({track})" if track else f"`{slug}`"
 
     def _fmt_watch(item: dict[str, Any]) -> str:
         base = fmt_ms(item.get("avg_watch_time_ms"))
@@ -796,13 +974,19 @@ def build_markdown_report(
             return f"{base} ({pct}%)"
         return base
 
+    # Quick latest-upload comparison table
+    lines.append("## Latest Upload Summary")
+    lines.append("")
+    lines.append("| Platform | Episode (Track) | Views / Plays | Reach | Likes | Comments | Shares | Saves | Avg Watch | Link |")
+    lines.append("| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |")
+
     total_views = 0
     for block in (yt, ig, fb):
         plat = block["platform"]
         items = block.get("items", [])
         if not items:
             status = block.get("status", "unknown")
-            lines.append(f"| **{plat}** | *{status}* | — | — | — | — | — | — | — |")
+            lines.append(f"| **{plat}** | — | *{status}* | — | — | — | — | — | — | — |")
             continue
         top = items[0]
         v = top.get("views")
@@ -810,13 +994,29 @@ def build_markdown_report(
             total_views += int(v)
         link = f"[Open]({top['url']})" if top.get("url") else "—"
         lines.append(
-            f"| **{plat}** | **{fmt_int(v)}** | {fmt_int(top.get('reach'))} | "
+            f"| **{plat}** | {_fmt_episode_track(top)} | **{fmt_int(v)}** | {fmt_int(top.get('reach'))} | "
             f"{fmt_int(top.get('likes'))} | {fmt_int(top.get('comments'))} | "
             f"{fmt_int(top.get('shares'))} | {fmt_int(top.get('saved'))} | "
             f"{_fmt_watch(top)} | {link} |"
         )
 
-    lines.append(f"| **Total (Latest)** | **{fmt_int(total_views)}** | — | — | — | — | — | — | — |")
+    lines.append(f"| **Total (Latest)** | — | **{fmt_int(total_views)}** | — | — | — | — | — | — | — |")
+    lines.append("")
+
+    # Cross-promotion radar for parallel single-track breakouts
+    promo_candidates = find_cross_promotion_candidates(yt, ig)
+    lines.append("## Cross-Promotion Radar")
+    lines.append("")
+    if promo_candidates:
+        lines.append("| Source | Episode | Signal(s) | Suggested Command |")
+        lines.append("| :--- | :--- | :--- | :--- |")
+        for cand in promo_candidates:
+            lines.append(
+                f"| {cand['source']} | `{cand['episode_slug']}` | "
+                f"{', '.join(cand['reasons'])} | `{cand['command']}` |"
+            )
+    else:
+        lines.append("No unpromoted single-track episodes have crossed outlier promotion thresholds yet.")
     lines.append("")
 
     # Detailed per-platform tables when limit > 1 or extra details exist
@@ -867,7 +1067,10 @@ def main():
     ig = check_instagram(limit=args.limit, explicit_media_id=args.instagram_id)
     fb = check_facebook(limit=args.limit, explicit_video_id=args.facebook_id)
 
-    md_report = build_markdown_report(yt, ig, fb, generated_at)
+    log_data = load_published_log()
+    annotate_items_from_log(yt, ig, fb, log_data)
+
+    md_report = build_markdown_report(yt, ig, fb, generated_at, log_data=log_data)
     print(md_report)
 
     if args.md_out:
@@ -880,6 +1083,8 @@ def main():
         json_path.parent.mkdir(parents=True, exist_ok=True)
         payload = {
             "generated_at": generated_at,
+            "last_fb_source_track": log_data.get("last_fb_source_track"),
+            "cross_promotion_candidates": find_cross_promotion_candidates(yt, ig),
             "youtube": yt,
             "instagram": ig,
             "facebook": fb,

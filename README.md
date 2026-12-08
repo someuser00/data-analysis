@@ -78,3 +78,20 @@ python3 upload_to_facebook.py \
 - Automatically derives a Page Access Token if `FACEBOOK_PAGE_ACCESS_TOKEN` is a System User / User token.
 - Optional `--schedule-unix <UNIX_TIMESTAMP>` schedules a Facebook Reel 10 minutes to 29 days ahead (`video_state=SCHEDULED`).
 - **Headless / GitHub Actions:** Set env vars `FACEBOOK_PAGE_ACCESS_TOKEN` and `FACEBOOK_PAGE_ID`.
+
+### 4. Parallel Daily Publisher & Winner Cross-Promotion (`auto_publish_daily.py`)
+Runs **1 video/day/platform** across two independent R&D tracks (`youtube` and `instagram`), with **Facebook Page Reels alternating daily** between the YouTube episode and the Instagram (Meta) episode (`last_fb_source_track` in `published_log.json`):
+
+- Tag episodes in `episodes/<slug>.json` with `"track": "youtube"` or `"track": "instagram"` (while keeping `youtube`, `instagram`, and `facebook` metadata blocks populated in every spec).
+- Run a daily parallel publish (or preview with `--dry-run`):
+  ```bash
+  python3 auto_publish_daily.py --privacy public --ignore-pause
+  # Optional explicit overrides:
+  #   --yt-spec episodes/ep11_yt.json --ig-spec episodes/ep12_ig.json --fb-source auto
+  #   --mode sync   # legacy 1-episode-across-all-3-platforms mode
+  ```
+- Cross-promote an outlier winner to the other platform(s) without re-uploading where it already ran:
+  ```bash
+  python3 auto_publish_daily.py --promote <slug> --to instagram,facebook --privacy public --ignore-pause
+  ```
+- Run `python3 check_performance.py --limit 5` to inspect per-track metrics and the **Cross-Promotion Radar** for ready-to-run promotion commands.

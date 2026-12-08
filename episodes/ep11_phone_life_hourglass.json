@@ -1,0 +1,44 @@
+{
+  "slug": "ep11_phone_life_hourglass",
+  "track": "instagram",
+  "custom_script": "experiments/phone_life_hourglass.py",
+  "custom_output": "output/exp_phone_life_hourglass_v1.mp4",
+  "source_footer": "Source: BLS ATUS (2025) | DataReportal & eMarketer (2026) | OECD",
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "80-YEAR LIFE BUDGET · PART 1",
+    "hero_stat": "-16.5 YRS",
+    "hero_segments": [
+      ["-16.5", "neg"],
+      [" YRS", [255, 214, 62]]
+    ],
+    "hero_sub": "58% OF YOUR FREE LIFE GONE",
+    "headline": "How Much Life Does Your Phone Steal?",
+    "accent": [252, 56, 90]
+  },
+  "instagram": {
+    "caption": "How much of your 80-year life does your phone actually steal?\n\nOut of 80 years, sleep (26.7 yrs), work & school (12 yrs), and chores (13 yrs) leave just 28.3 truly free years.\n\n• 4 hrs/day on your phone steals 11.0 full years (39% of your free life)\n• 6 hrs/day shatters half your free life — 16.5 years gone (58%)\n• Leaving under 12 years of real life truly yours\n\nSource: BLS ATUS (2025) | DataReportal & eMarketer (2026) | OECD\n\nCheck your Screen Time right now — drop your daily average below or send this to someone worse.\n\nFollow @movingdata for Part 2.",
+    "hashtags": ["#ScreenTime", "#PhoneAddiction", "#DataVisualization", "#TimeManagement", "#MovingData"]
+  },
+  "facebook": {
+    "title": "How Much Life Does Your Phone Actually Steal?",
+    "caption": "How much of your 80-year life does your phone actually steal?\n\nOut of 80 years, sleep (26.7 yrs), work & school (12 yrs), and chores (13 yrs) leave just 28.3 truly free years.\n\n• 4 hrs/day on your phone steals 11.0 full years (39% of your free life)\n• 6 hrs/day shatters half your free life — 16.5 years gone (58%)\n• Leaving under 12 years of real life truly yours\n\nSource: BLS ATUS (2025) | DataReportal & eMarketer (2026) | OECD\n\nCheck your Screen Time right now — drop your daily average below or send this to someone worse.",
+    "hashtags": ["#ScreenTime", "#PhoneAddiction", "#DataVisualization", "#TimeManagement", "#MovingData"]
+  },
+  "youtube": {
+    "title": "How Much Life Does Your Phone Actually Steal? #shorts",
+    "description": "How much of your 80-year life does your phone actually steal?\n\nOut of an 80-year life budget (BLS ATUS 2025, DataReportal & eMarketer 2026, OECD):\n• Sleep (8 hrs/day): 26.7 years\n• Work & school: 12.0 years\n• Chores, meals & errands: 13.0 years\n• True free time remaining: 28.3 years\n\nAdd daily screen time (from age 14 onward):\n• 4 hrs/day steals 11.0 free years (39% of your free life)\n• 6 hrs/day shatters half your free life — 16.5 years gone (58%)\n• Leaving only 11.8 years out of 80 truly yours\n\nCheck your Screen Time right now — drop your daily average in the comments or send this to someone worse!",
+    "hashtags": ["#ScreenTime", "#PhoneAddiction", "#DataVisualization", "#TimeManagement", "#Shorts"],
+    "tags": [
+      "Phone Screen Time Visualization",
+      "How Much Life Does Your Phone Steal",
+      "Screen Time Years Lost",
+      "80 Year Life Data Visualization",
+      "Phone Addiction Statistics",
+      "Time Budget Visualization",
+      "MovingData",
+      "Shorts"
+    ],
+    "category_id": "27"
+  }
+}

@@ -1,10 +1,10 @@
-name: Daily MovingData Short (4 PM IST)
+name: Daily MovingData Parallel R&D (YT + IG + Alternating FB)
 
 on:
-  # Paused while uploads are guided manually — uncomment below to resume 4:00 PM IST daily runs:
+  # Paused while uploads are guided manually — uncomment below to resume 6:30 PM IST (13:00 UTC) daily runs:
   # schedule:
-  #   # 10:30 UTC = 4:00 PM IST (UTC+5:30) every day
-  #   - cron: "30 10 * * *"
+  #   # 13:00 UTC = 6:30 PM IST (UTC+5:30) every day
+  #   - cron: "0 13 * * *"
   workflow_dispatch:
     inputs:
       privacy:
@@ -26,6 +26,33 @@ on:
         required: false
         default: false
         type: boolean
+      fb_source:
+        description: "Source track for today's Facebook Page Reel (daily parallel mode)"
+        required: false
+        default: "auto"
+        type: choice
+        options:
+          - auto
+          - youtube
+          - instagram
+          - none
+      promote_slug:
+        description: "Optional episode slug to cross-promote (runs --promote instead of daily queue)"
+        required: false
+        default: ""
+        type: string
+      promote_to:
+        description: "Target platform(s) when promote_slug is set"
+        required: false
+        default: "instagram"
+        type: choice
+        options:
+          - instagram
+          - youtube
+          - facebook
+          - instagram,facebook
+          - youtube,facebook
+          - all
 
 permissions:
   contents: write
@@ -49,6 +76,7 @@ jobs:
           sudo apt-get install -y -qq fonts-liberation
           python3 -m pip install --upgrade pip
           pip install -r requirements.txt
+          which google-chrome || which chromium || python3 -m playwright install chromium
 
       - name: Render & Upload Today's MovingData Short
         env:
@@ -63,14 +91,20 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           PRIVACY="${{ inputs.privacy || 'private' }}"
-          FLAGS="--privacy ${PRIVACY}"
+          FLAGS=(--privacy "${PRIVACY}")
           if [ "${{ inputs.dry_run }}" = "true" ]; then
-            FLAGS="${FLAGS} --dry-run"
+            FLAGS+=(--dry-run)
           fi
           if [ "${{ inputs.ignore_pause }}" = "true" ]; then
-            FLAGS="${FLAGS} --ignore-pause"
+            FLAGS+=(--ignore-pause)
           fi
-          python3 auto_publish_daily.py ${FLAGS}
+          PROMOTE_SLUG="${{ inputs.promote_slug }}"
+          if [ -n "${PROMOTE_SLUG}" ]; then
+            FLAGS+=(--promote "${PROMOTE_SLUG}" --to "${{ inputs.promote_to || 'instagram' }}")
+          else
+            FLAGS+=(--fb-source "${{ inputs.fb_source || 'auto' }}")
+          fi
+          python3 auto_publish_daily.py "${FLAGS[@]}"
 
       - name: Upload rendered Short & thumbnail as workflow artifact
         if: always()

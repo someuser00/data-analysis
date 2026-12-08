@@ -214,6 +214,7 @@ def main():
     parser.add_argument("--video-url", default=None, help="Public HTTPS URL to MP4 (alternative to --video)")
     parser.add_argument("--cover-url", default=None, help="Public HTTPS URL to 1080x1920 JPEG cover thumbnail")
     parser.add_argument("--thumb-offset", type=int, default=1500, help="Fallback frame offset in ms if --cover-url omitted (default: 1500)")
+    parser.add_argument("--dry-run", action="store_true", help="Validate metadata and file/URL without uploading")
     args = parser.parse_args()
 
     token_file = Path(args.token_file) if args.token_file else None
@@ -227,17 +228,28 @@ def main():
     if not args.spec or not (args.video or args.video_url):
         sys.exit("Provide --spec and either --video <local.mp4> or --video-url <https://...>")
 
-    spec = json.loads(Path(args.spec).read_text(encoding="utf-8"))
+    spec_path = Path(args.spec).resolve()
+    spec = json.loads(spec_path.read_text(encoding="utf-8"))
     ig = spec.get("instagram", {})
     yt = spec.get("youtube", {})
     caption_body = ig.get("caption", yt.get("description", "")).strip()
     hashtags = " ".join(ig.get("hashtags", ["#Reels", "#DataVisualization", "#MovingData"]))
     caption = f"{caption_body}\n\n{hashtags}".strip()
 
-    access_token, ig_user_id = load_or_refresh_token(token_file)
     video_path = Path(args.video).resolve() if args.video else None
     if video_path and not video_path.exists():
         sys.exit(f"Video file not found: {video_path}")
+
+    if args.dry_run:
+        cover_info = args.cover_url if args.cover_url else f"thumb_offset={args.thumb_offset}ms"
+        print("=== Instagram Reel Dry Run ===")
+        print(f"  Spec:    {spec_path.name}")
+        print(f"  Video:   {video_path or args.video_url}")
+        print(f"  Cover:   {cover_info}")
+        print(f"  Caption ({len(caption)} chars):\n{caption[:300]}...")
+        return
+
+    access_token, ig_user_id = load_or_refresh_token(token_file)
 
     container_id = create_reel_container(
         ig_user_id=ig_user_id,

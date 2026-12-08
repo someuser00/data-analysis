@@ -90,8 +90,10 @@ Measured via YouTube Data/Analytics APIs, Instagram Graph API, and Facebook Page
 4. **Upload Timing & Minimum Spacing:**
    - **Prime daily slot:** **`6:30 PM IST` (`13:00 UTC`)** — catches India evening scroll peak (`6:30–10:30 PM IST`), Europe afternoon, and US East Coast morning (`8:00–9:00 AM ET`) to maximize **first 30–60 minute engagement velocity**.
    - **Spacing guardrail:** Keep **`>= 18–24 hours`** between uploads (`ep04` uploaded `18 minutes` after `ep03` cannibalized initial feed distribution).
-5. **3-Platform Synchronized Publishing + ID Logging:**
-   - Publish `public` across **YouTube Shorts** (`upload_to_youtube.py`), **Instagram Reels** (`upload_to_instagram.py`), and **Facebook Page Reels** (`upload_to_facebook.py` 3-phase `rupload.facebook.com` + custom `1080×1920` cover thumbnail), automatically logging `youtube_id`, `instagram_media_id`, `facebook_video_id`, and `facebook_post_id` in `published_log.json`.
+5. **Parallel R&D Tracks (`1/day` YT + `1/day` IG) + Alternating Facebook + Outlier Cross-Promotion:**
+   - Run **two independent daily R&D tracks** (`1` video/day/platform at **`6:30 PM IST` / `13:00 UTC`** to preserve `>= 18–24h` feed spacing): assign `"track": "youtube"` or `"track": "instagram"` in `episodes/<slug>.json`, while keeping **all three** `youtube`, `instagram`, and `facebook` metadata blocks populated in every spec so any breakout is promotion-ready.
+   - **Facebook Page Reels alternates daily** (`last_fb_source_track` toggling `youtube` ↔ `instagram` in `published_log.json`) between the YouTube-track episode and the Instagram (Meta)-track episode via `auto_publish_daily.py` (using `upload_to_facebook.py` 3-phase `rupload.facebook.com` + custom `1080×1920` cover thumbnail).
+   - **Outlier Cross-Promotion:** Whenever `check_performance.py`'s **Cross-Promotion Radar** flags a single-track winner (YT: `avg_view_pct >= 75%`, `>= 1K` views, `>= 2` shares, or `>= 3` comments; IG: `Sends/Reach >= 1.5%` on `>= 200` reach, `>= 5K` plays, or `>= 3` comments), promote the clean watermark-free master `.mp4` to the remaining platform(s) via `python3 auto_publish_daily.py --promote <slug> --to <platforms> --privacy public --ignore-pause` (or declaratively via `"target_platforms"` in the episode JSON). All platform IDs (`youtube_id`, `instagram_media_id`, `facebook_video_id`, `facebook_post_id`) and `assigned_platforms` are tracked in `published_log.json`.
 
 ---
 
