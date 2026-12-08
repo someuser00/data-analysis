@@ -1,0 +1,46 @@
+{
+  "slug": "ep12_tallest_building_race",
+  "track": "instagram",
+  "custom_script": "experiments/tallest_building_race.py",
+  "custom_output": "output/exp_tallest_building_race_v2.mp4",
+  "source_footer": "Source: CTBUH (Wikipedia) · Jeddah Tower as of 7 Dec 2026",
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "WORLD'S TALLEST · 1908 TO 2028",
+    "hero_stat": "1 KM",
+    "hero_segments": [
+      ["1", [255, 214, 62]],
+      [" KM", [64, 230, 210]]
+    ],
+    "hero_sub": "FROZE 7 YEARS · NOW PAST 500 m",
+    "headline": "Every World's Tallest Building in One Skyline",
+    "accent": [255, 214, 62]
+  },
+  "youtube": {
+    "title": "This Tower Froze for 7 Years. Now It's Racing to 1 KM #shorts",
+    "description": "Jeddah Tower stopped at floor 63 in 2018 and sat frozen for seven years. Now it's past 500 m and racing toward 1,008 m. To see why that's wild, here is every world's tallest building since 1908, rising to scale on one skyline.\n\n• New York kept stealing the crown from itself: Singer 192 m (1908) → Metropolitan Life → Woolworth → 40 Wall → Chrysler\n• Empire State 381 m (1931) held the record for 39 years\n• Then each new champion was only a little taller: WTC 417 m → Sears 442 m → Petronas 452 m → Taipei 101 508 m\n• Burj Khalifa 828 m (2010) broke the pattern: 62% taller than the record before it\n• Jeddah Tower: built to beat it, frozen 2018 to 2025, now 125+ floors and 500+ m, targeting 1,008 m in 2028, the first 1 km building ever\n\nWill it actually finish this time? Yes or no in the comments.\n\nHeights: CTBUH architectural top (via Wikipedia). Jeddah Tower progress as of 7 Dec 2026; the 2028 height is the planned target.",
+    "pinned_comment": "Will Jeddah Tower actually hit 1 km by 2028? Yes or no 👇",
+    "hashtags": ["#Skyscraper", "#BurjKhalifa", "#JeddahTower", "#DataVisualization", "#Shorts"],
+    "tags": [
+      "World's Tallest Building",
+      "Tallest Buildings Timeline",
+      "Burj Khalifa vs Jeddah Tower",
+      "Jeddah Tower 1 km",
+      "Skyscraper Height Comparison",
+      "Empire State Building",
+      "Data Visualization",
+      "MovingData",
+      "Shorts"
+    ],
+    "category_id": "27"
+  },
+  "instagram": {
+    "caption": "This tower froze for 7 years — now it's racing past the Burj Khalifa to become the world's first 1 km building.\n\nJeddah Tower stopped at floor 63 in 2018 and sat silent until 2025. Now it's past 500 m and targeting 1,008 m by 2028. Watch every world's tallest building since 1908 rise to scale on one skyline:\n\n• New York passed the crown across 5 towers before the Empire State (381 m) held it for 39 years\n• For decades, each new champion was only a little taller: WTC (417 m) → Sears (442 m) → Petronas (452 m) → Taipei 101 (508 m)\n• Burj Khalifa (828 m) broke the pattern in 2010 — 62% taller than the record before it\n• Jeddah Tower is back above 500 m and 125+ floors, aiming for a full 1 km in 2028\n\nSource: CTBUH Architectural Height (via Wikipedia) · Jeddah Tower progress as of 7 Dec 2026.\n\nWill Jeddah Tower actually finish by 2028? Drop YES or NO below — or send this to someone who thinks Burj Khalifa will stay #1 forever.\n\nFollow @movingdata for daily data stories.",
+    "hashtags": ["#Skyscraper", "#BurjKhalifa", "#JeddahTower", "#Architecture", "#DataVisualization"]
+  },
+  "facebook": {
+    "title": "This Tower Froze for 7 Years. Now It's Racing to 1 KM",
+    "caption": "This tower froze for 7 years — now it's racing past the Burj Khalifa to become the world's first 1 km building.\n\nJeddah Tower stopped at floor 63 in 2018 and sat silent until 2025. Now it's past 500 m and targeting 1,008 m by 2028. Watch every world's tallest building since 1908 rise to scale on one skyline:\n\n• New York passed the crown across 5 towers before the Empire State (381 m) held it for 39 years\n• WTC (417 m) → Sears (442 m) → Petronas (452 m) → Taipei 101 (508 m)\n• Burj Khalifa (828 m) broke the pattern in 2010 — 62% taller than the record before it\n• Jeddah Tower is back above 500 m and 125+ floors, targeting 1,008 m in 2028\n\nSource: CTBUH Architectural Height (via Wikipedia) · Jeddah Tower progress as of 7 Dec 2026.\n\nWill Jeddah Tower actually finish by 2028? Drop YES or NO below — or send this to someone who thinks Burj Khalifa will stay #1 forever.",
+    "hashtags": ["#Skyscraper", "#BurjKhalifa", "#JeddahTower", "#Architecture", "#DataVisualization"]
+  }
+}

@@ -1,0 +1,13 @@
+key,name,short,city,country,crown_year,height_m,floors,source,notes
+singer,Singer Building,SINGER,New York,USA,1908,192,47,"Wikipedia: History of the world's tallest buildings (CTBUH architectural top)",Demolished 1968
+metlife,Metropolitan Life Tower,MET LIFE,New York,USA,1909,213,50,"Wikipedia / CTBUH",
+woolworth,Woolworth Building,WOOLWORTH,New York,USA,1913,241,57,"Wikipedia / CTBUH",
+wall40,40 Wall Street,40 WALL ST,New York,USA,1930,283,70,"Wikipedia / CTBUH",Held title for under a year
+chrysler,Chrysler Building,CHRYSLER,New York,USA,1930,319,77,"Wikipedia / CTBUH",
+empire,Empire State Building,EMPIRE STATE,New York,USA,1931,381,102,"Wikipedia / CTBUH",Reigned 1931-1970 (39 years)
+wtc,World Trade Center (North),WTC,New York,USA,1970,417,110,"Wikipedia / CTBUH",Destroyed 2001
+sears,Sears (Willis) Tower,SEARS,Chicago,USA,1973,442,108,"Wikipedia / CTBUH",
+petronas,Petronas Towers,PETRONAS,Kuala Lumpur,Malaysia,1998,452,88,"Wikipedia / CTBUH",Title leaves the USA
+taipei,Taipei 101,TAIPEI 101,Taipei,Taiwan,2004,508,101,"Wikipedia / CTBUH (508 m CTBUH; 510 m some sources)",
+burj,Burj Khalifa,BURJ KHALIFA,Dubai,UAE,2010,828,163,"Wikipedia / CTBUH",+62% vs Taipei 101 - biggest jump ever
+jeddah,Jeddah Tower,JEDDAH TOWER,Jeddah,Saudi Arabia,2028,1008,167,"Wikipedia Jeddah Tower (rev. 7 Dec 2026); Construction Week / Kingdom Holding Q3 2026","Under construction: 63 floors / 252 m when stalled (2018-2025); 125+ floors / 500+ m on 7 Dec 2026; target >=1,008 m Aug 2028"
