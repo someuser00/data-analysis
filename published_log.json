@@ -96,6 +96,24 @@
       "instagram_media_id": "17916449415668083",
       "facebook_video_id": "1695407862217323",
       "facebook_post_id": "122101732359572486"
+    },
+    "ep11_phone_life_hourglass": {
+      "spec": "episodes/ep11_phone_life_hourglass.json",
+      "privacy": "public",
+      "youtube": false,
+      "instagram": true,
+      "facebook": false,
+      "assigned_platforms": [
+        "instagram"
+      ],
+      "track": "instagram",
+      "promoted_to": [
+        "instagram"
+      ],
+      "promoted_at_utc": "2026-12-08T06:58:18.594539+00:00",
+      "instagram_media_id": "18661056673016955",
+      "instagram_published_at_utc": "2026-12-08T06:59:36.892200+00:00",
+      "published_at_utc": "2026-12-08T06:59:36.892200+00:00"
     }
   }
 }
