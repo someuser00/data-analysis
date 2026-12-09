@@ -1,0 +1,48 @@
+{
+  "slug": "ep13_largest_cities_millennium",
+  "track": "youtube",
+  "custom_script": "experiments/largest_cities_globe.py",
+  "custom_output": "output/exp_largest_cities_globe_v2.mp4",
+  "source_footer": "Source: Chandler (1987) · Modelski (2003) · UN WUP 2025",
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "WORLD'S LARGEST CITIES · 1000 TO 2050",
+    "hero_stat": "1,000 YEARS",
+    "hero_segments": [
+      ["1,000", [255, 214, 62]],
+      [" YEARS", [64, 240, 220]]
+    ],
+    "hero_sub": "BAGHDAD · TOKYO · DHAKA 52M BY 2050",
+    "headline": "Every #1 City on Earth Since 1000 AD, on One Globe",
+    "accent": [255, 214, 62]
+  },
+  "youtube": {
+    "title": "The World's Largest City, Every Year Since 1000 AD #shorts",
+    "description": "Watch the world's biggest city trade the crown across 1,000 years — to scale on one 3D night Earth (1000 AD → 2050).\n\n• 1000–1800: The crown barely leaves Asia — Baghdad (1.2M) → Hangzhou (1.5M) → Nanjing (1.0M) → Beijing (0.7M–1.1M)\n• 1825–1950: Factories flip the globe — London surges past 6M (6.5M in 1900) and New York becomes the first city past 10M (10.2M in 1936)\n• 1965–2005: Tokyo brings the crown back to Asia for decades\n• 2025 (UN WUP 2025 DEGURBA): The UN redraws the map — Jakarta takes #1 at 41.9M, Dhaka leaps from #9 in 2000 (17.4M) to #2 at 36.6M, and a shrinking Tokyo sits in #3 (33.4M)\n• 2050 (UN Projected): Dhaka breaks 50M for the first time ever (#1 at 52.1M ahead of Jakarta at 51.8M) while Tokyo falls to #7 (30.7M)\n\nGot a friend in one of these cities? Send this to them.\n\nData: Chandler (1987), Modelski (2003), Morris (2010), and UN DESA World Urbanization Prospects 2025 (DEGURBA harmonized Top 100 cities).",
+    "pinned_comment": "Which city do you live in (or closest to)? Drop it below 👇",
+    "hashtags": ["#Geography", "#Cities", "#History", "#DataVisualization", "#Shorts"],
+    "tags": [
+      "World's Largest Cities",
+      "Largest Cities in the World 2025",
+      "Largest City Every Year",
+      "Jakarta vs Tokyo Population",
+      "Dhaka 50 Million 2050",
+      "Largest Cities 1000 to 2050",
+      "UN World Urbanization Prospects 2025",
+      "Most Populous Cities History",
+      "3D Globe Data Visualization",
+      "MovingData",
+      "Shorts"
+    ],
+    "category_id": "27"
+  },
+  "instagram": {
+    "caption": "The world's largest city, every year since 1000 AD — on one 3D night Earth.\n\n• 1000–1800: Baghdad (1.2M) → Hangzhou (1.5M) → Nanjing (1.0M) → Beijing (1.1M) kept the crown in Asia for 8 centuries\n• 1825–1950: Industrialization flipped the map — London passed 6M and New York became the first city ever past 10M\n• 1965–2005: Tokyo reclaimed #1 and held it for decades\n• UN 2025 Map: Jakarta is #1 at 41.9M, Dhaka jumped from #9 in 2000 to #2 at 36.6M, and Tokyo slipped to #3 (33.4M)\n• By 2050: Dhaka breaks 50M (#1 at 52.1M) while Tokyo drops to #7 (30.7M)\n\nSource: Chandler (1987) · Modelski (2003) · UN WUP 2025 (DEGURBA)\n\nGot a friend in one of these cities? Send this to them.\n\nFollow @movingdata for daily data stories.",
+    "hashtags": ["#Geography", "#WorldCities", "#History", "#DataVisualization", "#Urbanization"]
+  },
+  "facebook": {
+    "title": "The World's Largest City, Every Year Since 1000 AD",
+    "caption": "The world's largest city, every year since 1000 AD — on one 3D night Earth.\n\n• 1000–1800: Baghdad (1.2M) → Hangzhou (1.5M) → Nanjing (1.0M) → Beijing (1.1M) kept the crown in Asia for 8 centuries\n• 1825–1950: Industrialization flipped the map — London passed 6M and New York became the first city ever past 10M\n• 1965–2005: Tokyo reclaimed #1 and held it for decades\n• UN 2025 Map: Jakarta is #1 at 41.9M, Dhaka jumped from #9 in 2000 to #2 at 36.6M, and Tokyo slipped to #3 (33.4M)\n• By 2050: Dhaka breaks 50M (#1 at 52.1M) while Tokyo drops to #7 (30.7M)\n\nSource: Chandler (1987) · Modelski (2003) · UN WUP 2025 (DEGURBA)\n\nGot a friend in one of these cities? Send this to them.",
+    "hashtags": ["#Geography", "#WorldCities", "#History", "#DataVisualization", "#Urbanization"]
+  }
+}
