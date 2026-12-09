@@ -1,0 +1,46 @@
+{
+  "slug": "ep14_spotify_listening_age",
+  "track": "instagram",
+  "custom_script": "experiments/spotify_listening_age.py",
+  "custom_output": "output/exp_spotify_listening_age_v1.mp4",
+  "source_footer": "Source: Spotify Wrapped 2026 · MBW (2026) · Luminate (2025/26)",
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "SPOTIFY WRAPPED 2026 · GLOBAL TOP 10",
+    "hero_stat": "1 OF 10",
+    "hero_segments": [
+      ["1", [34, 229, 132]],
+      [" OF 10", [255, 214, 62]]
+    ],
+    "hero_sub": "ONLY 1 SONG CAME OUT IN 2026",
+    "headline": "Why Your Spotify Listening Age Is 70",
+    "accent": [34, 229, 132]
+  },
+  "instagram": {
+    "caption": "Why did Spotify Wrapped 2026 tell everyone their Listening Age is 70? Check Spotify's own Global Top 10 songs of 2026.\n\nOut of the 10 most-streamed songs in the world this year, only ONE was actually released in 2026:\n\n• #1 End of Beginning (Djo) came out in 2022 — 4 years old\n• #2 Babydoll (Dominic Fike) dropped in 2018; #4 Beauty And A Beat in 2012\n• #5 SWIM (BTS) is the ONLY 2026 release in the entire Top 10\n• #10 Iris (1998) and #9 Billie Jean (1982 — 44 years old!) cracked the Global Top 10\n• Back-catalog share of the Top 10 jumped from 0.8% in 2025 to 30.9% in 2026 — while 106,000 new tracks drop daily, 88% get under 1,000 plays, and 56% of all streams go to songs 5+ years old\n\nSource: Spotify Wrapped 2026 (788M listeners) · Music Business Worldwide (Oct 2026) · Luminate (2025/26)\n\nWhat Listening Age did you get? Drop it below — or send this to your oldest-sounding friend.\n\nFollow @movingdata for daily data stories.",
+    "hashtags": ["#SpotifyWrapped", "#ListeningAge", "#MusicData", "#DataVisualization", "#Spotify2026"]
+  },
+  "facebook": {
+    "title": "Why Your Spotify Listening Age Is 70",
+    "caption": "Why did Spotify Wrapped 2026 tell everyone their Listening Age is 70? Look at Spotify's own Global Top 10 songs of 2026.\n\nOut of the 10 most-streamed songs worldwide this year, only ONE actually came out in 2026 (#5 SWIM by BTS):\n\n• #1 End of Beginning (Djo) came out in 2022\n• #2 Babydoll in 2018; #4 Beauty And A Beat in 2012\n• #10 Iris (1998) and #9 Billie Jean (1982 — 44 years old!) made the Top 10\n• Back-catalog share in the Global Top 10 surged from 0.8% in 2025 to 30.9% in 2026 (38x in one year)\n• 106,000 new songs upload every day, 88% get under 1,000 plays, and 56% of all streams go to songs 5+ years old\n\nSource: Spotify Wrapped 2026 · Music Business Worldwide (2026) · Luminate (2025/26)\n\nWhat Listening Age did you get? Drop it below — or send this to your oldest-sounding friend.",
+    "hashtags": ["#SpotifyWrapped", "#ListeningAge", "#MusicData", "#DataVisualization", "#Spotify2026"]
+  },
+  "youtube": {
+    "title": "Why Your Spotify Listening Age Is 70 #shorts",
+    "description": "Spotify Wrapped 2026 told millions of listeners their Listening Age is 70 — and Spotify's own Global Top 10 explains why.\n\nOut of the 10 most-streamed songs in the world in 2026, only ONE was actually released in 2026 (#5 SWIM by BTS):\n• #1 End of Beginning (Djo) — 2022 (4 yrs old)\n• #2 Babydoll (Dominic Fike) — 2018 (8 yrs old)\n• #3 back to friends (sombr) — Dec 2024 (2 yrs old)\n• #4 Beauty And A Beat (Justin Bieber) — 2012 (14 yrs old)\n• #6 Man I Need, #7 The Fate of Ophelia, #8 DtMF — 2025\n• #9 Billie Jean (Michael Jackson) — 1982 (44 yrs old; Thriller ranked #6 album of 2026)\n• #10 Iris (Goo Goo Dolls) — 1998 (28 yrs old)\n\nMeanwhile, back-catalog tracks (>3 yrs old) jumped from 0.8% of Global Top 10 streams in 2025 to 30.9% in 2026 (MBW), while 106,000 new tracks drop daily, 88% get fewer than 1,000 plays, and 56% of all audio streams go to music 5+ years old (Luminate).\n\nWhat Listening Age did Spotify give you? Drop yours below.\n\nData: Spotify Wrapped 2026, Music Business Worldwide (Oct 2026), Luminate Year-End 2025 / Midyear 2026 Music Reports.",
+    "pinned_comment": "Be honest — what Listening Age did Spotify Wrapped give you this year? Drop it below 👇",
+    "hashtags": ["#SpotifyWrapped", "#ListeningAge", "#MusicData", "#DataVisualization", "#Shorts"],
+    "tags": [
+      "Spotify Wrapped 2026",
+      "Spotify Listening Age",
+      "Why Is My Listening Age 70",
+      "Spotify Global Top 10 2026",
+      "Old Music Vs New Music",
+      "Billie Jean Spotify Wrapped 2026",
+      "Music Industry Data Visualization",
+      "MovingData",
+      "Shorts"
+    ],
+    "category_id": "27"
+  }
+}
