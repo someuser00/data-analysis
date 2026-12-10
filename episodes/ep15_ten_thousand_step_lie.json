@@ -1,0 +1,90 @@
+{
+  "slug": "ep15_ten_thousand_step_lie",
+  "track": "instagram",
+  "custom_script": "experiments/ten_thousand_step_lie.py",
+  "custom_output": "output/exp_ten_thousand_step_lie_v3.mp4",
+  "source_footer": "Source: Ding et al., The Lancet Public Health (2025) · Althoff et al., Nature",
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "THE LANCET 2025 · 161,176 ADULTS",
+    "hero_stat": "-47% vs -48%",
+    "hero_segments": [
+      [
+        "-47%",
+        [
+          255,
+          214,
+          62
+        ]
+      ],
+      [
+        " vs ",
+        [
+          148,
+          163,
+          184
+        ]
+      ],
+      [
+        "-48%",
+        [
+          255,
+          59,
+          92
+        ]
+      ]
+    ],
+    "hero_sub": "7,000 STEPS = 98% OF THE GAIN",
+    "headline": "The 10,000-Step Lie",
+    "accent": [
+      225,
+      45,
+      82
+    ]
+  },
+  "instagram": {
+    "caption": "You've been chasing 10,000 steps a day — but that target came from a 1965 Japanese pedometer ad, not clinical science.\n\nA Lancet Public Health review of 57 studies (161,176 adults) revealed where the real health gains happen:\n\n• Origin: Yamasa's 1965 \"Manpo-kei\" (10,000-steps meter) coined the target without trial data\n• 7,000 steps/day: cuts all-cause death risk by 47%, dementia by 38%, and cancer death by 37% (vs. 2,000)\n• 10,000 steps/day: moves mortality drop to 48% — adding ~1.1M extra steps/year for just +1 percentage point\n• Biggest jump (2,000 to 4,000 steps): already cuts death risk 36% — 2,000 extra steps buy 36 points, the last 3,000 buy just 1\n• Global averages: India 4,297 · Australia 4,491 · USA 4,774 · Germany 5,205 · Japan 6,010 · Hong Kong 6,880 (world average: 4,961 — most people sit on the steep part of the curve, where every extra walk counts most)\n\nSource: Ding et al., The Lancet Public Health (2025) · Althoff et al., Nature (717,527 users across 111 countries)\n\nCheck your phone — what's your daily step average? Drop your number below, and send this to someone still chasing 10,000.\n\nFollow @movingdata_k6q for daily data stories.",
+    "hashtags": [
+      "#10000Steps",
+      "#7000Steps",
+      "#WalkingHealth",
+      "#HealthData",
+      "#DataVisualization"
+    ]
+  },
+  "facebook": {
+    "title": "The 10,000-Step Lie",
+    "caption": "You don't need 10,000 steps a day — that number started as a 1965 Japanese pedometer slogan, not science.\n\nA Lancet Public Health review of 57 studies (161,176 adults) shows where survival gains actually peak:\n\n• Origin: Yamasa's 1965 \"Manpo-kei\" pedometer trademark coined \"10,000 steps\"\n• 7,000 steps/day: 47% lower risk of death, 38% lower dementia risk, 37% lower cancer death risk (vs. 2,000)\n• 10,000 steps/day: 48% lower death risk — roughly 1.1 million extra steps a year for just +1 percentage point\n• Steepest cliff: jumping from 2,000 to 4,000 steps already cuts death risk 36% — 2,000 extra steps buy 36 points, the last 3,000 buy just 1\n• Country averages: India 4,297 · Australia 4,491 · USA 4,774 · Germany 5,205 · Japan 6,010 · Hong Kong 6,880 — world average 4,961, right on the steep part of the curve\n\nSource: Ding et al., The Lancet Public Health (2025) · Althoff et al., Nature\n\nCheck your phone — what's your daily step average? Drop your number below, and send this to someone still chasing 10,000.",
+    "hashtags": [
+      "#10000Steps",
+      "#7000Steps",
+      "#WalkingHealth",
+      "#HealthData",
+      "#DataVisualization"
+    ]
+  },
+  "youtube": {
+    "title": "Do You Really Need 10,000 Steps? #shorts",
+    "description": "The 10,000-step target came from a 1965 Japanese pedometer ad (Yamasa's \"Manpo-kei\"), not a medical trial.\n\nIn a landmark Lancet Public Health meta-analysis of 57 studies and 161,176 adults (Ding et al., 2025), nearly all longevity benefit arrives thousands of steps earlier (compared with 2,000 steps/day):\n• 4,000 steps/day: -36% all-cause death risk (2,000 extra steps buy 36 points, while the last 3,000 buy just 1)\n• 7,000 steps/day: -47% all-cause death risk, -47% cardiovascular death, -38% dementia, -37% cancer death\n• 10,000 steps/day: -48% all-cause death risk — over 1 million extra steps per year for just +1 percentage point\n\nMeanwhile, global smartphone data (Althoff et al., Nature, 717,527 adults across 111 countries) shows not a single country averages 7,000 steps/day: India (4,297), Australia (4,491), USA (4,774), Canada (4,819), Germany (5,205), Japan (6,010), and #1 Hong Kong (6,880).\n\nCheck your phone — what is your daily step average? Drop the number below.\n\nSources: Ding et al., The Lancet Public Health (Aug 2025, doi:10.1016/S2468-2667(25)00164-1); Althoff et al., Nature.",
+    "pinned_comment": "Check your phone right now — what is your daily step average? Drop the exact number below 👇",
+    "hashtags": [
+      "#10000Steps",
+      "#7000Steps",
+      "#HealthData",
+      "#DataVisualization",
+      "#Shorts"
+    ],
+    "tags": [
+      "10000 steps myth",
+      "7000 steps study",
+      "Lancet daily steps study",
+      "how many steps a day",
+      "Manpo-kei 1965",
+      "average steps per day by country",
+      "walking health data",
+      "MovingData",
+      "Shorts"
+    ],
+    "category_id": "27"
+  }
+}
