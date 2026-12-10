@@ -172,6 +172,24 @@
       "instagram_media_id": "18140174149648516",
       "instagram_published_at_utc": "2026-12-09T08:29:44.487388+00:00",
       "published_at_utc": "2026-12-09T08:29:44.487388+00:00"
+    },
+    "ep15_ten_thousand_step_lie": {
+      "spec": "episodes/ep15_ten_thousand_step_lie.json",
+      "privacy": "public",
+      "youtube": false,
+      "instagram": true,
+      "facebook": false,
+      "assigned_platforms": [
+        "instagram"
+      ],
+      "track": "instagram",
+      "promoted_to": [
+        "instagram"
+      ],
+      "promoted_at_utc": "2026-12-10T08:35:35.245080+00:00",
+      "instagram_media_id": "18123167780080199",
+      "instagram_published_at_utc": "2026-12-10T08:37:07.832531+00:00",
+      "published_at_utc": "2026-12-10T08:37:07.832531+00:00"
     }
   }
 }
