@@ -199,6 +199,24 @@
       "instagram_media_id": "18123167780080199",
       "instagram_published_at_utc": "2026-12-10T08:37:07.832531+00:00",
       "published_at_utc": "2026-12-10T08:37:07.832531+00:00"
+    },
+    "ep16_global_housing_shock": {
+      "spec": "episodes/ep16_global_housing_shock.json",
+      "privacy": "public",
+      "youtube": false,
+      "instagram": true,
+      "facebook": false,
+      "assigned_platforms": [
+        "instagram"
+      ],
+      "track": "instagram",
+      "promoted_to": [
+        "instagram"
+      ],
+      "promoted_at_utc": "2026-12-11T09:05:49.924369+00:00",
+      "instagram_media_id": "18062297819569915",
+      "instagram_published_at_utc": "2026-12-11T09:07:27.839366+00:00",
+      "published_at_utc": "2026-12-11T09:07:27.839366+00:00"
     }
   }
 }
