@@ -158,20 +158,29 @@
     "ep14_spotify_listening_age": {
       "spec": "episodes/ep14_spotify_listening_age.json",
       "privacy": "public",
-      "youtube": false,
+      "youtube": true,
       "instagram": true,
-      "facebook": false,
+      "facebook": true,
       "assigned_platforms": [
-        "instagram"
+        "instagram",
+        "youtube",
+        "facebook"
       ],
       "track": "instagram",
       "promoted_to": [
-        "instagram"
+        "instagram",
+        "youtube",
+        "facebook"
       ],
-      "promoted_at_utc": "2026-12-09T08:28:21.132833+00:00",
+      "promoted_at_utc": "2026-12-11T08:45:16.628737+00:00",
       "instagram_media_id": "18140174149648516",
       "instagram_published_at_utc": "2026-12-09T08:29:44.487388+00:00",
-      "published_at_utc": "2026-12-09T08:29:44.487388+00:00"
+      "published_at_utc": "2026-12-11T08:46:43.904104+00:00",
+      "youtube_id": "QR7cLEdlovs",
+      "youtube_published_at_utc": "2026-12-11T08:46:36.768435+00:00",
+      "facebook_video_id": "1101879896227706",
+      "facebook_post_id": "122105722797572486",
+      "facebook_published_at_utc": "2026-12-11T08:46:43.904104+00:00"
     },
     "ep15_ten_thousand_step_lie": {
       "spec": "episodes/ep15_ten_thousand_step_lie.json",
