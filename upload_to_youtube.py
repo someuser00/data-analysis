@@ -115,6 +115,8 @@ def upload_short(
             "description": sanitize_youtube_text(description)[:5000],
             "tags": tags,
             "categoryId": category_id,
+            "defaultLanguage": "en",
+            "defaultAudioLanguage": "en",
         },
         "status": status_body,
     }
@@ -199,6 +201,7 @@ def main():
         print(f"Video:          {video_path} ({video_path.stat().st_size / (1024 * 1024):.2f} MB)")
         print(f"Thumbnail:      {thumb_path if thumb_path else 'None'}")
         print(f"Title ({len(title)}ch):   {title}")
+        print("Language:       en (audio: en)")
         print(f"Privacy:        {'private (scheduled ' + args.publish_at + ')' if args.publish_at else args.privacy}")
         print(f"Client secrets: {client_secrets} (exists={client_secrets.exists()})")
         print(f"Token file:     {token_file} (exists={token_file.exists()})")
