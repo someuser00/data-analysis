@@ -1,0 +1,46 @@
+record_type,key,label,country,median_multiple,rank_note,source_note
+threshold,affordable,Affordable,Global,3.0,3.0 & under,Demographia 2026 (1990s norm across AU/CA/IE/NZ/UK/US)
+threshold,moderately,Moderately Unaffordable,Global,4.0,3.1 to 4.0,Demographia International Housing Affordability 2026 Edition
+threshold,seriously,Seriously Unaffordable,Global,5.0,4.1 to 5.0,Demographia International Housing Affordability 2026 Edition
+threshold,severely,Severely Unaffordable,Global,8.9,5.1 to 8.9,Demographia International Housing Affordability 2026 Edition
+threshold,impossibly,Impossibly Unaffordable,Global,9.0,9.0 & over,Demographia International Housing Affordability 2026 Edition
+summary,total_markets,Total Major Markets,Global,96,96 markets across 8 nations,Demographia 2026 Edition (Q3 2025)
+summary,affordable_count,Affordable Markets,Global,0,0 of 96 markets <= 3.0x,Demographia 2026 Edition Table ES-2
+summary,moderately_count,Moderately Unaffordable Markets,Global,19,19 of 96 markets,Demographia 2026 Edition Table ES-2
+summary,seriously_count,Seriously Unaffordable Markets,Global,30,30 of 96 markets,Demographia 2026 Edition Table ES-2
+summary,severely_count,Severely Unaffordable Markets,Global,36,36 of 96 markets,Demographia 2026 Edition Table ES-2
+summary,impossibly_count,Impossibly Unaffordable Markets,Global,11,11 of 96 markets >= 9.0x,Demographia 2026 Edition Table ES-2
+summary,overall_median,Overall Market Median,Global,5.0,All 96 major markets median,Demographia 2026 Edition Table ES-2
+summary,singapore_homeownership_pct,Singapore Home Ownership Rate,Singapore,90,90%+ ownership rate,Demographia 2026 Edition Section 3
+summary,singapore_hdb_pct,Singapore HDB Household Share,Singapore,78,~78% live in HDB flats,Demographia 2026 Edition Section 3
+national,SGP,Singapore,Singapore,4.3,Resale HDB flats median,Demographia 2026 Edition Table ES-2
+national,USA,United States,United States,4.5,58 markets (down from 4.8 in 2023),Demographia 2026 Edition Table ES-2
+national,IRL,Ireland,Ireland,4.9,1 market (Dublin),Demographia 2026 Edition Table ES-2
+national,GBR,United Kingdom,United Kingdom,5.2,23 markets (13 severely unaffordable),Demographia 2026 Edition Table ES-2
+national,CAN,Canada,Canada,5.4,6 markets (4 severely/impossibly unaffordable),Demographia 2026 Edition Table ES-2
+national,NZL,New Zealand,New Zealand,7.7,1 market (Auckland),Demographia 2026 Edition Table ES-2
+national,AUS,Australia,Australia,9.9,5 markets (4 of 5 impossibly unaffordable),Demographia 2026 Edition Table ES-2
+national,HKG,China: Hong Kong,China,14.1,1 market (Hong Kong),Demographia 2026 Edition Table ES-2
+city,CLE,Cleveland,United States,3.1,#1 most affordable (still > 3.0),Demographia 2026 Edition (Q3 2025)
+city,PIT,Pittsburgh,United States,3.2,#2 most affordable,Demographia 2026 Edition (Q3 2025)
+city,EDM,Edmonton,Canada,3.6,Tied #3 (best non-US ever),Demographia 2026 Edition (Q3 2025)
+city,STL,St. Louis,United States,3.6,Tied #3 most affordable,Demographia 2026 Edition (Q3 2025)
+city,SHF,Sheffield,United Kingdom,3.7,Tied #7 most affordable,Demographia 2026 Edition (Q3 2025)
+city,SGP,Singapore,Singapore,4.3,#25 most affordable (90%+ own),Demographia 2026 Edition (Q3 2025)
+city,NYC,New York,United States,7.5,Severely unaffordable,Demographia 2026 Edition (Q3 2025)
+city,TOR,Toronto,Canada,7.6,#81 least affordable,Demographia 2026 Edition (Q3 2025)
+city,AKL,Auckland,New Zealand,7.7,Severely unaffordable,Demographia 2026 Edition (Q3 2025)
+city,MIA,Miami,United States,7.8,Least affordable non-impossible US,Demographia 2026 Edition (Q3 2025)
+city,PER,Perth,Australia,8.0,Only non-impossible Aussie city,Demographia 2026 Edition (Q3 2025)
+city,LON,London,United Kingdom,8.5,Greater London (UK least affordable),Demographia 2026 Edition (Q3 2025)
+city,SDG,San Diego,United States,9.0,#11 least affordable,Demographia 2026 Edition (Q3 2025)
+city,SFO,San Francisco,United States,9.4,#10 least affordable,Demographia 2026 Edition (Q3 2025)
+city,MEL,Melbourne,Australia,9.5,#9 least affordable,Demographia 2026 Edition (Q3 2025)
+city,BNE,Brisbane,Australia,9.9,#8 least affordable,Demographia 2026 Edition (Q3 2025)
+city,HNL,Honolulu,United States,10.4,#7 least affordable,Demographia 2026 Edition (Q3 2025)
+city,LAX,Los Angeles,United States,10.7,#6 least affordable,Demographia 2026 Edition (Q3 2025)
+city,VAN,Vancouver,Canada,10.8,#5 least affordable,Demographia 2026 Edition (Q3 2025)
+city,ADL,Adelaide,Australia,11.2,#4 least affordable,Demographia 2026 Edition (Q3 2025)
+city,SJC,San Jose,United States,11.3,#3 least affordable,Demographia 2026 Edition (Q3 2025)
+city,SYD,Sydney,Australia,14.0,#2 least affordable (0.1 behind HK),Demographia 2026 Edition (Q3 2025)
+city,HKG,Hong Kong,China,14.1,#1 least affordable (16th straight year),Demographia 2026 Edition (Q3 2025)

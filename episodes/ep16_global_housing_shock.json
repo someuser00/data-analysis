@@ -1,0 +1,90 @@
+{
+  "slug": "ep16_global_housing_shock",
+  "track": "instagram",
+  "custom_script": "experiments/global_housing_shock.py",
+  "custom_output": "output/exp_global_housing_shock_v1.mp4",
+  "source_footer": "Source: Demographia International Housing Affordability (2026) · Q3 2025",
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "DEMOGRAPHIA 2026 · 96 MAJOR CITIES",
+    "hero_stat": "3 vs 14 YRS",
+    "hero_segments": [
+      [
+        "3",
+        [
+          255,
+          214,
+          62
+        ]
+      ],
+      [
+        " vs ",
+        [
+          148,
+          163,
+          184
+        ]
+      ],
+      [
+        "14 YRS",
+        [
+          255,
+          59,
+          92
+        ]
+      ]
+    ],
+    "hero_sub": "0 OF 96 CITIES ARE AFFORDABLE",
+    "headline": "Years of Full Salary to Buy 1 Home",
+    "accent": [
+      255,
+      59,
+      92
+    ]
+  },
+  "instagram": {
+    "caption": "Could you buy a home with 3 years of salary? Not a single major city on this list passes anymore.\n\nDemographia's 2026 International Housing Affordability report tracked 96 major markets across 8 countries (Q3 2025):\n\n• 0 of 96 pass the 3.0x affordable norm — even #1 Cleveland sits at 3.1x (Pittsburgh 3.2x, Edmonton & St. Louis 3.6x)\n• Severe strain: New York takes 7.5x full annual income and London takes 8.5x (US median 4.5x, UK 5.2x, Canada 5.4x)\n• Impossible tier (9.0x+): Vancouver hits 10.8x, Los Angeles 10.7x, and San Jose 11.3x\n• Australia shock: Sydney surged to 14.0x, practically tying #1 Hong Kong (14.1x) — and 4 of Australia's 5 major cities are now 9.0x+\n• The twist: packed island Singapore sits at just 4.3x with 90%+ homeownership (~78% public HDB flats)\n\nSource: Demographia International Housing Affordability (2026 Edition, Q3 2025)\n\nHow many years of salary is a home where you live? Drop your city + number below, or send this to a friend house-hunting.\n\nFollow @movingdata_k6q for daily data stories.",
+    "hashtags": [
+      "#HousingCrisis",
+      "#RealEstateData",
+      "#CostOfLiving",
+      "#PersonalFinance",
+      "#DataVisualization"
+    ]
+  },
+  "facebook": {
+    "title": "How Many Years of Salary Buys 1 Home?",
+    "caption": "Could you buy a home with 3 years of salary? Not a single major city passes anymore.\n\nDemographia's 2026 International Housing Affordability report tracked 96 major markets across 8 nations (Q3 2025):\n\n• 0 of 96 pass the 3.0x affordable norm — even #1 Cleveland is 3.1x (Pittsburgh 3.2x, Edmonton & St. Louis 3.6x)\n• New York takes 7.5x annual income and London takes 8.5x (US median 4.5x, UK 5.2x, Canada 5.4x)\n• Impossible tier (9.0x+): Vancouver 10.8x, Los Angeles 10.7x, San Jose 11.3x\n• Australia shock: Sydney hit 14.0x, practically tying #1 Hong Kong (14.1x), with 4 of 5 Aussie cities at 9.0x+\n• The Singapore twist: a tiny packed island at 4.3x with 90%+ homeownership (~78% HDB flats)\n\nSource: Demographia International Housing Affordability (2026 Edition, Q3 2025)\n\nHow many years of salary is a home where you live? Drop your city + number below, or send this to a friend house-hunting.",
+    "hashtags": [
+      "#HousingCrisis",
+      "#RealEstateData",
+      "#CostOfLiving",
+      "#PersonalFinance",
+      "#DataVisualization"
+    ]
+  },
+  "youtube": {
+    "title": "How Many Years of Salary Buys 1 Home? #shorts",
+    "description": "Thirty years ago, a typical home cost 3 years of household income or less. Today, 0 out of 96 major cities meet that benchmark.\n\nVerified numbers from Demographia International Housing Affordability (2026 Edition, Q3 2025):\n• 0 of 96 markets at 3.0x or under — best is Cleveland (3.1x), Pittsburgh (3.2x), Edmonton & St. Louis (3.6x)\n• New York: 7.5x · London: 8.5x (national medians: US 4.5x, UK 5.2x, Canada 5.4x)\n• Impossibly unaffordable (9.0x+): San Francisco 9.4x, Melbourne 9.5x, Brisbane 9.9x, Los Angeles 10.7x, Vancouver 10.8x, Adelaide 11.2x, San Jose 11.3x\n• Sydney hit 14.0x — practically tying #1 Hong Kong at 14.1x, with 4 of Australia's 5 major cities in the impossible tier\n• Singapore twist: just 4.3x with 90%+ homeownership (~78% live in HDB public housing)\n\nHow many years of pay is a home where you live? Drop your city and number below!\n\nSource: Demographia International Housing Affordability, 2026 Edition (Wendell Cox / Chapman University & Frontier Centre).",
+    "pinned_comment": "How many years of household pay does a home cost in your city right now? Drop your city + number below 👇",
+    "hashtags": [
+      "#HousingCrisis",
+      "#RealEstate",
+      "#CostOfLiving",
+      "#DataVisualization",
+      "#Shorts"
+    ],
+    "tags": [
+      "Housing Affordability 2026",
+      "Demographia 2026",
+      "Years of Salary to Buy a House",
+      "Sydney Housing Crisis",
+      "Vancouver Real Estate",
+      "Singapore HDB Housing",
+      "Cost of Living Data Visualization",
+      "MovingData",
+      "Shorts"
+    ],
+    "category_id": "27"
+  }
+}
