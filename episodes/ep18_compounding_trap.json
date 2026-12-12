@@ -1,0 +1,47 @@
+{
+  "slug": "ep18_compounding_trap",
+  "track": "instagram",
+  "custom_script": "experiments/compounding_trap.py",
+  "custom_output": "output/exp_compounding_trap_v1.mp4",
+  "source_footer": "Source: NYU Stern / Damodaran (1928-2025) · S&P 500",
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "S&P 500 ~10% HIST. · $300/MO TO 65",
+    "hero_stat": "$36K vs $108K",
+    "hero_segments": [
+      ["$36K", [255, 214, 62]],
+      [" vs ", [148, 163, 184]],
+      ["$108K", [255, 59, 92]]
+    ],
+    "hero_sub": "3x LESS CASH · NEARLY 2x WEALTH",
+    "headline": "How $36K Beats $108K by Age 65",
+    "accent": [255, 214, 62]
+  },
+  "instagram": {
+    "caption": "How does investing $36,000 beat investing $108,000 — finishing with nearly TWICE as much money by age 65?\n\nUsing NYU Stern / Damodaran S&P 500 long-run averages (~10% nominal, ~7% inflation-adjusted real; 1928-2025) on a consistent $300/month plan compounded monthly to age 65:\n\n• START AT 55 (10 yrs): $36,000 in → $61,453 out (1.7x; at 8%: $54,884)\n• START AT 45 (20 yrs): $72,000 in → $227,811 out (3.2x; at 8%: $176,706)\n• START AT 35 (30 yrs): $108,000 in → $678,146 out (6.3x; at 8%: $447,108)\n• AGE 25-35 ONLY (invest 10 yrs, then $0 forever): $36,000 in → $1,219,077 out (33.9x! Even at 8%: $600,195 vs $447,108)\n• START AT 25 (40 yrs, never stop): $144,000 in → $1,897,224 out (13.2x) — meaning 64% of the $1.90M came from their 20s alone\n\nNote: Educational compounding illustration using constant nominal annualized S&P 500 averages; actual yearly market returns fluctuate. Not financial advice.\n\nSource: NYU Stern / Damodaran (1928-2025) · S&P 500\n\nWhat age did you start investing? Drop the number — or 0 — below and send this to someone in their 20s.\n\nFollow @movingdata_k6q for daily data stories.",
+    "hashtags": ["#CompoundInterest", "#Investing", "#PersonalFinance", "#DataVisualization", "#SP500"]
+  },
+  "facebook": {
+    "title": "How Does $36K Beat $108K by Age 65?",
+    "caption": "How can investing $36,000 finish with nearly twice as much wealth by age 65 as investing $108,000?\n\nWith $300/month compounded monthly to age 65 at historical S&P 500 nominal averages (~10% nominal, ~7% real, NYU Stern / Damodaran 1928-2025):\n\n• START AT 55 (10 yrs): $36,000 in → $61,453 (1.7x)\n• START AT 45 (20 yrs): $72,000 in → $227,811 (3.2x)\n• START AT 35 (30 yrs): $108,000 in → $678,146 (6.3x; $447,108 at 8%)\n• AGE 25-35 ONLY (10 yrs then STOP): $36,000 in → $1,219,077 (33.9x; $600,195 at 8%)\n• START AT 25 (40 yrs): $144,000 in → $1,897,224 (13.2x) — 64% of the fortune came from age 25-35 alone\n\nEducational math illustration using historical S&P 500 averages; real annual market returns vary and this is not financial advice.\n\nWhat age did you start investing? Drop the number — or 0 — below and send this to someone in their 20s.",
+    "hashtags": ["#CompoundInterest", "#Investing", "#PersonalFinance", "#DataVisualization", "#SP500"]
+  },
+  "youtube": {
+    "title": "How Does $36K Beat $108K by Age 65? #shorts",
+    "description": "How can putting away 3x LESS cash leave you with nearly 2x MORE wealth at retirement?\n\nModeled with $300/month compounded monthly to age 65 using NYU Stern / Damodaran S&P 500 long-term return data (1928-2025: ~10% nominal average, ~7% inflation-adjusted real return):\n• Start at 55 (10 yrs): $36,000 cash in → $61,453 out (1.7x | 8% conservative: $54,884)\n• Start at 45 (20 yrs): $72,000 cash in → $227,811 out (3.2x | 8% conservative: $176,706)\n• Start at 35 (30 yrs): $108,000 cash in → $678,146 out (6.3x | 8% conservative: $447,108)\n• Age 25-35 ONLY (stop after 10 yrs): $36,000 cash in → $1,219,077 out (33.9x | 8% conservative: $600,195)\n• Start at 25 (never stop, 40 yrs): $144,000 cash in → $1,897,224 out (13.2x | 8% conservative: $1,047,302)\n\n64% ($1.22M) of the continuous Age 25 investor's $1.90M portfolio came from their first 10 years alone.\n\nNote: Educational compounding illustration assuming constant annualized market averages; actual stock market returns vary substantially year to year. For education only, not investment advice.\n\nWhat age did you start investing? Drop the number — or 0 — below.\n\nData: Aswath Damodaran / NYU Stern Historical Returns on Stocks, Bonds and Bills (1928-2025).",
+    "pinned_comment": "What age did you start investing? Drop the number — or 0 — below and send this to someone in their 20s 👇",
+    "hashtags": ["#CompoundInterest", "#Investing", "#PersonalFinance", "#DataVisualization", "#Shorts"],
+    "tags": [
+      "Compound Interest Trap",
+      "Start Investing At 25 Vs 35",
+      "S&P 500 300 A Month To 65",
+      "Time In The Market",
+      "Investing In Your 20s",
+      "Wealth Building Data",
+      "Personal Finance Data Visualization",
+      "MovingData",
+      "Shorts"
+    ],
+    "category_id": "27"
+  }
+}

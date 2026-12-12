@@ -1,0 +1,47 @@
+{
+  "slug": "ep17_pushup_heart_test",
+  "track": "youtube",
+  "custom_script": "experiments/pushup_heart_test.py",
+  "custom_output": "output/exp_pushup_heart_test_v1.mp4",
+  "source_footer": "Source: Yang et al., JAMA Network Open (2019) · Mayo Clinic",
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "HARVARD JAMA STUDY · 1,104 MEN · 10 YRS",
+    "hero_stat": "10 vs 40+",
+    "hero_segments": [
+      ["10", [255, 59, 92]],
+      [" vs ", [148, 163, 184]],
+      ["40+", [34, 229, 132]]
+    ],
+    "hero_sub": "40+ PUSH-UPS = -96% HEART RISK",
+    "headline": "Can 40 Push-Ups Predict Your Heart Risk?",
+    "accent": [34, 229, 132]
+  },
+  "instagram": {
+    "caption": "Can a two-minute push-up test predict your 10-year heart risk?\n\nHarvard researchers tracked 1,104 active men (mean age 39.6) over 10 years (8,601 person-years, 37 cardiovascular events) in JAMA Network Open:\n\n• 0-10 push-ups: 1,757 heart events per 100k person-years (8 events — baseline)\n• 11-20 push-ups: 625 per 100k (-64% risk, IRR 0.36)\n• 21-30 push-ups: 288 per 100k (-84% risk, IRR 0.16; beats Mayo Clinic good fitness targets for age 35 [21] and age 45 [16])\n• 31-40 push-ups: 433 per 100k (-75% risk, IRR 0.25)\n• 41+ push-ups: 79 per 100k (-96% risk, IRR 0.04 — ONLY 1 of 37 events in 10 years)\n• Even the fittest treadmill VO2max group (57+) still had 273 events per 100k person-years (3.46x higher rate than 41+ push-ups)\n\nNote: Observational association study in active male firefighters — reflects overall fitness association, not direct causation.\n\nSource: Yang et al., JAMA Network Open 2019 · Mayo Clinic\n\nBe honest — how many strict push-ups can you do right now? Drop your number below.\n\nFollow @movingdata_k6q for daily data stories.",
+    "hashtags": ["#PushUpTest", "#HeartHealth", "#FitnessData", "#DataVisualization", "#HarvardStudy"]
+  },
+  "facebook": {
+    "title": "Can 40 Push-Ups Predict Your Heart Risk?",
+    "caption": "Can a two-minute push-up test predict your 10-year heart risk?\n\nHarvard researchers followed 1,104 active men (mean age 39.6) for 10 years (8,601 person-years, 37 cardiovascular events) in JAMA Network Open:\n\n• 0-10 push-ups: 1,757 heart events per 100k person-years (8 events)\n• 11-20 push-ups: 625 per 100k (-64%)\n• 21-30 push-ups: 288 per 100k (-84%, clearing Mayo Clinic good fitness targets for ages 35 and 45)\n• 31-40 push-ups: 433 per 100k (-75%)\n• 41+ push-ups: 79 per 100k (-96% — just 1 of 37 events in 10 years)\n• Submaximal treadmill VO2max top tier (57+): 273 per 100k (over 3x higher than 41+ push-ups)\n\nNote: Observational association in active male firefighters (association, not causation).\n\nSource: Yang et al., JAMA Network Open 2019 · Mayo Clinic\n\nHow many strict push-ups can you do right now? Drop your number below.",
+    "hashtags": ["#PushUpTest", "#HeartHealth", "#FitnessData", "#DataVisualization", "#HarvardStudy"]
+  },
+  "youtube": {
+    "title": "Can 40 Push-Ups Predict Your Heart Risk? #shorts",
+    "description": "Can push-up capacity predict 10-year cardiovascular risk better than a hospital treadmill stress test?\n\nIn a landmark 10-year Harvard study published in JAMA Network Open (Yang et al., 2019), researchers followed 1,104 active adult men (mean age 39.6, 8,601 person-years, 37 total cardiovascular events):\n• 0-10 push-ups: 8 events | 1,757 per 100k person-years (IRR 1.00 baseline)\n• 11-20 push-ups: 9 events | 625 per 100k py (-64%, IRR 0.36)\n• 21-30 push-ups: 9 events | 288 per 100k py (-84%, IRR 0.16; age+BMI adjusted HR 0.25)\n• 31-40 push-ups: 10 events | 433 per 100k py (-75%, IRR 0.25)\n• 41+ push-ups: 1 event | 79 per 100k py (-96%, IRR 0.04 — just 1 of 37 events)\n• Treadmill submaximal VO2max top tier (57+): 1 event | 273 per 100k py (3.46x higher rate, not statistically significant)\n\nMayo Clinic good-fitness push-up benchmarks for men: Age 25: 28 | Age 35: 21 | Age 45: 16 | Age 55: 12 | Age 65: 10.\n\nStudy caveat: Observational study in active male Indiana firefighters; demonstrates a strong clinical association, not standalone medical causation or diagnosis.\n\nHow many strict push-ups can you do right now? Drop your number below.\n\nData: Yang et al., JAMA Network Open 2019;2(2):e188341 · Mayo Clinic Fitness Benchmarks.",
+    "pinned_comment": "Be honest — how many strict push-ups can you do in one set right now? Drop your number below 👇",
+    "hashtags": ["#PushUpTest", "#HeartHealth", "#FitnessData", "#DataVisualization", "#Shorts"],
+    "tags": [
+      "Push Up Heart Test",
+      "40 Push Ups Heart Risk",
+      "Harvard Push Up Study JAMA",
+      "Mayo Clinic Push Up Target",
+      "Push Ups Vs Treadmill VO2max",
+      "Cardiovascular Fitness Data",
+      "How Many Push Ups For Your Age",
+      "MovingData",
+      "Shorts"
+    ],
+    "category_id": "27"
+  }
+}

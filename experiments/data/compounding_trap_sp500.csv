@@ -1,0 +1,10 @@
+record_type,key,label,start_age,stop_age,contrib_years,cash_in_usd,fv_10pct_usd,fv_8pct_usd,mult_10pct,note
+vault,age_55_65,START 55,55,65,10,36000,61453,54884,1.7,10 yrs investing ($36K in -> $61K)
+vault,age_45_65,START 45,45,65,20,72000,227811,176706,3.2,20 yrs investing ($72K in -> $228K)
+vault,age_25_35_only,25-35 ONLY,25,35,10,36000,1219077,600195,33.9,10 yrs then STOP forever ($36K in -> $1.22M!)
+vault,age_35_65,START 35,35,65,30,108000,678146,447108,6.3,30 yrs investing ($108K in -> $678K)
+vault,age_25_65,START 25,25,65,40,144000,1897224,1047302,13.2,40 yrs investing ($144K in -> $1.90M; 64% from first 10 yrs)
+meta,monthly_deposit,Monthly Deposit,0,0,0,300,0,0,0,$300/month ($3600/yr) compounded monthly to age 65
+meta,sp500_nominal_pct,S&P 500 Nominal Avg,0,0,0,10,0,0,0,NYU Stern / Damodaran 1928-2025 ~10% nominal
+meta,sp500_real_pct,S&P 500 Real Avg,0,0,0,7,0,0,0,NYU Stern / Damodaran 1928-2025 ~7% inflation-adjusted
+meta,first_decade_share_pct,Age 25-35 Wealth Share,0,0,0,64,0,0,0,64% of $1.90M came from the first 10 years

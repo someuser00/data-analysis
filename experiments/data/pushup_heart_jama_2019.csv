@@ -1,0 +1,17 @@
+record_type,key,label,participants,events,rate_per_100k_py,irr,risk_reduction_pct,note
+pushup_tier,0_10,0-10,75,8,1757,1.00,0,Reference group (~15% 10-yr cumulative CVD risk)
+pushup_tier,11_20,11-20,200,9,625,0.36,64,IRR 0.36 (95% CI 0.14-0.92)
+pushup_tier,21_30,21-30,389,9,288,0.16,84,IRR 0.16 (95% CI 0.06-0.42); HR 0.25 age+BMI adj
+pushup_tier,31_40,31-40,285,10,433,0.25,75,IRR 0.25 (95% CI 0.10-0.62)
+pushup_tier,41_plus,41+,155,1,79,0.04,96,IRR 0.04 (95% CI 0.01-0.36); only 1 of 37 CVD events
+vo2_tier,vo2_le35,<=35,,3,904,1.00,0,Lowest treadmill estimated VO2max
+vo2_tier,vo2_ge57,>=57,,1,273,0.30,70,"Highest treadmill VO2max (IRR 0.30, CI 0.03-2.91 NS)"
+mayo_age_men,age_25,Age 25,28,0,0,0,0,"Mayo Clinic good fitness target (men: 28, women: 20)"
+mayo_age_men,age_35,Age 35,21,0,0,0,0,"Mayo Clinic good fitness target (men: 21, women: 19)"
+mayo_age_men,age_45,Age 45,16,0,0,0,0,"Mayo Clinic good fitness target (men: 16, women: 14)"
+mayo_age_men,age_55,Age 55,12,0,0,0,0,"Mayo Clinic good fitness target (men: 12, women: 10)"
+mayo_age_men,age_65,Age 65,10,0,0,0,0,"Mayo Clinic good fitness target (men: 10, women: 10)"
+summary,total_men,Total Men,1104,0,0,0,0,Yang et al. JAMA Network Open 2019
+summary,total_events,Total CVD Events,0,37,0,0,0,10-year follow-up
+summary,person_years,Person-Years,8601,0,0,0,0,Total cohort follow-up
+summary,mean_age_tenths,Mean Age (x10),396,0,0,0,0,Mean age 39.6 (SD 9.2) yrs
