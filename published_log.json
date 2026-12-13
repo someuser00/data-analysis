@@ -217,6 +217,29 @@
       "instagram_media_id": "18062297819569915",
       "instagram_published_at_utc": "2026-12-11T09:07:27.839366+00:00",
       "published_at_utc": "2026-12-11T09:07:27.839366+00:00"
+    },
+    "ep17_pushup_heart_test": {
+      "spec": "episodes/ep17_pushup_heart_test.json",
+      "privacy": "public",
+      "youtube": true,
+      "instagram": false,
+      "facebook": true,
+      "assigned_platforms": [
+        "youtube",
+        "facebook"
+      ],
+      "track": "youtube",
+      "promoted_to": [
+        "youtube",
+        "facebook"
+      ],
+      "promoted_at_utc": "2026-12-13T14:02:20.254003+00:00",
+      "youtube_id": "o8tmo3lB6X4",
+      "youtube_published_at_utc": "2026-12-13T14:03:46.529729+00:00",
+      "published_at_utc": "2026-12-13T14:03:52.115032+00:00",
+      "facebook_video_id": "1476792801298822",
+      "facebook_post_id": "122107787193572486",
+      "facebook_published_at_utc": "2026-12-13T14:03:52.115032+00:00"
     }
   }
 }
