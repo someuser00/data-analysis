@@ -222,24 +222,28 @@
       "spec": "episodes/ep17_pushup_heart_test.json",
       "privacy": "public",
       "youtube": true,
-      "instagram": false,
+      "instagram": true,
       "facebook": true,
       "assigned_platforms": [
         "youtube",
-        "facebook"
+        "facebook",
+        "instagram"
       ],
       "track": "youtube",
       "promoted_to": [
         "youtube",
-        "facebook"
+        "facebook",
+        "instagram"
       ],
-      "promoted_at_utc": "2026-12-13T14:02:20.254003+00:00",
+      "promoted_at_utc": "2026-12-13T17:58:47.653400+00:00",
       "youtube_id": "o8tmo3lB6X4",
       "youtube_published_at_utc": "2026-12-13T14:03:46.529729+00:00",
-      "published_at_utc": "2026-12-13T14:03:52.115032+00:00",
+      "published_at_utc": "2026-12-13T18:00:21.267457+00:00",
       "facebook_video_id": "1476792801298822",
       "facebook_post_id": "122107787193572486",
-      "facebook_published_at_utc": "2026-12-13T14:03:52.115032+00:00"
+      "facebook_published_at_utc": "2026-12-13T14:03:52.115032+00:00",
+      "instagram_media_id": "18123136783804716",
+      "instagram_published_at_utc": "2026-12-13T18:00:21.267457+00:00"
     },
     "ep18_compounding_trap": {
       "spec": "episodes/ep18_compounding_trap.json",
