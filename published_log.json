@@ -262,6 +262,24 @@
       "instagram_media_id": "17926074693453876",
       "instagram_published_at_utc": "2026-12-13T14:06:11.785753+00:00",
       "published_at_utc": "2026-12-13T14:06:11.785753+00:00"
+    },
+    "ep19_you_vs_8b_income": {
+      "spec": "episodes/ep19_you_vs_8b_income.json",
+      "privacy": "public",
+      "youtube": false,
+      "instagram": true,
+      "facebook": false,
+      "assigned_platforms": [
+        "instagram"
+      ],
+      "track": "instagram",
+      "promoted_to": [
+        "instagram"
+      ],
+      "promoted_at_utc": "2026-12-14T14:29:57.181462+00:00",
+      "instagram_media_id": "18127829927313862",
+      "instagram_published_at_utc": "2026-12-14T14:32:01.568387+00:00",
+      "published_at_utc": "2026-12-14T14:32:01.568387+00:00"
     }
   }
 }
