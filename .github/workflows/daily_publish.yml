@@ -1,16 +1,15 @@
 name: Daily MovingData Parallel R&D (YT + IG + Alternating FB)
 
 on:
-  # Paused while uploads are guided manually — uncomment below to resume 6:30 PM IST (13:00 UTC) daily runs:
-  # schedule:
-  #   # 13:00 UTC = 6:30 PM IST (UTC+5:30) every day
-  #   - cron: "0 13 * * *"
+  schedule:
+    # 13:00 UTC = 6:30 PM IST (UTC+5:30) every day
+    - cron: "0 13 * * *"
   workflow_dispatch:
     inputs:
       privacy:
         description: "YouTube upload privacy"
         required: true
-        default: "private"
+        default: "public"
         type: choice
         options:
           - private
@@ -23,6 +22,11 @@ on:
         type: boolean
       ignore_pause:
         description: "Bypass pause_until_utc for this manual run"
+        required: false
+        default: false
+        type: boolean
+      force_spacing:
+        description: "Bypass 18-hour per-platform spacing guard"
         required: false
         default: false
         type: boolean
@@ -90,13 +94,16 @@ jobs:
           FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          PRIVACY="${{ inputs.privacy || 'private' }}"
+          PRIVACY="${{ inputs.privacy || 'public' }}"
           FLAGS=(--privacy "${PRIVACY}")
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             FLAGS+=(--dry-run)
           fi
           if [ "${{ inputs.ignore_pause }}" = "true" ]; then
             FLAGS+=(--ignore-pause)
+          fi
+          if [ "${{ inputs.force_spacing }}" = "true" ]; then
+            FLAGS+=(--force-spacing)
           fi
           PROMOTE_SLUG="${{ inputs.promote_slug }}"
           if [ -n "${PROMOTE_SLUG}" ]; then
@@ -126,6 +133,7 @@ jobs:
           git add published_log.json episodes/
           if ! git diff --cached --quiet; then
             git commit -m "chore: record daily MovingData Short publish [skip ci]"
+            git pull --rebase --autostash origin main
             git push
           fi
 
@@ -134,6 +142,15 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          mkdir -p output
+          cat > output/failure_alert.md <<EOF
+          The MovingData daily pipeline failed.
+
+          **Run logs:** ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+          Please check token expiry (YouTube/Instagram/Facebook) or episode JSON validation.
+          EOF
           gh issue create \
             --title "MovingData Daily Pipeline Failed (Run #${{ github.run_number }})" \
-            --body "The MovingData Shorts pipeline failed.\n\n**Run logs:** ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\n\nPlease check token expiry (YouTube/Instagram/Facebook) or episode JSON formatting."
+            --body-file output/failure_alert.md
+

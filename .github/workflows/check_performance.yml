@@ -1,13 +1,26 @@
 name: Check Upload Performance
 
 on:
+  schedule:
+    # 10:00 UTC = 3:30 PM IST every Sunday
+    - cron: "0 10 * * 0"
   workflow_dispatch:
     inputs:
       limit:
         description: "Number of recent uploads to fetch per platform"
         required: false
-        default: "1"
+        default: "20"
         type: string
+      auto_queue:
+        description: "Auto-queue eligible breakout episodes into promotion_queue"
+        required: false
+        default: true
+        type: boolean
+      open_digest_issue:
+        description: "Open GitHub Issue with Sunday Weekly Digest & Long-Form Brief"
+        required: false
+        default: true
+        type: boolean
       youtube_id:
         description: "Optional specific YouTube video ID"
         required: false
@@ -25,7 +38,8 @@ on:
         type: string
 
 permissions:
-  contents: read
+  contents: write
+  issues: write
 
 jobs:
   check-performance:
@@ -44,7 +58,7 @@ jobs:
           python3 -m pip install --upgrade pip -q
           pip install -q "requests>=2.32.0" "google-api-python-client>=2.140.0" "google-auth-oauthlib>=1.2.0"
 
-      - name: Fetch Performance Across YouTube, Instagram & Facebook
+      - name: Fetch Performance, History & Weekly Digest
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
@@ -53,8 +67,18 @@ jobs:
           INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
           FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
           FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          ARGS=(--limit "${{ inputs.limit || '1' }}" --json-out output/performance_report.json --md-out output/performance_report.md)
+          ARGS=(
+            --limit "${{ inputs.limit || '20' }}"
+            --json-out output/performance_report.json
+            --md-out output/performance_report.md
+            --history-file metrics_history.json
+            --weekly-digest-out output/weekly_digest.md
+          )
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.auto_queue }}" = "true" ]; then
+            ARGS+=(--auto-queue-promotions)
+          fi
           if [ -n "${{ inputs.youtube_id }}" ]; then
             ARGS+=(--youtube-id "${{ inputs.youtube_id }}")
           fi
@@ -66,7 +90,7 @@ jobs:
           fi
           python3 check_performance.py "${ARGS[@]}"
 
-      - name: Upload performance report artifact
+      - name: Upload performance report & weekly digest artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -74,5 +98,56 @@ jobs:
           path: |
             output/performance_report.md
             output/performance_report.json
+            output/weekly_digest.md
+            output/token_alert.md
           retention-days: 14
           if-no-files-found: ignore
+
+      - name: Commit metrics_history.json and updated promotion_queue
+        if: ${{ github.event_name == 'schedule' || inputs.auto_queue == true }}
+        run: |
+          git config user.name "movingdata-bot"
+          git config user.email "movingdata-bot@users.noreply.github.com"
+          git add metrics_history.json published_log.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: record weekly MovingData metrics snapshot & promotion queue [skip ci]"
+            git pull --rebase --autostash origin main
+            git push
+          fi
+
+      - name: Open Weekly Digest Issue (Sunday / Requested)
+        if: ${{ (github.event_name == 'schedule' || inputs.open_digest_issue == true) }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -s output/weekly_digest.md ]; then
+            TITLE="MovingData Weekly Digest — $(date -u +%Y-%m-%d)"
+            gh issue create --title "${TITLE}" --body-file output/weekly_digest.md
+          fi
+
+      - name: Alert on Token / API Health Error
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -s output/token_alert.md ]; then
+            gh issue create \
+              --title "MovingData Token/API Alert (Run #${{ github.run_number }})" \
+              --body-file output/token_alert.md
+          fi
+
+      - name: Alert on Workflow Failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p output
+          cat > output/perf_failure_alert.md <<EOF
+          MovingData Weekly Performance / Digest workflow failed.
+
+          **Run logs:** ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          EOF
+          gh issue create \
+            --title "MovingData Performance Check Failed (Run #${{ github.run_number }})" \
+            --body-file output/perf_failure_alert.md
+

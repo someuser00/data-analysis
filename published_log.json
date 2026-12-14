@@ -1,5 +1,13 @@
 {
-  "pause_until_utc": "2099-01-01T00:00:00+00:00",
+  "used_topic_ids": [],
+  "promotion_queue": [
+    {
+      "slug": "ep16_global_housing_shock",
+      "platform": "youtube",
+      "reason": "IG 106.8% watch + 0.37% Sends/Reach (LEARNINGS §6.8)",
+      "queued_at_utc": "2026-12-14T15:00:00+00:00"
+    }
+  ],
   "published": {
     "ep01_ai_sentiment": {
       "spec": "episodes/ep01_ai_sentiment.json",

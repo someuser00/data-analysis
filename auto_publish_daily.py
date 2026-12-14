@@ -31,7 +31,10 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
+import av
 import requests
+
+import generate_episode
 
 ROOT = Path(__file__).resolve().parent
 EPISODES_DIR = ROOT / "episodes"
@@ -40,6 +43,7 @@ LOG_FILE = ROOT / "published_log.json"
 CREDS_DIR = ROOT / "credentials"
 
 PLATFORMS = ("youtube", "instagram", "facebook")
+MIN_PLATFORM_SPACING_HOURS = 18.0
 PLATFORM_ALIASES = {
     "yt": "youtube",
     "youtube": "youtube",
@@ -60,6 +64,80 @@ def load_log() -> dict[str, Any]:
 
 def save_log(data: dict[str, Any]):
     LOG_FILE.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+
+def _parse_iso_utc(raw: str | None) -> dt.datetime | None:
+    if not raw:
+        return None
+    try:
+        parsed = dt.datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=dt.timezone.utc)
+        return parsed.astimezone(dt.timezone.utc)
+    except Exception:
+        return None
+
+
+def _hours_since_last_publish(
+    published: dict[str, Any],
+    platform: str,
+    now_utc: dt.datetime | None = None,
+) -> float | None:
+    now = now_utc or dt.datetime.now(dt.timezone.utc)
+    ts_key = f"{platform}_published_at_utc"
+    latest: dt.datetime | None = None
+    for entry in published.values():
+        if not isinstance(entry, dict):
+            continue
+        raw_ts = entry.get(ts_key)
+        if not raw_ts and entry.get(platform):
+            raw_ts = entry.get("published_at_utc")
+        parsed = _parse_iso_utc(raw_ts)
+        if parsed and (latest is None or parsed > latest):
+            latest = parsed
+    if latest is None:
+        return None
+    return max(0.0, (now - latest).total_seconds() / 3600.0)
+
+
+def _is_platform_on_cooldown(
+    published: dict[str, Any],
+    platform: str,
+    force_spacing: bool = False,
+    now_utc: dt.datetime | None = None,
+) -> tuple[bool, float | None]:
+    hrs = _hours_since_last_publish(published, platform, now_utc=now_utc)
+    if force_spacing or hrs is None:
+        return False, hrs
+    return hrs < MIN_PLATFORM_SPACING_HOURS, hrs
+
+
+def _probe_runtime_s(video_path: Path) -> float | None:
+    try:
+        with av.open(str(video_path)) as container:
+            if container.duration:
+                return round(float(container.duration) / float(av.time_base), 2)
+            for stream in container.streams:
+                if stream.duration and stream.time_base:
+                    return round(float(stream.duration * stream.time_base), 2)
+    except Exception:
+        return None
+    return None
+
+
+def _consume_promotion_queue_item(log: dict[str, Any], slug: str, platform: str) -> bool:
+    queue = log.get("promotion_queue")
+    if not isinstance(queue, list):
+        return False
+    remaining = [
+        item
+        for item in queue
+        if not (isinstance(item, dict) and item.get("slug") == slug and item.get("platform") == platform)
+    ]
+    changed = len(remaining) != len(queue)
+    log["promotion_queue"] = remaining
+    return changed
+
 
 
 def _normalize_platform(name: str) -> str:
@@ -381,6 +459,53 @@ def _scan_candidates(
     return candidates
 
 
+def _find_spec_path_optional(ref: str) -> Path | None:
+    candidates = [
+        Path(ref),
+        ROOT / ref,
+        EPISODES_DIR / ref,
+        EPISODES_DIR / f"{ref}.json",
+    ]
+    for cand in candidates:
+        if cand.is_file():
+            return cand.resolve()
+    if EPISODES_DIR.exists():
+        for spec_path in sorted(EPISODES_DIR.glob("*.json")):
+            try:
+                data = json.loads(spec_path.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            if data.get("slug") == ref:
+                return spec_path.resolve()
+    return None
+
+
+def _pick_promotion_queue_candidate(
+    log: dict[str, Any],
+    published: dict[str, Any],
+    platform: str,
+    ig_enabled: bool,
+    fb_enabled: bool,
+    exclude_slugs: set[str],
+) -> dict[str, Any] | None:
+    for item in log.get("promotion_queue") or []:
+        if not isinstance(item, dict) or item.get("platform") != platform:
+            continue
+        slug = str(item.get("slug") or "").strip()
+        if not slug or slug in exclude_slugs:
+            continue
+        entry = published.get(slug) or {}
+        if entry.get(platform, False):
+            continue
+        sp = _find_spec_path_optional(slug)
+        if sp is None:
+            continue
+        cand = _build_candidate(sp, published, ig_enabled, fb_enabled)
+        cand["promotion_reason"] = item.get("reason")
+        return cand
+    return None
+
+
 def select_parallel_plan(
     published: dict[str, Any],
     ig_enabled: bool,
@@ -389,149 +514,188 @@ def select_parallel_plan(
     yt_spec_arg: str | None = None,
     ig_spec_arg: str | None = None,
     fb_source_arg: str = "auto",
+    dry_run: bool = False,
+    force_spacing: bool = False,
 ) -> dict[str, Any]:
     """
     Pick today's parallel R&D assignments:
-      - `youtube`: YouTube-track episode
-      - `instagram`: distinct Instagram/Meta-track episode
+      - `youtube`: YouTube-track episode (promotion_queue -> episodes/ -> topic_bank/OWID)
+      - `instagram`: distinct Instagram/Meta-track episode (promotion_queue -> episodes/ -> topic_bank/OWID)
       - `facebook`: alternates daily between `youtube` and `instagram` tracks
+    Enforces MIN_PLATFORM_SPACING_HOURS (18h) cooldown per platform on live runs.
     """
     candidates = _scan_candidates(published, ig_enabled, fb_enabled)
+    gen_out_dir = (OUTPUT_DIR / "dry_run_specs") if dry_run else EPISODES_DIR
 
     explicit_ig: dict[str, Any] | None = None
     if ig_spec_arg:
         explicit_ig = _build_candidate(_resolve_spec_path(ig_spec_arg), published, ig_enabled, fb_enabled)
 
     # 1. YouTube slot
-    yt_choice: dict[str, Any] | None = None
-    if yt_spec_arg:
-        yt_choice = _build_candidate(_resolve_spec_path(yt_spec_arg), published, ig_enabled, fb_enabled)
+    yt_blocked, yt_hrs = _is_platform_on_cooldown(published, "youtube", force_spacing=force_spacing)
+    if yt_blocked and not dry_run and not yt_spec_arg:
+        print(f"YouTube spacing guard active ({yt_hrs:.1f}h < {MIN_PLATFORM_SPACING_HOURS:.0f}h). Skipping YT today.")
+        yt_choice = None
     else:
-        excl_for_yt = {explicit_ig["slug"]} if explicit_ig else set()
-        yt_choice = next(
-            (c for c in candidates if c["slug"] not in excl_for_yt and "youtube" in c["pending"]),
-            None,
-        )
-        if yt_choice is None:
-            yt_choice = next(
-                (
-                    c
-                    for c in candidates
-                    if c["slug"] not in excl_for_yt
-                    and c["entry"] is None
-                    and (dp := _declared_platforms(c["spec"])) is not None
-                    and "youtube" in dp
-                ),
-                None,
-            )
-        if yt_choice is None:
-            yt_choice = next(
-                (
-                    c
-                    for c in candidates
-                    if c["slug"] not in excl_for_yt
-                    and c["entry"] is None
-                    and _declared_platforms(c["spec"]) is None
-                ),
-                None,
-            )
-        if yt_choice is None:
-            gen_path = auto_generate_from_owid_rss(published, exclude_slugs=excl_for_yt, track="youtube")
-            if gen_path is not None:
-                yt_choice = _build_candidate(gen_path, published, ig_enabled, fb_enabled)
+        if yt_blocked and dry_run:
+            print(f"[dry-run cooldown notice] YouTube last published {yt_hrs:.1f}h ago (< {MIN_PLATFORM_SPACING_HOURS:.0f}h); previewing next YT pick.")
+        yt_choice = None
+        if yt_spec_arg:
+            yt_choice = _build_candidate(_resolve_spec_path(yt_spec_arg), published, ig_enabled, fb_enabled)
+        else:
+            excl_for_yt = {explicit_ig["slug"]} if explicit_ig else set()
+            yt_choice = _pick_promotion_queue_candidate(log, published, "youtube", ig_enabled, fb_enabled, excl_for_yt)
+            if yt_choice is None:
+                yt_choice = next(
+                    (c for c in candidates if c["slug"] not in excl_for_yt and "youtube" in c["pending"]),
+                    None,
+                )
+            if yt_choice is None:
+                yt_choice = next(
+                    (
+                        c
+                        for c in candidates
+                        if c["slug"] not in excl_for_yt
+                        and c["entry"] is None
+                        and (dp := _declared_platforms(c["spec"])) is not None
+                        and "youtube" in dp
+                    ),
+                    None,
+                )
+            if yt_choice is None:
+                yt_choice = next(
+                    (
+                        c
+                        for c in candidates
+                        if c["slug"] not in excl_for_yt
+                        and c["entry"] is None
+                        and _declared_platforms(c["spec"]) is None
+                    ),
+                    None,
+                )
+            if yt_choice is None:
+                gen_path = generate_episode.generate_next_episode(
+                    published=published,
+                    log=log,
+                    exclude_slugs=excl_for_yt,
+                    track="youtube",
+                    out_dir=gen_out_dir,
+                )
+                if gen_path is not None:
+                    yt_choice = _build_candidate(gen_path, published, ig_enabled, fb_enabled)
 
     yt_slug = yt_choice["slug"] if yt_choice else None
 
     # 2. Instagram / Meta slot (must be distinct from YouTube slot)
     ig_choice: dict[str, Any] | None = None
     if ig_enabled:
-        if explicit_ig is not None:
-            if yt_slug and explicit_ig["slug"] == yt_slug:
-                sys.exit(
-                    f"--ig-spec ({explicit_ig['slug']}) cannot match --yt-spec in parallel mode. "
-                    "Use --promote or --mode sync instead."
-                )
-            ig_choice = explicit_ig
+        ig_blocked, ig_hrs = _is_platform_on_cooldown(published, "instagram", force_spacing=force_spacing)
+        if ig_blocked and not dry_run and not ig_spec_arg:
+            print(f"Instagram spacing guard active ({ig_hrs:.1f}h < {MIN_PLATFORM_SPACING_HOURS:.0f}h). Skipping IG today.")
         else:
-            excl_for_ig = {yt_slug} if yt_slug else set()
-            ig_choice = next(
-                (c for c in candidates if c["slug"] not in excl_for_ig and "instagram" in c["pending"]),
-                None,
-            )
-            if ig_choice is None:
-                ig_choice = next(
-                    (
-                        c
-                        for c in candidates
-                        if c["slug"] not in excl_for_ig
-                        and c["entry"] is None
-                        and (dp := _declared_platforms(c["spec"])) is not None
-                        and "instagram" in dp
-                    ),
-                    None,
-                )
-            if ig_choice is None:
-                ig_choice = next(
-                    (
-                        c
-                        for c in candidates
-                        if c["slug"] not in excl_for_ig
-                        and c["entry"] is None
-                        and _declared_platforms(c["spec"]) is None
-                    ),
-                    None,
-                )
-            if ig_choice is None:
-                gen_path = auto_generate_from_owid_rss(published, exclude_slugs=excl_for_ig, track="instagram")
-                if gen_path is not None:
-                    ig_choice = _build_candidate(gen_path, published, ig_enabled, fb_enabled)
+            if ig_blocked and dry_run:
+                print(f"[dry-run cooldown notice] Instagram last published {ig_hrs:.1f}h ago (< {MIN_PLATFORM_SPACING_HOURS:.0f}h); previewing next IG pick.")
+            if explicit_ig is not None:
+                if yt_slug and explicit_ig["slug"] == yt_slug:
+                    sys.exit(
+                        f"--ig-spec ({explicit_ig['slug']}) cannot match --yt-spec in parallel mode. "
+                        "Use --promote or --mode sync instead."
+                    )
+                ig_choice = explicit_ig
+            else:
+                excl_for_ig = {yt_slug} if yt_slug else set()
+                ig_choice = _pick_promotion_queue_candidate(log, published, "instagram", ig_enabled, fb_enabled, excl_for_ig)
+                if ig_choice is None:
+                    ig_choice = next(
+                        (c for c in candidates if c["slug"] not in excl_for_ig and "instagram" in c["pending"]),
+                        None,
+                    )
+                if ig_choice is None:
+                    ig_choice = next(
+                        (
+                            c
+                            for c in candidates
+                            if c["slug"] not in excl_for_ig
+                            and c["entry"] is None
+                            and (dp := _declared_platforms(c["spec"])) is not None
+                            and "instagram" in dp
+                        ),
+                        None,
+                    )
+                if ig_choice is None:
+                    ig_choice = next(
+                        (
+                            c
+                            for c in candidates
+                            if c["slug"] not in excl_for_ig
+                            and c["entry"] is None
+                            and _declared_platforms(c["spec"]) is None
+                        ),
+                        None,
+                    )
+                if ig_choice is None:
+                    gen_path = generate_episode.generate_next_episode(
+                        published=published,
+                        log=log,
+                        exclude_slugs=excl_for_ig,
+                        track="instagram",
+                        out_dir=gen_out_dir,
+                    )
+                    if gen_path is not None:
+                        ig_choice = _build_candidate(gen_path, published, ig_enabled, fb_enabled)
 
     # 3. Facebook alternating slot
     fb_choice: dict[str, Any] | None = None
     fb_source_track: str | None = None
     if fb_enabled and fb_source_arg != "none":
-        # Step A: crash recovery if any episode already has `facebook` pending
-        ordered_for_recovery: list[dict[str, Any]] = []
-        seen_slugs: set[str] = set()
-        for c in [yt_choice, ig_choice, *candidates]:
-            if c is not None and c["slug"] not in seen_slugs:
-                seen_slugs.add(c["slug"])
-                ordered_for_recovery.append(c)
-
-        pending_fb = next((c for c in ordered_for_recovery if "facebook" in c["pending"]), None)
-        if pending_fb is not None:
-            fb_choice = pending_fb
-            entry = pending_fb["entry"] or {}
-            raw_src = entry.get("fb_source_track") or entry.get("track")
-            if raw_src:
-                fb_source_track = _normalize_platform(str(raw_src))
-            elif yt_choice and pending_fb["slug"] == yt_choice["slug"]:
-                fb_source_track = "youtube"
-            elif ig_choice and pending_fb["slug"] == ig_choice["slug"]:
-                fb_source_track = "instagram"
+        fb_blocked, fb_hrs = _is_platform_on_cooldown(published, "facebook", force_spacing=force_spacing)
+        if fb_blocked and not dry_run:
+            print(f"Facebook spacing guard active ({fb_hrs:.1f}h < {MIN_PLATFORM_SPACING_HOURS:.0f}h). Skipping FB today.")
         else:
-            # Step B: normal daily alternation (`youtube` <-> `instagram`)
-            if fb_source_arg in ("youtube", "instagram", "meta"):
-                preferred = _normalize_platform(fb_source_arg)
-            else:
-                last_fb = log.get("last_fb_source_track")
-                if last_fb:
-                    try:
-                        last_fb = _normalize_platform(str(last_fb))
-                    except ValueError:
-                        last_fb = None
-                preferred = "instagram" if last_fb == "youtube" else "youtube"
+            if fb_blocked and dry_run:
+                print(f"[dry-run cooldown notice] Facebook last published {fb_hrs:.1f}h ago (< {MIN_PLATFORM_SPACING_HOURS:.0f}h); previewing next FB pick.")
+            # Step A: crash recovery if any episode already has `facebook` pending
+            ordered_for_recovery: list[dict[str, Any]] = []
+            seen_slugs: set[str] = set()
+            for c in [yt_choice, ig_choice, *candidates]:
+                if c is not None and c["slug"] not in seen_slugs:
+                    seen_slugs.add(c["slug"])
+                    ordered_for_recovery.append(c)
 
-            other = "instagram" if preferred == "youtube" else "youtube"
-            ordered = [
-                (preferred, yt_choice if preferred == "youtube" else ig_choice),
-                (other, ig_choice if preferred == "youtube" else yt_choice),
-            ]
-            for src_track, cand in ordered:
-                if cand is not None and not (cand["entry"] or {}).get("facebook", False):
-                    fb_choice = cand
-                    fb_source_track = src_track
-                    break
+            pending_fb = next((c for c in ordered_for_recovery if "facebook" in c["pending"]), None)
+            if pending_fb is not None:
+                fb_choice = pending_fb
+                entry = pending_fb["entry"] or {}
+                raw_src = entry.get("fb_source_track") or entry.get("track")
+                if raw_src:
+                    fb_source_track = _normalize_platform(str(raw_src))
+                elif yt_choice and pending_fb["slug"] == yt_choice["slug"]:
+                    fb_source_track = "youtube"
+                elif ig_choice and pending_fb["slug"] == ig_choice["slug"]:
+                    fb_source_track = "instagram"
+            else:
+                # Step B: normal daily alternation (`youtube` <-> `instagram`)
+                if fb_source_arg in ("youtube", "instagram", "meta"):
+                    preferred = _normalize_platform(fb_source_arg)
+                else:
+                    last_fb = log.get("last_fb_source_track")
+                    if last_fb:
+                        try:
+                            last_fb = _normalize_platform(str(last_fb))
+                        except ValueError:
+                            last_fb = None
+                    preferred = "instagram" if last_fb == "youtube" else "youtube"
+
+                other = "instagram" if preferred == "youtube" else "youtube"
+                ordered = [
+                    (preferred, yt_choice if preferred == "youtube" else ig_choice),
+                    (other, ig_choice if preferred == "youtube" else yt_choice),
+                ]
+                for src_track, cand in ordered:
+                    if cand is not None and not (cand["entry"] or {}).get("facebook", False):
+                        fb_choice = cand
+                        fb_source_track = src_track
+                        break
 
     return {
         "youtube": yt_choice,
@@ -570,11 +734,22 @@ def ensure_rendered(
 
         render_short.render_thumbnail(spec, video_path)
         render_short.write_metadata_file(spec, video_path)
+    elif spec.get("renderer") == "arena_v2" or "arena" in spec:
+        run_cmd([sys.executable, "render_arena_short.py", "--spec", str(spec_path), "--out", str(video_path)])
     else:
         run_cmd([sys.executable, "render_short.py", "--spec", str(spec_path)])
 
     rendered_cache[slug] = (video_path, thumb_path)
     return video_path, thumb_path
+
+
+def _record_topic_and_queue_completion(log: dict[str, Any], spec: dict[str, Any] | None, slug: str, platform: str):
+    if spec and spec.get("topic_bank_id"):
+        used = log.setdefault("used_topic_ids", [])
+        tid = str(spec["topic_bank_id"])
+        if tid not in used:
+            used.append(tid)
+    _consume_promotion_queue_item(log, slug, platform)
 
 
 def _init_or_update_entry(
@@ -598,6 +773,10 @@ def _init_or_update_entry(
     )
     entry["spec"] = str(spec_path.relative_to(ROOT))
     entry["privacy"] = privacy
+    if spec.get("series"):
+        entry["series"] = spec["series"]
+    if spec.get("topic_bank_id"):
+        entry["topic_bank_id"] = spec["topic_bank_id"]
 
     if "assigned_platforms" in entry:
         assigned = _dedupe_platforms([str(x) for x in entry.get("assigned_platforms", [])])
@@ -635,6 +814,7 @@ def publish_to_platform(
     entry: dict[str, Any] | None,
     fb_source_track: str | None = None,
     record_fb_alternation: bool = True,
+    spec: dict[str, Any] | None = None,
 ):
     if entry and entry.get(platform, False):
         print(f"Skipping {platform} — {slug} already published to {platform}.")
@@ -665,6 +845,7 @@ def publish_to_platform(
                 entry["youtube_id"] = m_yt.group(1)
             entry["youtube_published_at_utc"] = now_iso
             entry["published_at_utc"] = now_iso
+            _record_topic_and_queue_completion(log, spec, slug, "youtube")
             save_log(log)
             print(f"Recorded YouTube publish for {slug} in {LOG_FILE}.")
         return
@@ -689,6 +870,7 @@ def publish_to_platform(
                 entry["instagram_media_id"] = m_ig.group(1)
             entry["instagram_published_at_utc"] = now_iso
             entry["published_at_utc"] = now_iso
+            _record_topic_and_queue_completion(log, spec, slug, "instagram")
             save_log(log)
             print(f"Recorded Instagram publish for {slug} in {LOG_FILE}.")
         return
@@ -719,6 +901,7 @@ def publish_to_platform(
             entry["published_at_utc"] = now_iso
             if record_fb_alternation and fb_source_track in ("youtube", "instagram"):
                 log["last_fb_source_track"] = fb_source_track
+            _record_topic_and_queue_completion(log, spec, slug, "facebook")
             save_log(log)
             print(f"Recorded Facebook Page Reel publish for {slug} in {LOG_FILE}.")
         return
@@ -748,6 +931,22 @@ def run_promote(
     targets = [p for p in requested if not existing_entry.get(p, False)]
     if not targets:
         print(f"Nothing to promote — {slug} is already published on: {', '.join(requested)}")
+        return
+
+    filtered_targets: list[str] = []
+    for p in targets:
+        blocked, hrs = _is_platform_on_cooldown(published, p, force_spacing=args.force_spacing)
+        if blocked:
+            if args.dry_run:
+                print(f"[dry-run cooldown notice] {p} last published {hrs:.1f}h ago (< {MIN_PLATFORM_SPACING_HOURS:.0f}h).")
+                filtered_targets.append(p)
+            else:
+                print(f"Spacing guard active on {p} ({hrs:.1f}h < {MIN_PLATFORM_SPACING_HOURS:.0f}h). Skipping {p} promotion for {slug}.")
+        else:
+            filtered_targets.append(p)
+
+    targets = filtered_targets
+    if not targets:
         return
 
     if not args.dry_run:
@@ -781,20 +980,34 @@ def run_promote(
         reuse_existing=True,
         force_render=args.force_render,
     )
+    runtime_s = _probe_runtime_s(video_path)
+    if not args.dry_run and entry is not None and runtime_s is not None:
+        entry["runtime_s"] = runtime_s
+        save_log(log)
 
+    errors: list[str] = []
     for platform in targets:
-        publish_to_platform(
-            platform=platform,
-            spec_path=spec_path,
-            slug=slug,
-            video_path=video_path,
-            thumb_path=thumb_path,
-            privacy=args.privacy,
-            dry_run=args.dry_run,
-            log=log,
-            entry=entry,
-            record_fb_alternation=False,
-        )
+        try:
+            publish_to_platform(
+                platform=platform,
+                spec_path=spec_path,
+                slug=slug,
+                video_path=video_path,
+                thumb_path=thumb_path,
+                privacy=args.privacy,
+                dry_run=args.dry_run,
+                log=log,
+                entry=entry,
+                record_fb_alternation=False,
+                spec=spec,
+            )
+        except Exception as exc:
+            msg = f"{slug}/{platform} failed: {exc}"
+            print(f"ERROR: {msg}", file=sys.stderr)
+            errors.append(msg)
+
+    if errors:
+        sys.exit(f"Cross-promotion encountered {len(errors)} error(s): {'; '.join(errors)}")
 
 
 def run_sync_mode(
@@ -804,25 +1017,47 @@ def run_sync_mode(
     ig_enabled: bool,
     fb_enabled: bool,
 ):
+    gen_out_dir = (OUTPUT_DIR / "dry_run_specs") if args.dry_run else EPISODES_DIR
     spec_path = (
         _resolve_spec_path(args.yt_spec)
         if args.yt_spec
         else pick_next_queued_episode(published, ig_enabled, fb_enabled)
     )
     if spec_path is None:
-        spec_path = auto_generate_from_owid_rss(published)
+        spec_path = generate_episode.generate_next_episode(
+            published=published,
+            log=log,
+            track="youtube",
+            out_dir=gen_out_dir,
+        )
 
     if spec_path is None:
-        print("No unpublished episodes in episodes/ queue (and GEMINI_API_KEY not set). Nothing to publish today.")
+        print("No unpublished episodes in episodes/ queue or topic bank. Nothing to publish today.")
         return
 
     spec = json.loads(spec_path.read_text(encoding="utf-8"))
     slug = spec.get("slug", spec_path.stem)
-    planned = ["youtube"]
+    raw_planned = ["youtube"]
     if ig_enabled:
-        planned.append("instagram")
+        raw_planned.append("instagram")
     if fb_enabled:
-        planned.append("facebook")
+        raw_planned.append("facebook")
+
+    planned: list[str] = []
+    for p in raw_planned:
+        blocked, hrs = _is_platform_on_cooldown(published, p, force_spacing=args.force_spacing)
+        if blocked:
+            if args.dry_run:
+                print(f"[dry-run cooldown notice] {p} last published {hrs:.1f}h ago (< {MIN_PLATFORM_SPACING_HOURS:.0f}h).")
+                planned.append(p)
+            else:
+                print(f"Spacing guard active on {p} ({hrs:.1f}h < {MIN_PLATFORM_SPACING_HOURS:.0f}h). Skipping {p} today.")
+        else:
+            planned.append(p)
+
+    if not planned:
+        print("All platforms on <18h cooldown in sync mode. Nothing to publish today.")
+        return
 
     entry = published.get(slug)
     if not args.dry_run:
@@ -850,20 +1085,34 @@ def run_sync_mode(
         reuse_existing=False,
         force_render=args.force_render,
     )
+    runtime_s = _probe_runtime_s(video_path)
+    if not args.dry_run and entry is not None and runtime_s is not None:
+        entry["runtime_s"] = runtime_s
+        save_log(log)
 
+    errors: list[str] = []
     for platform in planned:
-        publish_to_platform(
-            platform=platform,
-            spec_path=spec_path,
-            slug=slug,
-            video_path=video_path,
-            thumb_path=thumb_path,
-            privacy=args.privacy,
-            dry_run=args.dry_run,
-            log=log,
-            entry=entry,
-            record_fb_alternation=False,
-        )
+        try:
+            publish_to_platform(
+                platform=platform,
+                spec_path=spec_path,
+                slug=slug,
+                video_path=video_path,
+                thumb_path=thumb_path,
+                privacy=args.privacy,
+                dry_run=args.dry_run,
+                log=log,
+                entry=entry,
+                record_fb_alternation=False,
+                spec=spec,
+            )
+        except Exception as exc:
+            msg = f"{slug}/{platform} failed: {exc}"
+            print(f"ERROR: {msg}", file=sys.stderr)
+            errors.append(msg)
+
+    if errors:
+        sys.exit(f"Sync publish encountered {len(errors)} error(s): {'; '.join(errors)}")
 
 
 def run_parallel_mode(
@@ -881,6 +1130,8 @@ def run_parallel_mode(
         yt_spec_arg=args.yt_spec,
         ig_spec_arg=args.ig_spec,
         fb_source_arg=args.fb_source,
+        dry_run=args.dry_run,
+        force_spacing=args.force_spacing,
     )
 
     yt_c = plan["youtube"]
@@ -889,7 +1140,7 @@ def run_parallel_mode(
     fb_src = plan["fb_source_track"]
 
     if not any((yt_c, ig_c, fb_c)):
-        print("No unpublished episodes in episodes/ queue for YouTube, Instagram, or Facebook. Nothing to publish today.")
+        print("No eligible episodes to publish today (queue empty or cooldown active).")
         return
 
     print("=== Daily MovingData Parallel R&D Plan ===")
@@ -916,6 +1167,7 @@ def run_parallel_mode(
         by_slug_platforms[s].append(platform)
 
     rendered_cache: dict[str, tuple[Path, Path]] = {}
+    errors: list[str] = []
     for slug in by_slug_order:
         cand = by_slug_cand[slug]
         spec_path = cand["spec_path"]
@@ -935,29 +1187,50 @@ def run_parallel_mode(
             )
             save_log(log)
 
-        video_path, thumb_path = ensure_rendered(
-            spec_path=spec_path,
-            spec=spec,
-            slug=slug,
-            rendered_cache=rendered_cache,
-            reuse_existing=False,
-            force_render=args.force_render,
-        )
+        try:
+            video_path, thumb_path = ensure_rendered(
+                spec_path=spec_path,
+                spec=spec,
+                slug=slug,
+                rendered_cache=rendered_cache,
+                reuse_existing=False,
+                force_render=args.force_render,
+            )
+            runtime_s = _probe_runtime_s(video_path)
+            if runtime_s is not None:
+                print(f"[{slug}] Probed MP4 runtime: {runtime_s:.2f}s")
+            if not args.dry_run and entry is not None and runtime_s is not None:
+                entry["runtime_s"] = runtime_s
+                save_log(log)
+        except Exception as exc:
+            msg = f"{slug}/render failed: {exc}"
+            print(f"ERROR: {msg}", file=sys.stderr)
+            errors.append(msg)
+            continue
 
         for platform in planned_platforms:
-            publish_to_platform(
-                platform=platform,
-                spec_path=spec_path,
-                slug=slug,
-                video_path=video_path,
-                thumb_path=thumb_path,
-                privacy=args.privacy,
-                dry_run=args.dry_run,
-                log=log,
-                entry=entry,
-                fb_source_track=fb_src if platform == "facebook" else None,
-                record_fb_alternation=(platform == "facebook"),
-            )
+            try:
+                publish_to_platform(
+                    platform=platform,
+                    spec_path=spec_path,
+                    slug=slug,
+                    video_path=video_path,
+                    thumb_path=thumb_path,
+                    privacy=args.privacy,
+                    dry_run=args.dry_run,
+                    log=log,
+                    entry=entry,
+                    fb_source_track=fb_src if platform == "facebook" else None,
+                    record_fb_alternation=(platform == "facebook"),
+                    spec=spec,
+                )
+            except Exception as exc:
+                msg = f"{slug}/{platform} failed: {exc}"
+                print(f"ERROR: {msg}", file=sys.stderr)
+                errors.append(msg)
+
+    if errors:
+        sys.exit(f"Daily parallel pipeline finished with {len(errors)} error(s): {'; '.join(errors)}")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -967,6 +1240,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--privacy", choices=["private", "unlisted", "public"], default="private")
     parser.add_argument("--dry-run", action="store_true", help="Render and validate without uploading")
     parser.add_argument("--ignore-pause", action="store_true", help="Bypass pause_until_utc for a manual publish")
+    parser.add_argument(
+        "--force-spacing",
+        action="store_true",
+        help="Bypass the 18-hour per-platform spacing cooldown",
+    )
     parser.add_argument(
         "--mode",
         choices=["parallel", "sync"],
@@ -1009,6 +1287,11 @@ def main():
     parser = build_parser()
     args = parser.parse_args()
 
+    if args.dry_run:
+        dry_dir = OUTPUT_DIR / "dry_run_specs"
+        if dry_dir.exists():
+            shutil.rmtree(dry_dir)
+
     ig_configured = _is_ig_enabled()
     fb_configured = _is_fb_enabled()
     ig_enabled = ig_configured or args.dry_run or bool(args.ig_spec)
@@ -1035,3 +1318,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
