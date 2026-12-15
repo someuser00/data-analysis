@@ -1,0 +1,175 @@
+{
+  "slug": "ep20_you_vs_8b_height",
+  "track": "instagram",
+  "series": "YOU vs 8 BILLION #2",
+  "renderer": "arena_v2",
+  "topic_bank_id": "ig_01_mens_height",
+  "voice": "en-US-AndrewNeural",
+  "voice_rate": "+0%",
+  "source_footer": "Source: NCD-RisC Global Anthropometric Dataset (age-19 men)",
+  "caveat": "Age-19 male mean heights across 200 countries/territories; global adult male average ~171 cm (women ~159.5 cm).",
+  "arena": {
+    "mode": "shafts",
+    "series_badge": "YOU vs 8 BILLION #2",
+    "headline": "GLOBAL MALE HEIGHT GAP (CM)",
+    "unit_label": "MEAN MALE HEIGHT (CM)",
+    "max_value": 195,
+    "show_silhouette": true,
+    "twist_col": 3,
+    "twist_beat": 5,
+    "twist_exp_label": "US TALLEST?",
+    "twist_exp_value": 176.9,
+    "twist_card_title": "17.3 CM SEPARATES #1 FROM INDIA",
+    "shafts": [
+      {
+        "code": "IND",
+        "label": "INDIA",
+        "sub": "Age 19 men",
+        "value": 166.5,
+        "display": "166.5 CM",
+        "palette": "amber",
+        "reveal_beat": 1
+      },
+      {
+        "code": "JPN",
+        "label": "JAPAN",
+        "sub": "Near world avg",
+        "value": 170.8,
+        "display": "170.8 CM",
+        "palette": "gold",
+        "reveal_beat": 2
+      },
+      {
+        "code": "USA",
+        "label": "UNITED STATES",
+        "sub": "5 ft 9.6 in",
+        "value": 176.9,
+        "display": "176.9 CM",
+        "palette": "cyan",
+        "reveal_beat": 3
+      },
+      {
+        "code": "GBR",
+        "label": "UK AVG",
+        "sub": "5 ft 10.2 in",
+        "value": 178.2,
+        "display": "178.2 CM",
+        "palette": "mint",
+        "reveal_beat": 4
+      },
+      {
+        "code": "NLD",
+        "label": "NETHERLANDS",
+        "sub": "#1 in the world",
+        "value": 183.8,
+        "display": "183.8 CM",
+        "palette": "crim",
+        "reveal_beat": 4
+      }
+    ],
+    "thresholds": [
+      {
+        "value": 171.0,
+        "label": "GLOBAL MALE AVG 171 CM (5 FT 7)",
+        "color": "#FACC15"
+      }
+    ],
+    "you_marker": {
+      "label": "WORLD AVG: 171 CM",
+      "col": 1,
+      "value": 170.8,
+      "beat": 2
+    },
+    "finale_ladder": [
+      {
+        "label": "NETHERLANDS (#1 MEN)",
+        "value": "183.8 CM",
+        "tag": "6 FT 0.4",
+        "highlight": true
+      },
+      {
+        "label": "UNITED STATES MEN",
+        "value": "176.9 CM",
+        "tag": "5 FT 9.6",
+        "highlight": false
+      },
+      {
+        "label": "GLOBAL MALE AVERAGE",
+        "value": "171.0 CM",
+        "tag": "5 FT 7.3",
+        "highlight": true
+      },
+      {
+        "label": "INDIA MEN (GAP -17.3)",
+        "value": "166.5 CM",
+        "tag": "5 FT 5.5",
+        "highlight": false
+      }
+    ],
+    "cta_banner": "COMMENT YOUR HEIGHT IN CM OR FEET",
+    "narration_beats": [
+      "Being average height in Amsterdam would make you a giant in most countries.",
+      "Worldwide, the average young man stands around one hundred seventy-one centimeters tall, five foot seven.",
+      "India averages one hundred sixty-six point five centimeters, while Japan sits right on the world line at one seventy point eight.",
+      "The United States climbs to one hundred seventy-six point nine, and the UK hits one seventy-eight point two.",
+      "Way at the top sits the Netherlands at a towering one hundred eighty-three point eight centimeters.",
+      "That creates a massive seventeen-centimeter gap between countries just from childhood nutrition and health.",
+      "Drop your height and country below, and send this to your tallest or shortest friend."
+    ],
+    "beat_gaps": [
+      0.22,
+      0.24,
+      0.26,
+      0.28,
+      0.28,
+      0.24
+    ]
+  },
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "YOU vs 8 BILLION #2",
+    "hero_stat": "171 CM",
+    "hero_sub": "NCD-RisC male height across 200 countries",
+    "headline": "TALLER THAN 171 CM?",
+    "accent": "cyan"
+  },
+  "youtube": {
+    "title": "Are You Taller Than 171 cm Globally? #shorts",
+    "description": "Verified global male height averages at age 19 (NCD-RisC):\n- Netherlands (#1): 183.8 cm (6 ft 0.4 in)\n- UK: 178.2 cm (5 ft 10.2 in)\n- USA: 176.9 cm (5 ft 9.6 in)\n- World male avg: ~171 cm (5 ft 7.3 in)\n- Japan: 170.8 cm\n- India: 166.5 cm (17.3 cm below #1)\n\nWhere do you stand? Drop your height + country below!\n\nSource: NCD-RisC Global Height Study.",
+    "pinned_comment": "How tall are you (cm or ft/in) and which country? Comment below!",
+    "hashtags": [
+      "#youvs8billion",
+      "#height",
+      "#worlddata",
+      "#movingdata",
+      "#shorts"
+    ],
+    "tags": [
+      "average height by country",
+      "global male height",
+      "ncd risc height",
+      "movingdata",
+      "shorts"
+    ],
+    "category_id": "27"
+  },
+  "instagram": {
+    "caption": "Where does your height rank vs 8 billion people? (NCD-RisC)\n\nIndia 166.5 cm | Japan 170.8 cm | World avg ~171 cm | USA 176.9 cm | UK 178.2 cm | Netherlands 183.8 cm (#1).\n\nComment your height + flag and send to your tall friend.",
+    "hashtags": [
+      "#MovingData",
+      "#YouVs8Billion",
+      "#GlobalData",
+      "#Height",
+      "#DataVisualization"
+    ]
+  },
+  "facebook": {
+    "title": "How Your Height Compares Across 8 Billion People",
+    "caption": "17.3 cm separates the average 19-year-old man in the Netherlands (183.8 cm) from India (166.5 cm), with the global mean near 171 cm. Where do you land?",
+    "hashtags": [
+      "#MovingData",
+      "#WorldData",
+      "#YouVs8Billion"
+    ]
+  }
+}
