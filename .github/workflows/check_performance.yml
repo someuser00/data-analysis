@@ -2,8 +2,8 @@ name: Check Upload Performance
 
 on:
   schedule:
-    # 10:00 UTC = 3:30 PM IST every Sunday
-    - cron: "0 10 * * 0"
+    # 10:23 UTC = 3:53 PM IST every Sunday
+    - cron: "23 10 * * 0"
   workflow_dispatch:
     inputs:
       limit:
