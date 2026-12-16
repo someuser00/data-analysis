@@ -1,0 +1,149 @@
+{
+  "slug": "ep22_you_vs_8b_net_worth",
+  "track": "instagram",
+  "series": "YOU vs 8 BILLION #3",
+  "renderer": "arena_v2",
+  "topic_bank_id": "ig_02_global_net_worth",
+  "voice": "en-US-AndrewNeural",
+  "voice_rate": "+0%",
+  "source_footer": "Source: UBS Global Wealth Report 2025/2026 (56 markets)",
+  "caveat": "Adult net worth = financial + property assets minus total debt across ~5.5B global adults.",
+  "arena": {
+    "mode": "rings",
+    "series_badge": "YOU vs 8 BILLION #3",
+    "headline": "GLOBAL NET WORTH FILTER",
+    "unit_label": "ADULT SHARE REMAINING (%)",
+    "total_pop_label": "5.5B ADULTS",
+    "you_label": "WHERE DO YOU STOP?",
+    "rings": [
+      {
+        "label": "ALL ADULTS",
+        "threshold": "$0+ NET WORTH",
+        "survive_pct": 100.0,
+        "note": "42% are under $10K",
+        "palette": "cyan",
+        "beat": 1
+      },
+      {
+        "label": "PAST $10K",
+        "threshold": ">= $10,000 NET WORTH",
+        "survive_pct": 57.9,
+        "note": "Beats 42% of adults",
+        "palette": "mint",
+        "beat": 2
+      },
+      {
+        "label": "PAST $100K",
+        "threshold": ">= $100,000 NET WORTH",
+        "survive_pct": 16.8,
+        "note": "Top 17% on Earth",
+        "palette": "gold",
+        "beat": 3
+      },
+      {
+        "label": "$1M+ CLUB",
+        "threshold": ">= $1,000,000 NET",
+        "survive_pct": 1.5,
+        "note": "Owns 48.4% of wealth",
+        "palette": "crim",
+        "beat": 4
+      }
+    ],
+    "twist_dome": {
+      "exp_label": "TOP 1.5% SHARE?",
+      "reveal_label": "1.5% OWN 48.4% OF GLOBAL WEALTH",
+      "beat": 5
+    },
+    "finale_ladder": [
+      {
+        "label": "UNDER $10,000 NET WORTH",
+        "value": "42.1%",
+        "tag": "OF ADULTS",
+        "highlight": false
+      },
+      {
+        "label": "$10K - $100K NET WORTH",
+        "value": "41.1%",
+        "tag": "MIDDLE RING",
+        "highlight": false
+      },
+      {
+        "label": "$100,000+ NET WORTH",
+        "value": "TOP 16.8%",
+        "tag": "WORLDWIDE",
+        "highlight": true
+      },
+      {
+        "label": "$1M+ MILLIONAIRES (1.5%)",
+        "value": "48.4%",
+        "tag": "ALL WEALTH",
+        "highlight": true
+      }
+    ],
+    "cta_banner": "WHICH RING DID YOU REACH? COMMENT 1 TO 4",
+    "narration_beats": [
+      "One hundred thousand dollars in net worth drops you inside Earth's richest seventeen percent.",
+      "Start with the outer ring: all five point five billion global adults.",
+      "If your assets minus debt pass ten thousand dollars, you survive forty-two percent of the planet.",
+      "Pass one hundred thousand dollars and the circle shrinks fast: eighty-three percent drop away, leaving sixteen point eight percent.",
+      "Cross one million dollars and just one point five percent of adults remain standing.",
+      "Yet that tiny inner dot owns almost half of every dollar on Earth, forty-eight point four percent.",
+      "Comment which ring you reached right now, and save this wealth pyramid."
+    ],
+    "beat_gaps": [
+      0.22,
+      0.24,
+      0.26,
+      0.28,
+      0.28,
+      0.24
+    ]
+  },
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "YOU vs 8 BILLION #3",
+    "hero_stat": "TOP 17%",
+    "hero_sub": "UBS Global Wealth Report (assets minus debt)",
+    "headline": "WHERE IS YOUR NET WORTH?",
+    "accent": "gold"
+  },
+  "youtube": {
+    "title": "Does $100K Put You in the Global Top 17%? #shorts",
+    "description": "Global adult net worth tiers from the UBS Global Wealth Report (assets minus debts across global adults):\n- Under $10,000: 42.1% of adults\n- $10,000 to $100,000: 41.1% of adults\n- $100,000 to $1M: 15.3% -> top 16.8% worldwide\n- $1M+ net worth: 1.5% of adults, owning 48.4% of global household wealth\n\nWhich ring (1, 2, 3, or 4) did you reach? Drop your number!\n\nSource: UBS Global Wealth Report.",
+    "pinned_comment": "Assets minus debt — which ring are you in (1: <$10K, 2: $10K+, 3: $100K+, 4: $1M+)? Comment 1-4!",
+    "hashtags": [
+      "#youvs8billion",
+      "#networth",
+      "#wealthgap",
+      "#movingdata",
+      "#shorts"
+    ],
+    "tags": [
+      "global net worth percentile",
+      "ubs global wealth report",
+      "top 17 percent wealth",
+      "movingdata",
+      "shorts"
+    ],
+    "category_id": "27"
+  },
+  "instagram": {
+    "caption": "Assets minus debt vs all 5.5B global adults (UBS Wealth Report):\n\nRing 1: <$10K (42.1%)\nRing 2: >=$10K (top 57.9%)\nRing 3: >=$100K (top 16.8%)\nRing 4: >=$1M (1.5% owning 48.4% of all wealth)\n\nComment which ring you are on and save this reality check.",
+    "hashtags": [
+      "#MovingData",
+      "#YouVs8Billion",
+      "#NetWorth",
+      "#GlobalWealth",
+      "#DataViz"
+    ]
+  },
+  "facebook": {
+    "title": "Where Your Net Worth Ranks vs 8 Billion People",
+    "caption": "Having $100K in assets minus debt puts you ahead of 83% of adults worldwide — while just 1.5% ($1M+) own 48.4% of global wealth. Which tier are you in?",
+    "hashtags": [
+      "#MovingData",
+      "#WealthData",
+      "#YouVs8Billion"
+    ]
+  }
+}

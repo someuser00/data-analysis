@@ -1,0 +1,175 @@
+{
+  "slug": "ep21_body_test_one_leg_balance",
+  "track": "youtube",
+  "series": "BODY TEST #1",
+  "renderer": "arena_v2",
+  "topic_bank_id": "bt_01_one_leg_balance",
+  "voice": "en-US-AndrewNeural",
+  "voice_rate": "+0%",
+  "source_footer": "Source: Araujo et al., BJSM 2022 (n=1,702, ages 51-75, 7-yr follow-up)",
+  "caveat": "Observational cohort aged 51-75; mortality risk correlates with balance failure after adjusting for age, sex, BMI, and comorbidities.",
+  "arena": {
+    "mode": "shafts",
+    "series_badge": "BODY TEST #1",
+    "headline": "10-SECOND BALANCE TEST",
+    "unit_label": "7-YR MORTALITY (%)",
+    "max_value": 24,
+    "show_silhouette": true,
+    "twist_col": 3,
+    "twist_beat": 5,
+    "twist_exp_label": "ONLY AGE?",
+    "twist_exp_value": 13.2,
+    "twist_card_title": "10s FAIL: +84% ADJUSTED RISK",
+    "shafts": [
+      {
+        "code": "PASS",
+        "label": "10s PASS",
+        "sub": "Held steady",
+        "value": 4.6,
+        "display": "4.6%",
+        "palette": "mint",
+        "reveal_beat": 1
+      },
+      {
+        "code": "50s",
+        "label": "AGE 51-60",
+        "sub": "~5% fail test",
+        "value": 6.2,
+        "display": "~5% FAIL",
+        "palette": "cyan",
+        "reveal_beat": 2
+      },
+      {
+        "code": "65+",
+        "label": "AGE 66-70",
+        "sub": "~37% fail test",
+        "value": 11.8,
+        "display": "37% FAIL",
+        "palette": "gold",
+        "reveal_beat": 3
+      },
+      {
+        "code": "ADJ",
+        "label": "ADJ RISK",
+        "sub": "HR 1.84 vs pass",
+        "value": 15.0,
+        "display": "+84%",
+        "palette": "amber",
+        "reveal_beat": 4
+      },
+      {
+        "code": "FAIL",
+        "label": "FAIL <10s",
+        "sub": "Could not hold",
+        "value": 17.5,
+        "display": "17.5%",
+        "palette": "crim",
+        "reveal_beat": 4
+      }
+    ],
+    "thresholds": [
+      {
+        "value": 10.0,
+        "label": "RISK DOUBLES PAST 10%",
+        "color": "#FF5C77"
+      }
+    ],
+    "you_marker": {
+      "label": "YOU: TRY 10 SEC",
+      "col": 0,
+      "value": 4.6,
+      "beat": 2
+    },
+    "finale_ladder": [
+      {
+        "label": "10s PASS (7-YR DEATH)",
+        "value": "4.6%",
+        "tag": "SAFE",
+        "highlight": false
+      },
+      {
+        "label": "ADJUSTED RISK JUMP",
+        "value": "+84%",
+        "tag": "HR 1.84",
+        "highlight": true
+      },
+      {
+        "label": "FAILED 10s BALANCE",
+        "value": "17.5%",
+        "tag": "3.8x RATE",
+        "highlight": true
+      },
+      {
+        "label": "AGES 71-75 WHO FAIL",
+        "value": "54%",
+        "tag": "OVER HALF",
+        "highlight": false
+      }
+    ],
+    "cta_banner": "TRY 10 SEC NOW - COMMENT YOUR SECONDS",
+    "narration_beats": [
+      "Try standing on one foot for ten seconds right now without touching anything.",
+      "In a seven-year study of seventeen hundred adults, passers had a four point six percent death rate.",
+      "Most people under sixty pass easily, so picture yourself starting on that green bar.",
+      "By age sixty-six, thirty-seven percent fail the ten-second check, and over half fail past seventy.",
+      "Those who failed had a seventeen point five percent seven-year mortality rate, nearly four times higher.",
+      "Even after matching age, weight, and heart disease, failing still meant an eighty-four percent higher death risk.",
+      "Time each foot today and drop your best seconds below. Send this to someone over fifty."
+    ],
+    "beat_gaps": [
+      0.22,
+      0.24,
+      0.26,
+      0.28,
+      0.28,
+      0.24
+    ]
+  },
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "BODY TEST #1",
+    "hero_stat": "17.5%",
+    "hero_sub": "10-second 1-leg balance vs 7-year mortality (n=1,702)",
+    "headline": "CAN YOU HOLD 10 SECONDS?",
+    "accent": "coral"
+  },
+  "youtube": {
+    "title": "Can You Balance on 1 Leg for 10 Seconds? #shorts",
+    "description": "Can you stand barefoot on 1 leg for 10 seconds without touching a wall or waving your foot?\n\nVerified findings from Araujo et al., British Journal of Sports Medicine (2022, n=1,702 adults aged 51-75, 7-year median follow-up):\n- Passed 10s balance test: 4.6% 7-year all-cause mortality\n- Failed 10s balance test: 17.5% 7-year all-cause mortality\n- Adjusted hazard ratio after age, sex, BMI, and comorbidities: +84% higher mortality risk (HR 1.84)\n\nTry both legs for 10 seconds and comment your time below!\n\nSource: Araujo CG et al., Br J Sports Med 2022.",
+    "pinned_comment": "Try 10 seconds barefoot on 1 leg right now. Did you pass left + right? Drop your seconds below!",
+    "hashtags": [
+      "#bodytest",
+      "#longevity",
+      "#balancetest",
+      "#healthdata",
+      "#shorts"
+    ],
+    "tags": [
+      "one leg balance test",
+      "10 second balance test",
+      "longevity test",
+      "movingdata",
+      "shorts"
+    ],
+    "category_id": "27"
+  },
+  "instagram": {
+    "caption": "Try 10 seconds on 1 leg before watching the red bar.\n\n1,702 adults tracked 7 years (BJSM 2022): 4.6% mortality if you pass 10s vs 17.5% if you fail (+84% adjusted risk).\n\nComment your seconds on each foot and save this check to test family.",
+    "hashtags": [
+      "#MovingData",
+      "#BodyTest",
+      "#Longevity",
+      "#HealthStats",
+      "#DataVisualization"
+    ]
+  },
+  "facebook": {
+    "title": "The 10-Second 1-Leg Balance Test (n=1,702)",
+    "caption": "In a 7-year study of 1,702 adults, failing a 10-second one-leg balance test tracked a 17.5% death rate vs 4.6% for passers (+84% adjusted risk). Try 10 seconds on each foot and comment how long you held!",
+    "hashtags": [
+      "#MovingData",
+      "#HealthData",
+      "#Longevity"
+    ]
+  }
+}
