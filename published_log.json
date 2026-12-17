@@ -2,7 +2,9 @@
   "used_topic_ids": [
     "ig_01_mens_height",
     "bt_01_one_leg_balance",
-    "ig_02_global_net_worth"
+    "ig_02_global_net_worth",
+    "bt_02_sit_rise_floor",
+    "ig_03_age_vs_8b"
   ],
   "promotion_queue": [],
   "published": {
@@ -350,7 +352,46 @@
       "facebook_video_id": "1498791535109462",
       "facebook_post_id": "122110136661572486",
       "facebook_published_at_utc": "2026-12-16T21:48:31.129592+00:00"
+    },
+    "ep23_body_test_sit_rise_floor": {
+      "spec": "episodes/ep23_body_test_sit_rise_floor.json",
+      "privacy": "public",
+      "youtube": true,
+      "instagram": false,
+      "facebook": true,
+      "series": "BODY TEST #2",
+      "topic_bank_id": "bt_02_sit_rise_floor",
+      "assigned_platforms": [
+        "youtube",
+        "facebook"
+      ],
+      "track": "youtube",
+      "fb_source_track": "youtube",
+      "runtime_s": 35.99,
+      "youtube_id": "DYfCJQOdjEg",
+      "youtube_published_at_utc": "2026-12-17T18:30:20.223791+00:00",
+      "published_at_utc": "2026-12-17T18:30:25.199686+00:00",
+      "facebook_video_id": "1032171213274111",
+      "facebook_post_id": "122110492221572486",
+      "facebook_published_at_utc": "2026-12-17T18:30:25.199686+00:00"
+    },
+    "ep24_you_vs_8b_median_age": {
+      "spec": "episodes/ep24_you_vs_8b_median_age.json",
+      "privacy": "public",
+      "youtube": false,
+      "instagram": true,
+      "facebook": false,
+      "series": "YOU vs 8 BILLION #4",
+      "topic_bank_id": "ig_03_age_vs_8b",
+      "assigned_platforms": [
+        "instagram"
+      ],
+      "track": "instagram",
+      "runtime_s": 35.11,
+      "instagram_media_id": "18210180460339013",
+      "instagram_published_at_utc": "2026-12-17T18:32:52.495088+00:00",
+      "published_at_utc": "2026-12-17T18:32:52.495088+00:00"
     }
   },
-  "last_fb_source_track": "instagram"
+  "last_fb_source_track": "youtube"
 }

@@ -1,0 +1,175 @@
+{
+  "slug": "ep24_you_vs_8b_median_age",
+  "track": "instagram",
+  "series": "YOU vs 8 BILLION #4",
+  "renderer": "arena_v2",
+  "topic_bank_id": "ig_03_age_vs_8b",
+  "voice": "en-US-AndrewNeural",
+  "voice_rate": "+0%",
+  "source_footer": "Source: UN World Population Prospects 2024 (8.30B people)",
+  "caveat": "Country median age = exact midpoint where 50% of citizens are older and 50% are younger.",
+  "arena": {
+    "mode": "shafts",
+    "series_badge": "YOU vs 8 BILLION #4",
+    "headline": "MEDIAN AGE AROUND EARTH",
+    "unit_label": "MEDIAN AGE (YEARS)",
+    "max_value": 60,
+    "show_silhouette": false,
+    "twist_col": 3,
+    "twist_beat": 5,
+    "twist_exp_label": "JAPAN OLDEST?",
+    "twist_exp_value": 50.2,
+    "twist_card_title": "38.5-YR GAP BETWEEN YOUNGEST & OLDEST",
+    "shafts": [
+      {
+        "code": "CAF",
+        "label": "CENT. AFRICAN",
+        "sub": "Youngest nation",
+        "value": 14.6,
+        "display": "14.6 YRS",
+        "palette": "mint",
+        "reveal_beat": 1
+      },
+      {
+        "code": "IND",
+        "label": "INDIA",
+        "sub": "1.45B young force",
+        "value": 29.0,
+        "display": "29.0 YRS",
+        "palette": "cyan",
+        "reveal_beat": 2
+      },
+      {
+        "code": "USA",
+        "label": "UNITED STATES",
+        "sub": "8 yrs above world",
+        "value": 38.9,
+        "display": "38.9 YRS",
+        "palette": "gold",
+        "reveal_beat": 3
+      },
+      {
+        "code": "JPN",
+        "label": "JAPAN",
+        "sub": "Half over 50",
+        "value": 50.2,
+        "display": "50.2 YRS",
+        "palette": "amber",
+        "reveal_beat": 4
+      },
+      {
+        "code": "MCO",
+        "label": "MONACO",
+        "sub": "#1 oldest nation",
+        "value": 53.1,
+        "display": "53.1 YRS",
+        "palette": "crim",
+        "reveal_beat": 4
+      }
+    ],
+    "thresholds": [
+      {
+        "value": 31.1,
+        "label": "HUMAN MEDIAN AGE = 31.1 YRS",
+        "color": "#FACC15"
+      }
+    ],
+    "you_marker": {
+      "label": "EARTH MIDPOINT: 31.1",
+      "col": 1,
+      "value": 29.0,
+      "beat": 2
+    },
+    "finale_ladder": [
+      {
+        "label": "GLOBAL MEDIAN (8.3B)",
+        "value": "31.1 YRS",
+        "tag": "50% MARK",
+        "highlight": true
+      },
+      {
+        "label": "CENTRAL AFRICAN REP.",
+        "value": "14.6 YRS",
+        "tag": "YOUNGEST",
+        "highlight": false
+      },
+      {
+        "label": "INDIA / UNITED STATES",
+        "value": "29 / 39",
+        "tag": "10-YR GAP",
+        "highlight": false
+      },
+      {
+        "label": "JAPAN / MONACO (#1)",
+        "value": "50.2 / 53.1",
+        "tag": "OLDEST",
+        "highlight": true
+      }
+    ],
+    "cta_banner": "ARE YOU OLDER THAN 31.1? COMMENT AGE",
+    "narration_beats": [
+      "If you are thirty-two years old, you are already older than half of humanity.",
+      "At one extreme, the Central African Republic has a median age of just fourteen point six years.",
+      "India climbs to twenty-nine years, just below Earth's exact human midpoint of thirty-one point one.",
+      "The United States sits nearly eight years older than the planet at thirty-eight point nine.",
+      "In Japan, half the nation is already past fifty point two years old.",
+      "Yet tiny Monaco beats even Japan at fifty-three point one, stretching a thirty-eight-year gap between nations.",
+      "Comment your age and country below, and send this to your oldest and youngest friends."
+    ],
+    "beat_gaps": [
+      0.22,
+      0.24,
+      0.26,
+      0.28,
+      0.28,
+      0.24
+    ]
+  },
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "YOU vs 8 BILLION #4",
+    "hero_stat": "31.1 YRS",
+    "hero_sub": "UN World Population Prospects across 8.3B humans",
+    "headline": "OLDER THAN HALF OF EARTH?",
+    "accent": "gold"
+  },
+  "youtube": {
+    "title": "Are You Older Than Half the World at 31? #shorts",
+    "description": "Global median age across 8.3 billion people (UN World Population Prospects 2024):\n- Central African Republic: 14.6 yrs (youngest)\n- India: 29.0 yrs\n- World midpoint: 31.1 yrs\n- United States: 38.9 yrs\n- Italy: 48.6 yrs\n- Japan: 50.2 yrs\n- Monaco: 53.1 yrs (oldest)\n\nAre you older or younger than the planet's 31.1 median? Drop your age!\n\nSource: UN Population Division WPP 2024.",
+    "pinned_comment": "Earth's median age is 31.1. Are you younger or older right now? Drop your age!",
+    "hashtags": [
+      "#youvs8billion",
+      "#demographics",
+      "#population",
+      "#movingdata",
+      "#shorts"
+    ],
+    "tags": [
+      "median age by country",
+      "global median age 31",
+      "un world population",
+      "movingdata",
+      "shorts"
+    ],
+    "category_id": "27"
+  },
+  "instagram": {
+    "caption": "Pass 31.1 years old and you are older than half of all 8.3B humans (UN WPP).\n\nCAR 14.6 | India 29.0 | World 31.1 | USA 38.9 | Japan 50.2 | Monaco 53.1.\n\nComment your age + flag and send to a friend over 31.",
+    "hashtags": [
+      "#MovingData",
+      "#YouVs8Billion",
+      "#WorldData",
+      "#Demographics",
+      "#DataViz"
+    ]
+  },
+  "facebook": {
+    "title": "Median Age by Country vs Earth's 31.1 Midpoint",
+    "caption": "38.5 years separate the youngest nation (Central African Republic, 14.6) from the oldest (Monaco, 53.1). Are you younger or older than the 31.1 global midpoint?",
+    "hashtags": [
+      "#MovingData",
+      "#Demographics",
+      "#YouVs8Billion"
+    ]
+  }
+}

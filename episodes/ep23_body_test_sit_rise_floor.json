@@ -1,0 +1,175 @@
+{
+  "slug": "ep23_body_test_sit_rise_floor",
+  "track": "youtube",
+  "series": "BODY TEST #2",
+  "renderer": "arena_v2",
+  "topic_bank_id": "bt_02_sit_rise_floor",
+  "voice": "en-US-AndrewNeural",
+  "voice_rate": "+0%",
+  "source_footer": "Source: Araujo et al., Eur J Prev Cardiol 2025 (n=4,282, 12.3-yr follow-up)",
+  "caveat": "Scored 0-10 total: 5 pts sit down + 5 pts stand up, -1 pt per hand/knee/support used, -0.5 for wobble.",
+  "arena": {
+    "mode": "shafts",
+    "series_badge": "BODY TEST #2",
+    "headline": "SITTING-RISING FLOOR TEST",
+    "unit_label": "12-YR MORTALITY (%)",
+    "max_value": 48,
+    "show_silhouette": true,
+    "twist_col": 3,
+    "twist_beat": 5,
+    "twist_exp_label": "JUST FLEXIBILITY?",
+    "twist_exp_value": 11.0,
+    "twist_card_title": "LOW SCORE = 6x HEART RISK",
+    "shafts": [
+      {
+        "code": "10",
+        "label": "SCORE 10",
+        "sub": "No hands/knees",
+        "value": 3.7,
+        "display": "3.7%",
+        "palette": "mint",
+        "reveal_beat": 1
+      },
+      {
+        "code": "8.5+",
+        "label": "8.5 - 9.5",
+        "sub": "Tiny wobble only",
+        "value": 7.0,
+        "display": "7.0%",
+        "palette": "cyan",
+        "reveal_beat": 2
+      },
+      {
+        "code": "8.0",
+        "label": "SCORE 8",
+        "sub": "2 hands/supports",
+        "value": 11.1,
+        "display": "11.1%",
+        "palette": "gold",
+        "reveal_beat": 3
+      },
+      {
+        "code": "5-7",
+        "label": "4.5 - 7.5",
+        "sub": "3+ supports used",
+        "value": 20.4,
+        "display": "20.4%",
+        "palette": "amber",
+        "reveal_beat": 4
+      },
+      {
+        "code": "0-4",
+        "label": "SCORE 0-4",
+        "sub": "Needed major help",
+        "value": 42.1,
+        "display": "42.1%",
+        "palette": "crim",
+        "reveal_beat": 4
+      }
+    ],
+    "thresholds": [
+      {
+        "value": 20.0,
+        "label": "DANGER TIER ABOVE 20%",
+        "color": "#FF5C77"
+      }
+    ],
+    "you_marker": {
+      "label": "YOU: SUBTRACT 1/HAND",
+      "col": 1,
+      "value": 7.0,
+      "beat": 2
+    },
+    "finale_ladder": [
+      {
+        "label": "PERFECT 10 (NO HANDS)",
+        "value": "3.7%",
+        "tag": "BASELINE",
+        "highlight": false
+      },
+      {
+        "label": "SCORE 8 (TWO SUPPORTS)",
+        "value": "11.1%",
+        "tag": "3.0x",
+        "highlight": false
+      },
+      {
+        "label": "SCORE 0-4 (12-YR DEATH)",
+        "value": "42.1%",
+        "tag": "11.4x",
+        "highlight": true
+      },
+      {
+        "label": "CARDIOVASCULAR RISK",
+        "value": "6.05x",
+        "tag": "ADJUSTED",
+        "highlight": true
+      }
+    ],
+    "cta_banner": "START AT 10 PTS, -1 PER HAND - COMMENT SCORE",
+    "narration_beats": [
+      "Can you sit on the floor and stand back up without using a single hand or knee?",
+      "In a twelve-year study of four thousand two hundred adults, a perfect ten meant just three point seven percent died.",
+      "Start at ten points and subtract one for every hand or knee you touch down to score yourself.",
+      "Even dropping to a score of eight triples the natural death rate to eleven point one percent.",
+      "And scoring zero to four sends twelve-year mortality soaring to forty-two point one percent.",
+      "Here is the shock: it was not just falls, because heart deaths jumped six times higher for low scorers.",
+      "Try sitting down and standing back up safely today, and comment your score out of ten."
+    ],
+    "beat_gaps": [
+      0.22,
+      0.24,
+      0.26,
+      0.28,
+      0.28,
+      0.24
+    ]
+  },
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "BODY TEST #2",
+    "hero_stat": "42.1%",
+    "hero_sub": "Sitting-rising floor test vs 12.3-year death rate (n=4,282)",
+    "headline": "STAND UP WITHOUT HANDS?",
+    "accent": "coral"
+  },
+  "youtube": {
+    "title": "Can You Stand Off the Floor Without Hands? #shorts",
+    "description": "Start with 10 points (5 sit, 5 stand). Subtract 1 point every time you use a hand, forearm, knee, or side of your leg (-0.5 for a wobble).\n\nVerified 2025 study (Araujo et al., European Journal of Preventive Cardiology, n=4,282, 12.3-year follow-up):\n- Score 10: 3.7% natural deaths\n- Score 8.5-9.5: 7.0%\n- Score 8: 11.1%\n- Score 4.5-7.5: 20.4%\n- Score 0-4: 42.1% (adjusted CV mortality HR 6.05)\n\nWhat did you score out of 10? Comment below!\n\nSource: Araujo CG et al., Eur J Prev Cardiol 2025 (PMID 40569873).",
+    "pinned_comment": "Start at 10, minus 1 per hand or knee used. What is your exact score out of 10?",
+    "hashtags": [
+      "#bodytest",
+      "#longevity",
+      "#mobility",
+      "#healthdata",
+      "#shorts"
+    ],
+    "tags": [
+      "sitting rising test",
+      "floor test longevity",
+      "body test",
+      "movingdata",
+      "shorts"
+    ],
+    "category_id": "27"
+  },
+  "instagram": {
+    "caption": "Start at 10 points. Minus 1 for every hand or knee you use to sit and stand.\n\n12-year follow-up (4,282 adults, 2025): Score 10 had 3.7% natural mortality vs 42.1% for scores 0-4.\n\nComment your score out of 10 and send this to a training partner.",
+    "hashtags": [
+      "#MovingData",
+      "#BodyTest",
+      "#Mobility",
+      "#Longevity",
+      "#DataViz"
+    ]
+  },
+  "facebook": {
+    "title": "The Sitting-Rising Floor Test (4,282 Adults)",
+    "caption": "A 2025 12-year study of 4,282 adults scored people 0-10 on sitting down and standing back up from the floor: 3.7% mortality at score 10 vs 42.1% at 0-4. Try it safely and share your score!",
+    "hashtags": [
+      "#MovingData",
+      "#Longevity",
+      "#HealthTest"
+    ]
+  }
+}
