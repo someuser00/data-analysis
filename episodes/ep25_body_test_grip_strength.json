@@ -1,0 +1,175 @@
+{
+  "slug": "ep25_body_test_grip_strength",
+  "track": "youtube",
+  "series": "BODY TEST #3",
+  "renderer": "arena_v2",
+  "topic_bank_id": "bt_03_grip_strength",
+  "voice": "en-US-AndrewNeural",
+  "voice_rate": "+0%",
+  "source_footer": "Sources: Leong et al., Lancet PURE 2015 (n=139,691); Fain & Weatherford 2016",
+  "caveat": "Every 5 kg drop in grip strength predicts +16% all-cause and +17% cardiovascular mortality.",
+  "arena": {
+    "mode": "shafts",
+    "series_badge": "BODY TEST #3",
+    "headline": "GRIP STRENGTH VS MORTALITY",
+    "unit_label": "EXCESS RISK / LOSS (%)",
+    "max_value": 45,
+    "show_silhouette": true,
+    "twist_col": 3,
+    "twist_beat": 5,
+    "twist_exp_label": "JUST HANDS?",
+    "twist_exp_value": 5.0,
+    "twist_card_title": "BEATS BLOOD PRESSURE AS PREDICTOR",
+    "shafts": [
+      {
+        "code": "BASE",
+        "label": "STRONG GRIP",
+        "sub": "1985 male norm",
+        "value": 0.0,
+        "display": "0% BASE",
+        "palette": "mint",
+        "reveal_beat": 1
+      },
+      {
+        "code": "-5KG",
+        "label": "5 KG WEAKER",
+        "sub": "PURE 17 nations",
+        "value": 16.0,
+        "display": "+16% RISK",
+        "palette": "cyan",
+        "reveal_beat": 2
+      },
+      {
+        "code": "-5CV",
+        "label": "HEART RISK",
+        "sub": "Per -5 kg drop",
+        "value": 17.0,
+        "display": "+17% CV",
+        "palette": "gold",
+        "reveal_beat": 3
+      },
+      {
+        "code": "GAP",
+        "label": "MILLENNIAL GAP",
+        "sub": "-11.7 kg vs 1985",
+        "value": 25.8,
+        "display": "-25.8 LB",
+        "palette": "amber",
+        "reveal_beat": 4
+      },
+      {
+        "code": "-10KG",
+        "label": "10 KG WEAKER",
+        "sub": "~2-step drop",
+        "value": 34.6,
+        "display": "+35% RISK",
+        "palette": "crim",
+        "reveal_beat": 4
+      }
+    ],
+    "thresholds": [
+      {
+        "value": 16.0,
+        "label": "1 STEP = +16% DEATH RISK",
+        "color": "#FACC15"
+      }
+    ],
+    "you_marker": {
+      "label": "AVG MALE GRIP ~46 KG",
+      "col": 1,
+      "value": 16.0,
+      "beat": 2
+    },
+    "finale_ladder": [
+      {
+        "label": "EACH -5 KG GRIP DROP",
+        "value": "+16%",
+        "tag": "DEATH RISK",
+        "highlight": true
+      },
+      {
+        "label": "HEART DEATH PER -5 KG",
+        "value": "+17%",
+        "tag": "PURE STUDY",
+        "highlight": false
+      },
+      {
+        "label": "MEN 25-29 VS 1985",
+        "value": "-25.8 lb",
+        "tag": "-11.7 KG",
+        "highlight": true
+      },
+      {
+        "label": "VS BLOOD PRESSURE",
+        "value": "STRONGER",
+        "tag": "PREDICTOR",
+        "highlight": false
+      }
+    ],
+    "cta_banner": "HOW LONG CAN YOU DEAD-HANG? COMMENT SEC",
+    "narration_beats": [
+      "Your handshake may predict your lifespan better than a blood pressure cuff.",
+      "The Lancet tracked one hundred forty thousand adults across seventeen countries for four years.",
+      "Every five-kilogram drop in grip strength raised all-cause death risk by sixteen percent.",
+      "It also jumped heart mortality seventeen percent, stacking past thirty-four percent at ten kilos down.",
+      "Here is the wild shift: young men aged twenty-five to twenty-nine lost almost twenty-six pounds of grip since nineteen eighty-five.",
+      "Even shockingly, grip strength beat systolic blood pressure at predicting cardiovascular death.",
+      "Test a dead-hang or hand squeeze today and drop your exact seconds or kilos below."
+    ],
+    "beat_gaps": [
+      0.22,
+      0.24,
+      0.26,
+      0.28,
+      0.28,
+      0.24
+    ]
+  },
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "BODY TEST #3",
+    "hero_stat": "+16%",
+    "hero_sub": "Lancet PURE (n=139,691) + generational grip drop",
+    "headline": "IS YOUR GRIP WEAKENING?",
+    "accent": "coral"
+  },
+  "youtube": {
+    "title": "How Strong Is Your Grip vs 1985 Men? #shorts",
+    "description": "Every 5 kg drop in handgrip strength predicted +16% all-cause death risk and +17% cardiovascular death risk in a 17-country Lancet study (n=139,691).\n\nEven wilder: millennial men aged 25-29 scored 25.8 lbs (11.7 kg) lower on right-hand grip than men of the same age in 1985 (Fain & Weatherford, 2016).\n\nComment your grip score in kg/lbs OR your dead-hang seconds!\n\nSources: Leong et al., Lancet 2015; Fain & Weatherford, J Hand Ther 2016.",
+    "pinned_comment": "How many seconds can you dead-hang on a pull-up bar (or what is your grip kg)? Drop your number below!",
+    "hashtags": [
+      "#bodytest",
+      "#gripstrength",
+      "#longevity",
+      "#healthdata",
+      "#shorts"
+    ],
+    "tags": [
+      "grip strength mortality",
+      "dead hang test",
+      "lancet pure grip",
+      "movingdata",
+      "shorts"
+    ],
+    "category_id": "27"
+  },
+  "instagram": {
+    "caption": "Your handgrip predicted heart death stronger than systolic blood pressure in 139,691 adults.\n\nEach -5 kg = +16% mortality. Men 25-29 are 25.8 lb weaker than 1985 norms.\n\nComment your dead-hang time below and save this strength benchmark.",
+    "hashtags": [
+      "#MovingData",
+      "#GripStrength",
+      "#BodyTest",
+      "#Longevity",
+      "#HealthData"
+    ]
+  },
+  "facebook": {
+    "title": "Why Grip Strength Predicts Lifespan (n=139,691)",
+    "caption": "In a Lancet study of 139,691 adults, every 5 kg loss in grip strength meant 16% higher mortality — outpredicting systolic blood pressure. How long can you dead-hang? Comment your seconds!",
+    "hashtags": [
+      "#MovingData",
+      "#GripStrength",
+      "#Longevity"
+    ]
+  }
+}

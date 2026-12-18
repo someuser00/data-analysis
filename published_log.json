@@ -4,7 +4,9 @@
     "bt_01_one_leg_balance",
     "ig_02_global_net_worth",
     "bt_02_sit_rise_floor",
-    "ig_03_age_vs_8b"
+    "ig_03_age_vs_8b",
+    "bt_03_grip_strength",
+    "ig_04_ever_flown_airplane"
   ],
   "promotion_queue": [],
   "published": {
@@ -391,7 +393,46 @@
       "instagram_media_id": "18210180460339013",
       "instagram_published_at_utc": "2026-12-17T18:32:52.495088+00:00",
       "published_at_utc": "2026-12-17T18:32:52.495088+00:00"
+    },
+    "ep25_body_test_grip_strength": {
+      "spec": "episodes/ep25_body_test_grip_strength.json",
+      "privacy": "public",
+      "youtube": true,
+      "instagram": false,
+      "facebook": false,
+      "series": "BODY TEST #3",
+      "topic_bank_id": "bt_03_grip_strength",
+      "assigned_platforms": [
+        "youtube"
+      ],
+      "track": "youtube",
+      "runtime_s": 38.07,
+      "youtube_id": "0cl1uCbx2W8",
+      "youtube_published_at_utc": "2026-12-18T18:10:21.105426+00:00",
+      "published_at_utc": "2026-12-18T18:10:21.105426+00:00"
+    },
+    "ep26_you_vs_8b_ever_flown": {
+      "spec": "episodes/ep26_you_vs_8b_ever_flown.json",
+      "privacy": "public",
+      "youtube": false,
+      "instagram": true,
+      "facebook": true,
+      "series": "YOU vs 8 BILLION #5",
+      "topic_bank_id": "ig_04_ever_flown_airplane",
+      "assigned_platforms": [
+        "instagram",
+        "facebook"
+      ],
+      "track": "instagram",
+      "fb_source_track": "instagram",
+      "runtime_s": 32.53,
+      "instagram_media_id": "17974506867234614",
+      "instagram_published_at_utc": "2026-12-18T18:11:53.847819+00:00",
+      "published_at_utc": "2026-12-18T18:12:36.811215+00:00",
+      "facebook_video_id": "1143611995332885",
+      "facebook_post_id": "122110921143572486",
+      "facebook_published_at_utc": "2026-12-18T18:12:36.811215+00:00"
     }
   },
-  "last_fb_source_track": "youtube"
+  "last_fb_source_track": "instagram"
 }
