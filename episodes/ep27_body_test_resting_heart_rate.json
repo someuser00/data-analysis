@@ -1,0 +1,175 @@
+{
+  "slug": "ep27_body_test_resting_heart_rate",
+  "track": "youtube",
+  "series": "BODY TEST #4",
+  "renderer": "arena_v2",
+  "topic_bank_id": "bt_04_resting_heart_rate",
+  "voice": "en-US-AndrewNeural",
+  "voice_rate": "+0%",
+  "source_footer": "Source: Jensen et al., Heart 2013 Copenhagen Male Study (n=2,798, 16-yr follow-up)",
+  "caveat": "Adjusted for VO2max fitness, blood pressure, smoking, and leisure activity; +16% higher mortality per +10 bpm.",
+  "arena": {
+    "mode": "shafts",
+    "series_badge": "BODY TEST #4",
+    "headline": "RESTING HEART RATE VS RISK",
+    "unit_label": "MORTALITY MULTIPLIER (X)",
+    "max_value": 3.5,
+    "show_silhouette": true,
+    "twist_col": 3,
+    "twist_beat": 5,
+    "twist_exp_label": "JUST FITNESS?",
+    "twist_exp_value": 1.1,
+    "twist_card_title": "EVEN FIT MEN HAD +16% PER +10 BPM",
+    "shafts": [
+      {
+        "code": "<=50",
+        "label": "UNDER 50",
+        "sub": "Athletic baseline",
+        "value": 1.0,
+        "display": "1.0x",
+        "palette": "mint",
+        "reveal_beat": 1
+      },
+      {
+        "code": "51-80",
+        "label": "51 - 80 BPM",
+        "sub": "Common range",
+        "value": 1.45,
+        "display": "1.45x",
+        "palette": "cyan",
+        "reveal_beat": 2
+      },
+      {
+        "code": "81-90",
+        "label": "81 - 90 BPM",
+        "sub": "2-fold risk jump",
+        "value": 2.0,
+        "display": "2.0x",
+        "palette": "gold",
+        "reveal_beat": 3
+      },
+      {
+        "code": "+10",
+        "label": "PER +10 BPM",
+        "sub": "Even if VO2max fit",
+        "value": 2.25,
+        "display": "+16% / +10",
+        "palette": "amber",
+        "reveal_beat": 4
+      },
+      {
+        "code": "90+",
+        "label": "OVER 90 BPM",
+        "sub": "Triple risk tier",
+        "value": 3.06,
+        "display": "3.06x",
+        "palette": "crim",
+        "reveal_beat": 4
+      }
+    ],
+    "thresholds": [
+      {
+        "value": 2.0,
+        "label": "80+ BPM DOUBLES RISK",
+        "color": "#FF5C77"
+      }
+    ],
+    "you_marker": {
+      "label": "MOST ADULTS: 60-80",
+      "col": 1,
+      "value": 1.45,
+      "beat": 2
+    },
+    "finale_ladder": [
+      {
+        "label": "UNDER 50 BPM (BASELINE)",
+        "value": "1.0x",
+        "tag": "LOWEST",
+        "highlight": false
+      },
+      {
+        "label": "81 - 90 BPM RESTING",
+        "value": "2.0x",
+        "tag": "DOUBLES",
+        "highlight": false
+      },
+      {
+        "label": "OVER 90 BPM RESTING",
+        "value": "3.06x",
+        "tag": "TRIPLE",
+        "highlight": true
+      },
+      {
+        "label": "PER +10 BPM (ANY FITNESS)",
+        "value": "+16%",
+        "tag": "INDEPENDENT",
+        "highlight": true
+      }
+    ],
+    "cta_banner": "CHECK YOUR PULSE NOW - COMMENT BPM",
+    "narration_beats": [
+      "Put two fingers on your wrist right now and count your beats per minute.",
+      "Over sixteen years, men under fifty resting beats per minute held the one-x baseline.",
+      "Most people sit in the middle fifty-one to eighty zone, around forty-five percent higher risk.",
+      "Cross eighty-one to ninety beats and risk doubles to two times baseline.",
+      "Above ninety beats per minute, sixteen-year mortality triples to three point zero six times.",
+      "Doctors assumed high heart rate only meant bad shape, yet even fit men gained sixteen percent risk per ten extra beats.",
+      "Check your resting pulse tomorrow morning and comment your exact beats per minute."
+    ],
+    "beat_gaps": [
+      0.22,
+      0.24,
+      0.26,
+      0.28,
+      0.28,
+      0.24
+    ]
+  },
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "BODY TEST #4",
+    "hero_stat": "3.06x",
+    "hero_sub": "16-yr Copenhagen Heart Study (n=2,798)",
+    "headline": "WHAT IS YOUR RESTING BPM?",
+    "accent": "coral"
+  },
+  "youtube": {
+    "title": "Is Your Resting Heart Rate Above 80 BPM? #shorts",
+    "description": "Count your morning resting pulse for 60 seconds.\n\n16-year Copenhagen Male Study (Jensen et al., Heart 2013, n=2,798):\n- <=50 bpm: 1.0x baseline\n- 51-80 bpm: +40% to +50% risk\n- 81-90 bpm: 2.0x risk\n- >90 bpm: 3.06x risk\n\nEven controlling for measured VO2max fitness, every +10 bpm added +16% mortality risk.\n\nWhat is your resting BPM? Drop it below!\n\nSource: Jensen MT et al., Heart 2013.",
+    "pinned_comment": "What does your watch or wrist pulse read at rest right now? Comment your exact BPM!",
+    "hashtags": [
+      "#bodytest",
+      "#heartrate",
+      "#longevity",
+      "#cardio",
+      "#shorts"
+    ],
+    "tags": [
+      "resting heart rate mortality",
+      "high resting bpm",
+      "copenhagen study heart rate",
+      "movingdata",
+      "shorts"
+    ],
+    "category_id": "27"
+  },
+  "instagram": {
+    "caption": "Every +10 resting bpm added +16% 16-year mortality — even among fit adults (Heart 2013).\n\nUnder 50 bpm = 1.0x vs Over 90 bpm = 3.06x.\n\nCheck your morning pulse and drop your BPM below.",
+    "hashtags": [
+      "#MovingData",
+      "#BodyTest",
+      "#HeartHealth",
+      "#Longevity",
+      "#HealthStats"
+    ]
+  },
+  "facebook": {
+    "title": "Resting Heart Rate vs 16-Year Mortality (n=2,798)",
+    "caption": "Does your resting heart rate sit above 80 bpm? A 16-year Heart journal study showed >90 bpm triples mortality risk vs <=50 bpm — independent of fitness. What is your morning BPM?",
+    "hashtags": [
+      "#MovingData",
+      "#HeartHealth",
+      "#Longevity"
+    ]
+  }
+}

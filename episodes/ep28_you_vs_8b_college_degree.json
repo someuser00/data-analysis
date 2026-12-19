@@ -1,0 +1,175 @@
+{
+  "slug": "ep28_you_vs_8b_college_degree",
+  "track": "instagram",
+  "series": "YOU vs 8 BILLION #6",
+  "renderer": "arena_v2",
+  "topic_bank_id": "ig_05_global_college_degree",
+  "voice": "en-US-AndrewNeural",
+  "voice_rate": "+0%",
+  "source_footer": "Source: OECD Education at a Glance 2025 & UNESCO Global Monitoring 2025",
+  "caveat": "OECD tertiary shares measure ages 25-64 (or 25-34); globally under 10% of all adults hold a 4-year university degree.",
+  "arena": {
+    "mode": "shafts",
+    "series_badge": "YOU vs 8 BILLION #6",
+    "headline": "COLLEGE DEGREE ATTAINMENT (%)",
+    "unit_label": "ADULTS WITH DEGREE (%)",
+    "max_value": 72,
+    "show_silhouette": false,
+    "twist_col": 3,
+    "twist_beat": 5,
+    "twist_exp_label": "MOST ADULTS HAVE 1?",
+    "twist_exp_value": 41.0,
+    "twist_card_title": "GLOBAL ADULTS ARE UNDER 10%!",
+    "shafts": [
+      {
+        "code": "WLD",
+        "label": "WORLD ADULTS",
+        "sub": "4-yr degree share",
+        "value": 9.5,
+        "display": "~9.5%",
+        "palette": "crim",
+        "reveal_beat": 1
+      },
+      {
+        "code": "OECD",
+        "label": "OECD AVG",
+        "sub": "Ages 25-64 tertiary",
+        "value": 41,
+        "display": "41%",
+        "palette": "gold",
+        "reveal_beat": 2
+      },
+      {
+        "code": "GBR",
+        "label": "UNITED KINGDOM",
+        "sub": "Tertiary share",
+        "value": 55,
+        "display": "55%",
+        "palette": "cyan",
+        "reveal_beat": 3
+      },
+      {
+        "code": "KOR",
+        "label": "SOUTH KOREA",
+        "sub": "Ties Japan ~58%",
+        "value": 58,
+        "display": "58%",
+        "palette": "amber",
+        "reveal_beat": 4
+      },
+      {
+        "code": "CAN",
+        "label": "CANADA",
+        "sub": "#1 OECD tertiary",
+        "value": 64,
+        "display": "64%",
+        "palette": "mint",
+        "reveal_beat": 4
+      }
+    ],
+    "thresholds": [
+      {
+        "value": 41.0,
+        "label": "OECD AVG 41% VS WORLD <10%",
+        "color": "#FACC15"
+      }
+    ],
+    "you_marker": {
+      "label": "1 DEGREE = GLOBAL TOP 10%",
+      "col": 0,
+      "value": 9.5,
+      "beat": 2
+    },
+    "finale_ladder": [
+      {
+        "label": "WORLD ADULTS WITH 4Y DEGREE",
+        "value": "~9.5%",
+        "tag": "TOP 10%",
+        "highlight": true
+      },
+      {
+        "label": "WORLD HIGH SCHOOL FINISH",
+        "value": "62%",
+        "tag": "UNESCO 2025",
+        "highlight": false
+      },
+      {
+        "label": "OECD RICH NATIONS AVG",
+        "value": "41%",
+        "tag": "AGES 25-64",
+        "highlight": false
+      },
+      {
+        "label": "CANADA (#1 OECD)",
+        "value": "64%",
+        "tag": "6.7x WORLD",
+        "highlight": true
+      }
+    ],
+    "cta_banner": "YOUR DEGREE OR FIELD? COMMENT BELOW",
+    "narration_beats": [
+      "Holding a single college degree puts you ahead of ninety percent of adults on Earth.",
+      "Look at the red bar first: across all world adults, under ten percent hold a four-year university degree.",
+      "Inside wealthy OECD countries, that average leaps four times higher to forty-one percent.",
+      "The United Kingdom hits fifty-five percent, while South Korea and Japan climb to fifty-eight.",
+      "Way out in front sits Canada at sixty-four percent, the highest major tertiary rate in the OECD.",
+      "Even high school completion worldwide only just reached sixty-two percent, making a degree rarer than people think.",
+      "Comment what degree or skill you studied, and share this with a classmate."
+    ],
+    "beat_gaps": [
+      0.22,
+      0.24,
+      0.26,
+      0.28,
+      0.28,
+      0.24
+    ]
+  },
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "YOU vs 8 BILLION #6",
+    "hero_stat": "~9.5%",
+    "hero_sub": "OECD Education at a Glance 2025 & UNESCO",
+    "headline": "ARE YOU IN THE 10% DEGREE CLUB?",
+    "accent": "cyan"
+  },
+  "youtube": {
+    "title": "Are You in the 10% With 1 College Degree? #shorts",
+    "description": "University degree attainment across the world vs OECD nations (OECD Education at a Glance 2025 & UNESCO):\n- Global adults with 4-year college degree: <10% (~9.5%)\n- Global upper-secondary completion: 62%\n- OECD 25-64 tertiary avg: 41%\n- UK: 55% | South Korea & Japan: 58% | Ireland: 59% | Canada: 64%\n\nWhat did you major in (or learn outside school)? Drop it below!\n\nSources: OECD 2025; UNESCO 2025.",
+    "pinned_comment": "Do you hold a degree — and if so, what major/field? Drop it below!",
+    "hashtags": [
+      "#youvs8billion",
+      "#education",
+      "#collegedegree",
+      "#movingdata",
+      "#shorts"
+    ],
+    "tags": [
+      "percent of world with college degree",
+      "oecd education 2025",
+      "canada 64 percent",
+      "movingdata",
+      "shorts"
+    ],
+    "category_id": "27"
+  },
+  "instagram": {
+    "caption": "Holding 1 bachelor's degree places you inside the global ~10% — even though OECD cities make it feel like 50%+.\n\nWorld adults <10% | OECD 41% | UK 55% | Korea & Japan 58% | Canada 64%.\n\nComment your major and tag a study partner.",
+    "hashtags": [
+      "#MovingData",
+      "#YouVs8Billion",
+      "#Education",
+      "#GlobalData",
+      "#DataViz"
+    ]
+  },
+  "facebook": {
+    "title": "Under 10% of Global Adults Hold a University Degree",
+    "caption": "In OECD countries, 41-64% of adults hold tertiary credentials — yet worldwide, fewer than 10% have a 4-year degree. What did you study?",
+    "hashtags": [
+      "#MovingData",
+      "#Education",
+      "#YouVs8Billion"
+    ]
+  }
+}

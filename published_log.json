@@ -6,7 +6,9 @@
     "bt_02_sit_rise_floor",
     "ig_03_age_vs_8b",
     "bt_03_grip_strength",
-    "ig_04_ever_flown_airplane"
+    "ig_04_ever_flown_airplane",
+    "bt_04_resting_heart_rate",
+    "ig_05_global_college_degree"
   ],
   "promotion_queue": [],
   "published": {
@@ -432,7 +434,46 @@
       "facebook_video_id": "1143611995332885",
       "facebook_post_id": "122110921143572486",
       "facebook_published_at_utc": "2026-12-18T18:12:36.811215+00:00"
+    },
+    "ep27_body_test_resting_heart_rate": {
+      "spec": "episodes/ep27_body_test_resting_heart_rate.json",
+      "privacy": "public",
+      "youtube": true,
+      "instagram": false,
+      "facebook": true,
+      "series": "BODY TEST #4",
+      "topic_bank_id": "bt_04_resting_heart_rate",
+      "assigned_platforms": [
+        "youtube",
+        "facebook"
+      ],
+      "track": "youtube",
+      "fb_source_track": "youtube",
+      "runtime_s": 33.94,
+      "youtube_id": "jXDHkgOZINk",
+      "youtube_published_at_utc": "2026-12-19T17:39:31.433253+00:00",
+      "published_at_utc": "2026-12-19T17:39:35.891665+00:00",
+      "facebook_video_id": "1047870465032120",
+      "facebook_post_id": "122111426349572486",
+      "facebook_published_at_utc": "2026-12-19T17:39:35.891665+00:00"
+    },
+    "ep28_you_vs_8b_college_degree": {
+      "spec": "episodes/ep28_you_vs_8b_college_degree.json",
+      "privacy": "public",
+      "youtube": false,
+      "instagram": true,
+      "facebook": false,
+      "series": "YOU vs 8 BILLION #6",
+      "topic_bank_id": "ig_05_global_college_degree",
+      "assigned_platforms": [
+        "instagram"
+      ],
+      "track": "instagram",
+      "runtime_s": 38.19,
+      "instagram_media_id": "18619607569064961",
+      "instagram_published_at_utc": "2026-12-19T17:41:26.274996+00:00",
+      "published_at_utc": "2026-12-19T17:41:26.274996+00:00"
     }
   },
-  "last_fb_source_track": "instagram"
+  "last_fb_source_track": "youtube"
 }
