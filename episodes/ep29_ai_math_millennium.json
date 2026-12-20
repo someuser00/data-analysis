@@ -1,0 +1,48 @@
+{
+  "slug": "ep29_ai_math_millennium",
+  "track": "youtube",
+  "series": "MATH SHOCK #1",
+  "custom_script": "experiments/ai_math_millennium.py",
+  "custom_output": "output/exp_ai_math_millennium_v1.mp4",
+  "source_footer": "Sources: Clay Math Inst.; Science (Dec 17 2026); Damon Binder; Lean/Mathlib",
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "SCIENCE 2026 BREAKTHROUGH · MILLENNIUM PRIZES",
+    "hero_stat": "1 vs 3 in 90d",
+    "hero_segments": [
+      ["1", [148, 163, 184]],
+      [" vs ", [255, 214, 62]],
+      ["3 in 90d", [56, 239, 240]]
+    ],
+    "hero_sub": "26 YEARS FOR 1 PRIZE · THEN AI HIT 3",
+    "headline": "Can You Read a 17M-Line Proof?",
+    "accent": [56, 239, 240]
+  },
+  "youtube": {
+    "title": "Can You Read AI's 3 Millennium Proofs? #shorts",
+    "description": "26 years for 1 Millennium Prize Problem. Then AI cracked or claimed 3 more in 90 days — named Science Magazine's 2026 Breakthrough of the Year (Dec 17, 2026).\n\nVerified December 2026 data breakdown:\n• Historical pace (1992-2025): ~1 of the top 100 most-studied unsolved math problems fell per year (previous single-year record: 4) — Damon Binder (Coefficient Giving)\n• Last 6 months of 2026: 32 of the top 100 fell — more than the previous 34 years combined (88 of 95 resolved top-300 problems AI-assisted)\n• Millennium Prize Vaults ($1M each, set in 2000):\n  1. Poincare Conjecture (2003, Grigori Perelman) — Official #1\n  2. Navier-Stokes (Sep 2026, OpenAI ~10,000 AI agents x 88 hrs) — Clay Institute: 'apparently been settled' (listed active)\n  3. Riemann Hypothesis (Nov 20-21, 2026, open 167 yrs since 1859 — Levent Alpoge + Claude) — ~17 million lines of Lean code formally certified by Lean/Mathlib\n  4. Birch & Swinnerton-Dyer (Dec 19-20, 2026, OpenAI) — 2,569-page claimed proof awaiting independent review\n• The twist: Clay's official scoreboard STILL reads 1 of 7 ($0 paid in 2026). Rules require 2 years and human understanding — and 25 Fields Medalists warned no human can yet read a 17-million-line machine proof.\n• Still standing: Yang-Mills, Hodge, and P vs NP (the foundation guarding modern encryption).\n\nWhat year do you think P vs NP falls? Drop your year below!\n\nSubscribe to @movingdata-k6q for real-time data shocks.",
+    "pinned_comment": "Be honest — what year does P vs NP finally fall? Drop your year below 👇 (And should a 17-million-line AI proof win the $1M prize if no human can read it yet?)",
+    "hashtags": ["#AIMath", "#MillenniumProblems", "#RiemannHypothesis", "#DataVisualization", "#Shorts"],
+    "tags": [
+      "Millennium Prize Problems 2026",
+      "Riemann Hypothesis Solved AI",
+      "AI Math Breakthrough 2026",
+      "Navier Stokes AI 2026",
+      "Birch Swinnerton Dyer OpenAI",
+      "P vs NP",
+      "Science Breakthrough of the Year 2026",
+      "MovingData",
+      "Shorts"
+    ],
+    "category_id": "28"
+  },
+  "instagram": {
+    "caption": "26 years for 1 Millennium Prize Problem. Then AI hit 3 more in 90 days — named Science Magazine's 2026 Breakthrough of the Year.\n\nVerified Dec 2026 breakdown:\n• Historical pace (1992-2025): ~1 top-100 unsolved math problem per year\n• Last 6 months of 2026: 32 resolved — beating the previous 34 years combined (Damon Binder)\n• Sep 2026: Navier-Stokes settled by ~10,000 OpenAI agents (88 hrs)\n• Nov 2026: 167-year-old Riemann Hypothesis certified in 17M lines of Lean (Alpoge + Claude)\n• Dec 19, 2026: Birch & Swinnerton-Dyer rank proof claimed by OpenAI (2,569 pages)\n• The twist: Clay's official score is STILL 1 of 7 ($0 paid) — because no human can read 17M lines of machine proof yet, and P vs NP still stands.\n\nWhat year does P vs NP fall? Drop your year below, and send this to a math nerd. Follow @movingdata_k6q.",
+    "hashtags": ["#AIMath", "#MillenniumProblems", "#RiemannHypothesis", "#Science2026", "#DataVisualization"]
+  },
+  "facebook": {
+    "title": "26 Years for 1 Math Prize... Then AI Hit 3 in 90 Days",
+    "caption": "Science just named AI's math explosion its 2026 Breakthrough of the Year.\n\n• 1992-2025: ~1 top-100 unsolved math problem solved per year\n• Last 6 months of 2026: 32 fell (beating 34 years combined)\n• Sep-Dec 2026: Navier-Stokes, Riemann Hypothesis (17M lines of Lean), and Birch & Swinnerton-Dyer all hit\n• Twist: Clay Institute's official scoreboard STILL reads 1 of 7 ($0 paid) — and P vs NP still stands.\n\nWhat year does P vs NP fall? Drop your year below!",
+    "hashtags": ["#AIMath", "#MillenniumProblems", "#RiemannHypothesis", "#Science2026", "#DataVisualization"]
+  }
+}

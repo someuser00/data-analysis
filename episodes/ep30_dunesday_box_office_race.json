@@ -1,0 +1,48 @@
+{
+  "slug": "ep30_dunesday_box_office_race",
+  "track": "instagram",
+  "series": "BOX OFFICE #1",
+  "custom_script": "experiments/dunesday_box_office_race.py",
+  "custom_output": "output/exp_dunesday_box_office_race_v1.mp4",
+  "source_footer": "Sources: Boxoffice Pro; The Numbers; Deadline; Box Office Mojo (Dec 20 2026)",
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "DUNESDAY OPENING WEEKEND · DEC 2026",
+    "hero_stat": "$180M vs 40%",
+    "hero_segments": [
+      ["$180M", [56, 239, 240]],
+      [" vs ", [148, 163, 184]],
+      ["40%", [255, 59, 92]]
+    ],
+    "hero_sub": "DOOMSDAY vs DUNE 3 ACCELERATION",
+    "headline": "Which Movie Wins By New Year's?",
+    "accent": [255, 214, 62]
+  },
+  "youtube": {
+    "title": "Doomsday Made $180M Day 1—Can Dune 3 Catch Up? #shorts",
+    "description": "DUNESDAY OPENING WEEKEND (Dec 18-20, 2026): Avengers: Doomsday just shattered box office history — but the real race is Week 2 acceleration.\n\nVerified December 20, 2026 box office breakdown:\n• Avengers: Doomsday: $180M US opening day (NEW ALL-TIME RECORD, beating Spider-Man: Brand New Day's $169.8M and Endgame's $157.5M), tracking $377M US weekend and already $533M+ worldwide entering Saturday (plus India's fastest English film to Rs 274+ Cr net in 3 days)\n• Dune: Part Three: $40M US opening day (franchise record — nearly matching Dune 1's entire $41M weekend in 1 day!), tracking $79M-$85M US weekend and $92.4M+ worldwide by Friday — BEFORE China opens December 31\n• All-Time Benchmarks: Avengers: Endgame ($2.925B WW, 2.4x legs), Avatar ($2.923B WW, 9.7x December holiday legs), Spider-Man: Brand New Day ($2.541B WW, Aug 2026), Batman v Superman (29% RT, 1.96x cliff-drop legs)\n• The Twist: Doomsday sits at 40% Rotten Tomatoes while Dune 3 holds 78% RT, A- CinemaScore, 90% audience, and exclusive IMAX screens through New Year's. History splits Doomsday's path wide open: 2.0x cliff drop (~$1.9B) vs 3.0x holiday rocket ($3B+ #1 all-time).\n\nDoomsday or Dune 3 — which one are YOU watching? Drop your pick below!\n\nSubscribe to @movingdata-k6q for real-time data races.",
+    "pinned_comment": "Be honest — are you watching Avengers: Doomsday or Dune: Part Three? Drop DOOM or DUNE below 👇 (And does Doomsday cross $2.5B or drop hard next weekend?)",
+    "hashtags": ["#Dunesday", "#AvengersDoomsday", "#DunePartThree", "#BoxOffice", "#Shorts"],
+    "tags": [
+      "Avengers Doomsday Box Office",
+      "Dune Part Three Box Office",
+      "Dunesday Opening Weekend",
+      "Highest Grossing Movies 2026",
+      "Spider-Man Brand New Day Box Office",
+      "Avengers Endgame vs Doomsday",
+      "Box Office Acceleration",
+      "MovingData",
+      "Shorts"
+    ],
+    "category_id": "24"
+  },
+  "instagram": {
+    "caption": "Avengers: Doomsday just broke the all-time opening day record ($180M) — with a 40% Rotten Tomatoes score. Meanwhile Dune: Part Three is setting up a holiday surge.\n\nVerified Dunesday weekend data (Dec 20, 2026):\n• Avengers: Doomsday: $180M US Day 1 (all-time record), tracking $377M US weekend & already $533M+ global entering Saturday (plus Rs 274+ Cr India 3-day net)\n• Dune: Part Three: $40M US Day 1 (franchise record — nearly Dune 1's entire weekend in 1 day), tracking $79M-$85M US weekend, BEFORE China opens Dec 31\n• All-Time Pace Leaders: Endgame ($2.925B, 2.4x legs) · Avatar ($2.923B, 9.7x December legs) · Spider-Man: Brand New Day ($2.541B, Aug 2026)\n• The Twist: Sub-50% mega-openers historically crash hard in Week 2 (BvS: 1.96x legs), while Dune 3 has 78% RT, A- CinemaScore, and exclusive IMAX for 2 more weeks.\n\nDoomsday or Dune — which one wins by New Year's? Drop DOOM or DUNE below and send this to your movie crew.\n\nFollow @movingdata_k6q for live data races.",
+    "hashtags": ["#Dunesday", "#AvengersDoomsday", "#DunePartThree", "#BoxOffice", "#DataVisualization"]
+  },
+  "facebook": {
+    "title": "Dunesday Box Office Race: Doomsday ($180M) vs Dune 3 Acceleration",
+    "caption": "Avengers: Doomsday just shattered the all-time opening day record ($180M) despite 40% Rotten Tomatoes — while Dune: Part Three is building holiday acceleration.\n\n• Avengers: Doomsday: $180M US Day 1 · $377M est. US weekend · $533M+ global in 48h · 40% RT\n• Dune: Part Three: $40M US Day 1 (franchise record) · $84M est. US weekend · 78% RT · China Dec 31\n• The Acceleration Twist: Will Doomsday hold Endgame/Avatar holiday legs ($2.8B-$3B+) or hit a Week-2 cliff drop like sub-50% mega-openers?\n\nDrop DOOM or DUNE below — which one are you watching?",
+    "hashtags": ["#Dunesday", "#AvengersDoomsday", "#DunePartThree", "#BoxOffice", "#DataVisualization"]
+  }
+}

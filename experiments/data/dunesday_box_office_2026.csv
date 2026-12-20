@@ -1,0 +1,10 @@
+key,title,year,us_day1_m,us_wknd_m,ww_wknd_m,us_legs_x,ww_final_m,rt_pct,status,source,note
+avengers_endgame,Avengers: Endgame,2019,157.5,357.1,1223.6,2.40,2925.5,94,final,"Box Office Mojo / Variety (Oct 2026 Encore)","All-time #1 WW ($2.925B incl. Oct 2026 re-release; orig $2.799B)"
+avatar_2009,Avatar,2009,26.8,77.0,241.6,9.73,2923.7,81,final,"Box Office Mojo / The Numbers","All-time #2 WW; legendary December holiday 9.73x domestic multiplier"
+spiderman_bnd,Spider-Man: Brand New Day,2026,169.8,360.1,927.0,2.80,2541.0,85,final,"The Numbers / ScreenDaily (Aug 2026)","All-time #3 WW; held US opening record ($360.1M) for 4.5 months"
+avatar_wow,Avatar: The Way of Water,2022,53.2,134.1,441.7,5.10,2350.0,76,final,"Box Office Mojo / TheWrap","All-time #4 WW; strong December 5.10x holiday legs"
+bvs_2016,Batman v Superman,2016,81.6,166.0,422.5,1.96,874.4,29,final,"Box Office Mojo","Benchmark sub-50% RT mega-opener steep cliff drop (1.96x legs)"
+dune_1,Dune (2021),2021,17.5,41.0,76.5,2.65,407.6,83,final,"Box Office Mojo / The Numbers","Simultaneous streaming release baseline ($41M US opening wknd)"
+dune_2,Dune: Part Two,2024,32.2,82.5,182.5,3.43,715.2,92,final,"The Numbers / Box Office Mojo","2x Dune 1 opening; strong 3.43x domestic legs ($715.2M WW)"
+avengers_doomsday,Avengers: Doomsday,2026,180.0,377.0,533.0,0.00,0.0,40,opening_est,"Boxoffice Pro / ANI / The Hindu (Dec 20 2026)","All-time US Day-1 ($180M) & est. wknd ($377M) record; $533M+ WW by Sat; India Rs 274Cr 3d net; 40% RT critics"
+dune_3,Dune: Part Three,2026,40.0,84.0,190.0,0.00,0.0,78,opening_est,"The Numbers / Deadline / Boxoffice Pro (Dec 20 2026)","Franchise Day-1 record ($40M); $79M-$85M est. US wknd; $92.4M WW by Fri; A- CinemaScore; exclusive IMAX; China opens Dec 31"
