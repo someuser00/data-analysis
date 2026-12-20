@@ -473,6 +473,26 @@
       "instagram_media_id": "18619607569064961",
       "instagram_published_at_utc": "2026-12-19T17:41:26.274996+00:00",
       "published_at_utc": "2026-12-19T17:41:26.274996+00:00"
+    },
+    "ep29_ai_math_millennium": {
+      "spec": "episodes/ep29_ai_math_millennium.json",
+      "privacy": "public",
+      "youtube": true,
+      "instagram": false,
+      "facebook": false,
+      "series": "MATH SHOCK #1",
+      "assigned_platforms": [
+        "youtube"
+      ],
+      "track": "youtube",
+      "promoted_to": [
+        "youtube"
+      ],
+      "promoted_at_utc": "2026-12-20T15:17:23.733068+00:00",
+      "runtime_s": 37.76,
+      "youtube_id": "3BMWSLSq2mE",
+      "youtube_published_at_utc": "2026-12-20T15:19:17.167755+00:00",
+      "published_at_utc": "2026-12-20T15:19:17.167755+00:00"
     }
   },
   "last_fb_source_track": "youtube"
