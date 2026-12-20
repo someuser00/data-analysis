@@ -493,6 +493,26 @@
       "youtube_id": "3BMWSLSq2mE",
       "youtube_published_at_utc": "2026-12-20T15:19:17.167755+00:00",
       "published_at_utc": "2026-12-20T15:19:17.167755+00:00"
+    },
+    "ep30_dunesday_box_office_race": {
+      "spec": "episodes/ep30_dunesday_box_office_race.json",
+      "privacy": "public",
+      "youtube": false,
+      "instagram": true,
+      "facebook": false,
+      "series": "BOX OFFICE #1",
+      "assigned_platforms": [
+        "instagram"
+      ],
+      "track": "instagram",
+      "promoted_to": [
+        "instagram"
+      ],
+      "promoted_at_utc": "2026-12-20T15:20:08.333533+00:00",
+      "runtime_s": 40.23,
+      "instagram_media_id": "17920726308511195",
+      "instagram_published_at_utc": "2026-12-20T15:21:37.423378+00:00",
+      "published_at_utc": "2026-12-20T15:21:37.423378+00:00"
     }
   },
   "last_fb_source_track": "youtube"
