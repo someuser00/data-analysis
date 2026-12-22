@@ -34,8 +34,8 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 
 WIDTH, HEIGHT = 1080, 1920
-RENDER_W, RENDER_H = 720, 1280  # 3D WebGL2 PBR canvas -> smoothly upscaled under crisp 1080x1920 2D HUD
-FPS = 30
+RENDER_W, RENDER_H = 540, 960  # 540x960 with 4x MSAA = exact 1080x1920 subpixel coverage under crisp 1080x1920 HUD
+FPS = 24
 SAMPLE_RATE = 48000
 VOICE = "en-US-AndrewNeural"
 VOICE_RATE = "+0%"
@@ -414,7 +414,7 @@ def synthesize_cinema_mix(
 
 
 # ---------------------------------------------------------------------------
-# 3. Shared Cinema3D JS Runtime Library (PBR Studio + Camera Rig + HUD)
+# 3. Shared Cinema3D Studio v2 JS Runtime (HDR IBL + Architectural Stage + Bloom)
 # ---------------------------------------------------------------------------
 CINEMA3D_RUNTIME_JS = r"""
 window.Cinema3D = (() => {
@@ -430,9 +430,209 @@ window.Cinema3D = (() => {
     return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2);
   }
 
+  // --- Procedural HDR Studio Softbox IBL Environment (Blender-style reflections!) ---
+  function buildStudioEnvMap(renderer, opts = {}) {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    pmrem.compileEquirectangularShader();
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color(opts.envBg || 0x050914);
+
+    // Overhead studio softbox (creates crisp top-edge liquid-metal highlights)
+    const addBox = (col, pos, scale, rot = [0, 0, 0]) => {
+      const m = new THREE.Mesh(
+        new THREE.BoxGeometry(1, 1, 1),
+        new THREE.MeshBasicMaterial({ color: col })
+      );
+      m.position.set(...pos);
+      m.scale.set(...scale);
+      m.rotation.set(...rot);
+      envScene.add(m);
+    };
+
+    // Main bright warm-white ceiling softbox + double highlight strips
+    addBox(0xfffaf0, [0, 18, 4], [18, 0.5, 14]);
+    addBox(0xffffff, [4, 15, 10], [8, 0.4, 3]);
+    // Tall cool-cyan architectural left studio light strip (mirrors Blender EEVEE cyan rim!)
+    addBox(opts.envLeft || 0x45f0ff, [-16, 7, 2], [0.6, 20, 9], [0, 0.25, 0]);
+    // Tall warm-coral/gold right studio rim strip
+    addBox(opts.envRight || 0xff627a, [16, 7, 1], [0.6, 18, 8], [0, -0.25, 0]);
+    // Front subtle fill diffuser so faces facing camera always catch specular sheen
+    addBox(0xdbeafe, [0, 6, 18], [16, 8, 0.5]);
+    // Subtle dark architectural floor bounce
+    addBox(0x0c1730, [0, -10, 0], [36, 0.5, 36]);
+
+    const rt = pmrem.fromScene(envScene, 0.038);
+    pmrem.dispose();
+    return rt.texture;
+  }
+
+  // --- Procedural High-Craft Canvas PBR Textures ---
+  function makeSlateFloorTextures() {
+    const sz = 512;
+    const cCol = document.createElement("canvas");
+    cCol.width = cCol.height = sz;
+    const ctxC = cCol.getContext("2d");
+
+    const cRough = document.createElement("canvas");
+    cRough.width = cRough.height = sz;
+    const ctxR = cRough.getContext("2d");
+
+    // Deep brushed slate base
+    ctxC.fillStyle = "#0b1224";
+    ctxC.fillRect(0, 0, sz, sz);
+    ctxR.fillStyle = "#3a3a3a"; // ~0.23 satin reflective roughness
+    ctxR.fillRect(0, 0, sz, sz);
+
+    // Subtle organic stone/brushed grain variation
+    for (let i = 0; i < 420; i++) {
+      const x = ((i * 73) % sz);
+      const y = ((i * 137) % sz);
+      const w = 18 + (i * 29 % 64);
+      const h = 4 + (i * 17 % 14);
+      ctxC.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.018)" : "rgba(0,0,0,0.04)";
+      ctxC.fillRect(x, y, w, h);
+      ctxR.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.07)";
+      ctxR.fillRect(x, y, w, h);
+    }
+
+    // Large architectural slate tile grout seams (2x2 per repeat)
+    const step = sz / 2;
+    ctxC.strokeStyle = "rgba(56, 189, 248, 0.13)";
+    ctxC.lineWidth = 2;
+    ctxR.strokeStyle = "#d4d4d4"; // matte seams contrast with glossy tiles!
+    ctxR.lineWidth = 4;
+    for (let p = 0; p <= sz; p += step) {
+      ctxC.beginPath(); ctxC.moveTo(p, 0); ctxC.lineTo(p, sz); ctxC.stroke();
+      ctxC.beginPath(); ctxC.moveTo(0, p); ctxC.lineTo(sz, p); ctxC.stroke();
+      ctxR.beginPath(); ctxR.moveTo(p, 0); ctxR.lineTo(p, sz); ctxR.stroke();
+      ctxR.beginPath(); ctxR.moveTo(0, p); ctxR.lineTo(sz, p); ctxR.stroke();
+    }
+
+    const colTex = new THREE.CanvasTexture(cCol);
+    const roughTex = new THREE.CanvasTexture(cRough);
+    for (const tx of [colTex, roughTex]) {
+      tx.wrapS = tx.wrapT = THREE.RepeatWrapping;
+      tx.repeat.set(22, 22);
+    }
+    colTex.encoding = THREE.sRGBEncoding;
+    return { map: colTex, roughnessMap: roughTex };
+  }
+
+  function makeBrushedMetalTexture(vertical = false) {
+    const sz = 256;
+    const c = document.createElement("canvas");
+    c.width = c.height = sz;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#525252";
+    ctx.fillRect(0, 0, sz, sz);
+    for (let i = 0; i < 650; i++) {
+      const p = (i * 19) % sz;
+      const v = 55 + ((i * 37) % 60);
+      ctx.fillStyle = `rgba(${v},${v},${v},0.35)`;
+      if (vertical) ctx.fillRect(p, 0, 1 + (i % 2), sz);
+      else ctx.fillRect(0, p, sz, 1 + (i % 2));
+    }
+    const tx = new THREE.CanvasTexture(c);
+    tx.wrapS = tx.wrapT = THREE.RepeatWrapping;
+    return tx;
+  }
+
+  function makeRadialGlowTexture(r, g, b, innerAlpha = 0.85) {
+    const sz = 256;
+    const c = document.createElement("canvas");
+    c.width = c.height = sz;
+    const ctx = c.getContext("2d");
+    const gr = ctx.createRadialGradient(sz/2, sz/2, 4, sz/2, sz/2, sz/2);
+    gr.addColorStop(0.0, `rgba(${r},${g},${b},${innerAlpha})`);
+    gr.addColorStop(0.32, `rgba(${r},${g},${b},${innerAlpha * 0.48})`);
+    gr.addColorStop(0.68, `rgba(${r},${g},${b},${innerAlpha * 0.14})`);
+    gr.addColorStop(1.0, `rgba(${r},${g},${b},0)`);
+    ctx.fillStyle = gr;
+    ctx.fillRect(0, 0, sz, sz);
+    const tx = new THREE.CanvasTexture(c);
+    tx.encoding = THREE.sRGBEncoding;
+    return tx;
+  }
+
+  function makeContactShadowTexture() {
+    const sz = 256;
+    const c = document.createElement("canvas");
+    c.width = c.height = sz;
+    const ctx = c.getContext("2d");
+    const gr = ctx.createRadialGradient(sz/2, sz/2, 8, sz/2, sz/2, sz/2);
+    gr.addColorStop(0.0, "rgba(0,0,0,0.86)");
+    gr.addColorStop(0.48, "rgba(0,0,0,0.48)");
+    gr.addColorStop(0.80, "rgba(0,0,0,0.12)");
+    gr.addColorStop(1.0, "rgba(0,0,0,0)");
+    ctx.fillStyle = gr;
+    ctx.fillRect(0, 0, sz, sz);
+    return new THREE.CanvasTexture(c);
+  }
+
+  function addFloorGlowPool(scene, x, z, radius, rgb, opacity = 0.65) {
+    const tex = makeRadialGlowTexture(rgb[0], rgb[1], rgb[2], 0.92);
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(radius * 2, radius * 2),
+      new THREE.MeshBasicMaterial({
+        map: tex,
+        transparent: true,
+        opacity,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      })
+    );
+    mesh.rotation.x = -Math.PI * 0.5;
+    mesh.position.set(x, 0.018, z);
+    scene.add(mesh);
+    return mesh;
+  }
+
+  function addContactShadow(scene, x, z, radius, opacity = 0.78) {
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(radius * 2, radius * 2),
+      new THREE.MeshBasicMaterial({
+        map: makeContactShadowTexture(),
+        transparent: true,
+        opacity,
+        depthWrite: false,
+      })
+    );
+    mesh.rotation.x = -Math.PI * 0.5;
+    mesh.position.set(x, 0.012, z);
+    scene.add(mesh);
+    return mesh;
+  }
+
+  function addVolumetricCone(scene, x, y, z, topR, botR, h, color, opacity = 0.06) {
+    const c = document.createElement("canvas");
+    c.width = 64; c.height = 256;
+    const ctx = c.getContext("2d");
+    const gr = ctx.createLinearGradient(0, 0, 0, 256);
+    gr.addColorStop(0.0, "rgba(255,255,255,0.75)");
+    gr.addColorStop(0.5, "rgba(255,255,255,0.22)");
+    gr.addColorStop(1.0, "rgba(255,255,255,0)");
+    ctx.fillStyle = gr;
+    ctx.fillRect(0, 0, 64, 256);
+    const alphaTex = new THREE.CanvasTexture(c);
+    const geo = new THREE.CylinderGeometry(topR, botR, h, 24, 1, true);
+    const mat = new THREE.MeshBasicMaterial({
+      color,
+      alphaMap: alphaTex,
+      transparent: true,
+      opacity,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z);
+    scene.add(m);
+    return m;
+  }
+
   function createStudio(outCanvasId, opts = {}) {
     const outCanvas = document.getElementById(outCanvasId);
-    const ctx = outCanvas.getContext("2d");
+    const ctx = outCanvas.getContext("2d", { willReadFrequently: true });
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
 
@@ -446,84 +646,164 @@ window.Cinema3D = (() => {
       powerPreference: "high-performance",
     });
     renderer.setSize(RW, RH, false);
+    renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = opts.exposure || 1.22;
+    renderer.toneMappingExposure = opts.exposure || 0.96;
     renderer.shadowMap.enabled = !!opts.shadows;
     renderer.shadowMap.type = THREE.BasicShadowMap;
 
+    // Reusable low-res bloom scratch canvas for true optical glare/bloom!
+    const bloomCanvas = document.createElement("canvas");
+    bloomCanvas.width = 180;
+    bloomCanvas.height = 320;
+    const bloomCtx = bloomCanvas.getContext("2d", { willReadFrequently: true });
+
     const scene = new THREE.Scene();
-    const bgHex = opts.bgHex !== undefined ? opts.bgHex : 0x050814;
+    const bgHex = opts.bgHex !== undefined ? opts.bgHex : 0x040712;
     scene.background = new THREE.Color(bgHex);
-    scene.fog = new THREE.FogExp2(bgHex, opts.fogDensity || 0.015);
+    scene.fog = new THREE.FogExp2(bgHex, opts.fogDensity || 0.0135);
+
+    // Bake HDR Studio Softbox Environment Map once at startup (applied to hero metals/crystal so background floor stays fast!)
+    const envTex = buildStudioEnvMap(renderer, opts);
 
     const camera = new THREE.PerspectiveCamera(opts.fov || 40, W / H, 0.1, 260);
 
-    // 3-point cinema studio lighting + colored rim accents
-    const hemi = new THREE.HemisphereLight(0x88b4ff, 0x0b1022, 0.85);
+    // 3-point cinema studio lighting + architectural rim accents
+    const hemi = new THREE.HemisphereLight(0x94beff, 0x091126, 0.72);
     scene.add(hemi);
 
-    const key = new THREE.DirectionalLight(0xfff4e0, 2.35);
+    const key = new THREE.DirectionalLight(0xfff2dc, 2.25);
     key.position.set(16, 30, 18);
     key.castShadow = !!opts.shadows;
-    key.shadow.mapSize.set(512, 512);
-    key.shadow.camera.near = 2;
-    key.shadow.camera.far = 90;
-    const d = opts.shadowExtent || 22;
-    key.shadow.camera.left = -d;
-    key.shadow.camera.right = d;
-    key.shadow.camera.top = d;
-    key.shadow.camera.bottom = -d;
-    key.shadow.bias = -0.0006;
     scene.add(key);
 
-    const rimCyan = new THREE.PointLight(0x38eff0, 4.2, 65, 1.4);
-    rimCyan.position.set(-14, 14, -10);
+    const rimCyan = new THREE.PointLight(opts.rimCyanColor || 0x38eff0, 4.4, 72, 1.35);
+    rimCyan.position.set(-15, 14, -8);
     scene.add(rimCyan);
 
-    const rimWarm = new THREE.PointLight(opts.rimColor || 0xff3b5c, 3.6, 65, 1.4);
-    rimWarm.position.set(14, 10, -12);
+    const rimWarm = new THREE.PointLight(opts.rimColor || 0xff3b5c, 4.0, 72, 1.35);
+    rimWarm.position.set(15, 11, -10);
     scene.add(rimWarm);
 
-    // Reflective obsidian floor + crisp glowing architectural grid
+    // Furnished Architectural Slate Studio Floor (fast specular MeshPhongMaterial + brushed seams!)
+    const floorTex = makeSlateFloorTextures();
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(180, 180),
-      new THREE.MeshStandardMaterial({
-        color: 0x090f20,
-        metalness: 0.78,
-        roughness: 0.24,
+      new THREE.MeshPhongMaterial({
+        map: floorTex.map,
+        specular: 0x3b6088,
+        shininess: 55,
       })
     );
     floor.rotation.x = -Math.PI / 2;
-    floor.receiveShadow = true;
     scene.add(floor);
 
-    const grid = new THREE.GridHelper(120, 60, 0x265278, 0x101c34);
-    grid.position.y = 0.015;
-    scene.add(grid);
+    // Furnished Architectural Studio Backdrop: Moody recessed colonnade of obsidian fins!
+    const archGroup = new THREE.Group();
+    const finMat = new THREE.MeshPhongMaterial({
+      color: 0x0c152b,
+      specular: 0x385880,
+      shininess: 48,
+    });
+    const stripCyan = new THREE.MeshBasicMaterial({ color: opts.archCyan || 0x155e75 });
+    const stripWarm = new THREE.MeshBasicMaterial({ color: opts.archWarm || 0x78440e });
+    const finGeo = new THREE.BoxGeometry(1.15, 34, 2.2);
+    const stripGeo = new THREE.BoxGeometry(0.085, 29, 0.12);
+    const archR = opts.archRadius || 36;
+    for (let i = 0; i < 14; i++) {
+      const ang = -Math.PI * 0.88 + (i / 13) * Math.PI * 0.76;
+      const fx = Math.cos(ang) * archR;
+      const fz = Math.sin(ang) * archR - 4;
+      const fin = new THREE.Mesh(finGeo, finMat);
+      fin.position.set(fx, 17, fz);
+      fin.lookAt(0, 17, 0);
+      archGroup.add(fin);
 
-    // Ambient floating 3D dust particles for parallax depth
-    const pCount = 260;
+      const st = new THREE.Mesh(stripGeo, i % 3 === 0 ? stripWarm : stripCyan);
+      st.position.set(fx * 0.96, 15.5, fz * 0.96);
+      st.lookAt(0, 15.5, 0);
+      archGroup.add(st);
+    }
+    const ceilingRing = new THREE.Mesh(
+      new THREE.TorusGeometry(19, 0.20, 10, 48),
+      new THREE.MeshPhongMaterial({ color: 0x162036, specular: 0x64748b, shininess: 70 })
+    );
+    ceilingRing.rotation.x = Math.PI * 0.5;
+    ceilingRing.position.set(0, 26, -2);
+    archGroup.add(ceilingRing);
+    scene.add(archGroup);
+
+    // Ambient floating soft bokeh motes for cinema depth parallax
+    const pCount = 160;
     const pPos = new Float32Array(pCount * 3);
     for (let i = 0; i < pCount; i++) {
       const a = i * 2.39996;
-      const r = 4 + (i * 19 % 34);
+      const r = 4.5 + (i * 19 % 32);
       pPos[i * 3]     = Math.cos(a) * r;
-      pPos[i * 3 + 1] = 1.0 + ((i * 37) % 280) * 0.1;
+      pPos[i * 3 + 1] = 1.2 + ((i * 37) % 260) * 0.1;
       pPos[i * 3 + 2] = Math.sin(a) * r;
     }
     const pGeo = new THREE.BufferGeometry();
     pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
     const dust = new THREE.Points(
       pGeo,
-      new THREE.PointsMaterial({ color: 0x67e8f9, size: 0.14, transparent: true, opacity: 0.42 })
+      new THREE.PointsMaterial({
+        map: makeRadialGlowTexture(180, 240, 255, 0.95),
+        size: 0.34,
+        transparent: true,
+        opacity: 0.45,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      })
     );
     scene.add(dust);
 
-    return { outCanvas, ctx, glCanvas, renderer, scene, camera, dust, rimCyan, rimWarm, key };
+    const brushedMetalTex = makeBrushedMetalTexture(false);
+    return {
+      outCanvas, ctx, glCanvas, bloomCanvas, bloomCtx,
+      renderer, scene, camera, dust, rimCyan, rimWarm, key,
+      archGroup, brushedMetalTex, envTex,
+      coneLeftCol: opts.coneLeft || 0x38eff0,
+      coneRightCol: opts.coneRight || 0xff6b81,
+    };
+  }
+
+  function _hexToRgbStr(hex) {
+    return `${(hex >> 16) & 255}, ${(hex >> 8) & 255}, ${hex & 255}`;
+  }
+
+  function compositeWithBloom(studio, bloomAlpha = 0.22, blurPx = 5) {
+    const { outCanvas, ctx, glCanvas, bloomCanvas, bloomCtx } = studio;
+    ctx.save();
+    ctx.drawImage(glCanvas, 0, 0, W, H);
+
+    // Smooth optical overhead studio spotlight shafts (0.2ms 2D gradient vs full-screen 3D overdraw!)
+    ctx.globalCompositeOperation = "lighter";
+    const gL = ctx.createLinearGradient(120, 0, 560, 1280);
+    gL.addColorStop(0.0, `rgba(${_hexToRgbStr(studio.coneLeftCol)}, 0.085)`);
+    gL.addColorStop(0.55, `rgba(${_hexToRgbStr(studio.coneLeftCol)}, 0.025)`);
+    gL.addColorStop(1.0, `rgba(${_hexToRgbStr(studio.coneLeftCol)}, 0)`);
+    ctx.fillStyle = gL;
+    ctx.beginPath(); ctx.moveTo(60, 0); ctx.lineTo(420, 0); ctx.lineTo(780, 1340); ctx.lineTo(0, 1340); ctx.closePath(); ctx.fill();
+
+    const gR = ctx.createLinearGradient(960, 0, 520, 1280);
+    gR.addColorStop(0.0, `rgba(${_hexToRgbStr(studio.coneRightCol)}, 0.075)`);
+    gR.addColorStop(0.55, `rgba(${_hexToRgbStr(studio.coneRightCol)}, 0.022)`);
+    gR.addColorStop(1.0, `rgba(${_hexToRgbStr(studio.coneRightCol)}, 0)`);
+    ctx.fillStyle = gR;
+    ctx.beginPath(); ctx.moveTo(660, 0); ctx.lineTo(1020, 0); ctx.lineTo(1080, 1340); ctx.lineTo(300, 1340); ctx.closePath(); ctx.fill();
+
+    // Sample optical bloom from outCanvas (already in CPU RAM!) -> zero second WebGL readback!
+    bloomCtx.clearRect(0, 0, bloomCanvas.width, bloomCanvas.height);
+    bloomCtx.filter = `brightness(1.22) contrast(1.45) blur(${Math.min(6, blurPx)}px)`;
+    bloomCtx.drawImage(outCanvas, 0, 0, bloomCanvas.width, bloomCanvas.height);
+    bloomCtx.filter = "none";
+    ctx.globalAlpha = bloomAlpha * 0.72;
+    ctx.drawImage(bloomCanvas, 0, 0, W, H);
+    ctx.restore();
   }
 
   function evalCameraRig(camera, shots, t, shakeEvents = []) {
-    // Smoothly interpolate across ordered keyframe shots [{t, pos:[x,y,z], target:[x,y,z], fov}]
     let a = shots[0], b = shots[shots.length - 1];
     for (let i = 0; i < shots.length - 1; i++) {
       if (t >= shots[i].t && t <= shots[i + 1].t) {
@@ -535,8 +815,8 @@ window.Cinema3D = (() => {
     }
     const span = Math.max(0.001, b.t - a.t);
     const u = a === b ? 0 : easeInOutCubic(clamp((t - a.t) / span, 0, 1));
-    let px = lerp(a.pos[0], b.pos[0], u) + Math.sin(t * 0.85) * 0.14;
-    let py = lerp(a.pos[1], b.pos[1], u) + Math.cos(t * 0.65) * 0.09;
+    let px = lerp(a.pos[0], b.pos[0], u) + Math.sin(t * 0.85) * 0.12;
+    let py = lerp(a.pos[1], b.pos[1], u) + Math.cos(t * 0.65) * 0.08;
     let pz = lerp(a.pos[2], b.pos[2], u);
     let tx = lerp(a.target[0], b.target[0], u);
     let ty = lerp(a.target[1], b.target[1], u);
@@ -570,30 +850,31 @@ window.Cinema3D = (() => {
   function createShardBurst(scene, centerVec3, count, colors) {
     const group = new THREE.Group();
     const shards = [];
-    const geo = new THREE.ConeGeometry(0.28, 0.65, 3);
+    const geo = new THREE.OctahedronGeometry(0.28, 0);
     for (let i = 0; i < count; i++) {
       const mat = new THREE.MeshStandardMaterial({
         color: colors[i % colors.length],
         emissive: colors[i % colors.length],
-        emissiveIntensity: 0.75,
-        metalness: 0.4,
-        roughness: 0.2,
+        emissiveIntensity: 0.9,
+        metalness: 0.85,
+        roughness: 0.12,
         transparent: true,
-        opacity: 0.95,
+        opacity: 0.96,
       });
       const m = new THREE.Mesh(geo, mat);
+      m.scale.set(0.6 + (i % 3) * 0.35, 1.3 + (i % 4) * 0.25, 0.32);
       const ang = (i / count) * Math.PI * 2 + (i % 5) * 0.21;
-      const spd = 2.8 + ((i * 37) % 55) * 0.11;
+      const spd = 3.0 + ((i * 37) % 55) * 0.12;
       shards.push({
         mesh: m,
         ox: centerVec3.x + ((i * 23 % 20) - 10) * 0.14,
         oy: centerVec3.y + ((i * 17 % 20) - 10) * 0.14,
         oz: centerVec3.z + ((i * 31 % 20) - 10) * 0.14,
         vx: Math.cos(ang) * spd,
-        vy: 1.6 + ((i * 29) % 40) * 0.12,
+        vy: 1.8 + ((i * 29) % 40) * 0.12,
         vz: Math.sin(ang) * spd,
-        rx: (i % 2 ? 1 : -1) * (4 + i % 6),
-        ry: (i % 3 ? 1 : -1) * (3 + i % 5),
+        rx: (i % 2 ? 1 : -1) * (4.5 + i % 6),
+        ry: (i % 3 ? 1 : -1) * (3.5 + i % 5),
       });
       group.add(m);
     }
@@ -603,9 +884,9 @@ window.Cinema3D = (() => {
     return {
       update(t, shatterT) {
         const dt = t - shatterT;
-        if (dt < 0 || dt > 2.2) { group.visible = false; return; }
+        if (dt < 0 || dt > 2.4) { group.visible = false; return; }
         group.visible = true;
-        const fade = clamp(1 - dt / 2.2, 0, 1);
+        const fade = clamp(1 - dt / 2.4, 0, 1);
         for (const s of shards) {
           s.mesh.position.set(
             s.ox + s.vx * dt,
@@ -624,99 +905,116 @@ window.Cinema3D = (() => {
     ctx.roundRect(x, y, w, h, r);
   }
 
-  function drawVignette(ctx) {
-    // Top & bottom subtle gradient scrims so crisp HUD typography always pops over 3D geometry
-    const topG = ctx.createLinearGradient(0, 0, 0, 400);
-    topG.addColorStop(0, "rgba(4, 7, 16, 0.86)");
-    topG.addColorStop(0.65, "rgba(4, 7, 16, 0.42)");
-    topG.addColorStop(1, "rgba(4, 7, 16, 0)");
-    ctx.fillStyle = topG;
-    ctx.fillRect(0, 0, W, 400);
+  // Broadcast frosted obsidian glass panel with top specular bevel + fast layered drop shadow
+  function drawGlassPanel(ctx, x, y, w, h, r, borderCol, bgTop = "rgba(10, 17, 34, 0.88)", bgBot = "rgba(5, 9, 20, 0.94)") {
+    // Fast layered obsidian shadow (0ms vs 45px CPU Gaussian shadowBlur!)
+    rrect(ctx, x - 3, y + 6, w + 6, h + 6, r + 3);
+    ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
+    ctx.fill();
+    rrect(ctx, x - 1, y + 3, w + 2, h + 3, r + 1);
+    ctx.fillStyle = "rgba(0, 0, 0, 0.36)";
+    ctx.fill();
 
-    const botG = ctx.createLinearGradient(0, 1340, 0, H);
-    botG.addColorStop(0, "rgba(4, 7, 16, 0)");
-    botG.addColorStop(0.35, "rgba(4, 7, 16, 0.58)");
-    botG.addColorStop(1, "rgba(4, 7, 16, 0.94)");
+    rrect(ctx, x, y, w, h, r);
+    const g = ctx.createLinearGradient(x, y, x, y + h);
+    g.addColorStop(0, bgTop);
+    g.addColorStop(1, bgBot);
+    ctx.fillStyle = g;
+    ctx.fill();
+
+    rrect(ctx, x, y, w, h, r);
+    ctx.strokeStyle = borderCol;
+    ctx.lineWidth = 2.0;
+    ctx.stroke();
+
+    // Specular 1px top highlight sheen (Apple/Broadcast glass craft!)
+    ctx.beginPath();
+    ctx.moveTo(x + r, y + 1.2);
+    ctx.lineTo(x + w - r, y + 1.2);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.24)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  function drawVignette(ctx) {
+    const topG = ctx.createLinearGradient(0, 0, 0, 410);
+    topG.addColorStop(0, "rgba(3, 6, 15, 0.88)");
+    topG.addColorStop(0.62, "rgba(3, 6, 15, 0.44)");
+    topG.addColorStop(1, "rgba(3, 6, 15, 0)");
+    ctx.fillStyle = topG;
+    ctx.fillRect(0, 0, W, 410);
+
+    const botG = ctx.createLinearGradient(0, 1300, 0, H);
+    botG.addColorStop(0, "rgba(3, 6, 15, 0)");
+    botG.addColorStop(0.32, "rgba(3, 6, 15, 0.56)");
+    botG.addColorStop(1, "rgba(3, 6, 15, 0.94)");
     ctx.fillStyle = botG;
-    ctx.fillRect(0, 1340, W, H - 1340);
+    ctx.fillRect(0, 1300, W, H - 1300);
   }
 
   function drawTopHUD(ctx, cfg) {
-    // Series badge (strict safe zone x=56..904)
     const badgeCol = cfg.badgeColor || "#38EFF0";
-    rrect(ctx, 56, 76, cfg.badgeW || 268, 50, 12);
-    ctx.fillStyle = "rgba(8, 14, 28, 0.85)";
-    ctx.fill();
-    ctx.strokeStyle = badgeCol;
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
-    ctx.font = "900 27px 'Liberation Sans', sans-serif";
+    drawGlassPanel(ctx, 56, 74, cfg.badgeW || 268, 52, 13, badgeCol);
+    ctx.font = "900 26px 'Liberation Sans', sans-serif";
     ctx.fillStyle = badgeCol;
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.fillText(cfg.seriesBadge, 76, 102);
+    ctx.fillText(cfg.seriesBadge, 76, 101);
 
-    // Top-right source/tag pill
     if (cfg.tagRight) {
       const rw = cfg.tagRightW || 276;
-      rrect(ctx, 904 - rw, 76, rw, 50, 12);
-      ctx.fillStyle = "rgba(8, 14, 28, 0.78)";
-      ctx.fill();
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.36)";
-      ctx.lineWidth = 1.8;
-      ctx.stroke();
-      ctx.font = "700 21px 'Liberation Sans', sans-serif";
+      drawGlassPanel(ctx, 904 - rw, 74, rw, 52, 13, "rgba(148, 163, 184, 0.36)");
+      ctx.font = "700 20px 'Liberation Sans', sans-serif";
       ctx.fillStyle = "#CBD5E1";
       ctx.textAlign = "center";
-      ctx.fillText(cfg.tagRight, 904 - rw * 0.5, 102);
+      ctx.fillText(cfg.tagRight, 904 - rw * 0.5, 101);
     }
 
-    // 2-tier contrast hook stat
+    // 2-tier contrast hook stat with crisp dark drop offset
     ctx.textAlign = "left";
     ctx.font = "900 66px 'Liberation Sans', sans-serif";
+    const lw = ctx.measureText(cfg.leftStat).width;
+    ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
+    ctx.fillText(cfg.leftStat, 58, 191);
     ctx.fillStyle = cfg.leftColor || "#FFFFFF";
     ctx.fillText(cfg.leftStat, 56, 188);
-    const lw = ctx.measureText(cfg.leftStat).width;
 
-    ctx.font = "800 40px 'Liberation Sans', sans-serif";
+    ctx.font = "800 38px 'Liberation Sans', sans-serif";
     ctx.fillStyle = "#94A3B8";
     ctx.fillText("vs", 56 + lw + 18, 190);
     const vw = ctx.measureText("vs").width;
 
     ctx.font = "900 66px 'Liberation Sans', sans-serif";
+    ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
+    ctx.fillText(cfg.rightStat, 58 + lw + 18 + vw + 18, 191);
     ctx.fillStyle = cfg.rightColor || "#FF3B5C";
     ctx.fillText(cfg.rightStat, 56 + lw + 18 + vw + 18, 188);
 
-    // Contradiction subhead
-    ctx.font = "800 31px 'Liberation Sans', sans-serif";
+    ctx.font = "800 30px 'Liberation Sans', sans-serif";
+    ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+    ctx.fillText(cfg.subhead, 58, 248);
     ctx.fillStyle = "#F1F5F9";
     ctx.fillText(cfg.subhead, 56, 246);
 
-    // Optional live telemetry bar
     if (cfg.telemetryLeft || cfg.telemetryRight) {
-      rrect(ctx, 56, 282, 848, 62, 14);
-      ctx.fillStyle = "rgba(9, 15, 30, 0.86)";
-      ctx.fill();
-      ctx.strokeStyle = cfg.telemetryBorder || "rgba(56, 239, 240, 0.38)";
-      ctx.lineWidth = 2.0;
-      ctx.stroke();
-      ctx.font = "800 23px 'Liberation Sans', sans-serif";
+      drawGlassPanel(ctx, 56, 282, 848, 60, 14, cfg.telemetryBorder || "rgba(56, 239, 240, 0.42)");
+      ctx.font = "800 22px 'Liberation Sans', sans-serif";
       ctx.fillStyle = "#CBD5E1";
       ctx.textAlign = "left";
-      ctx.fillText(cfg.telemetryLeft || "", 78, 314);
-      ctx.font = "900 30px 'Liberation Mono', monospace";
+      ctx.fillText(cfg.telemetryLeft || "", 78, 313);
+      ctx.font = "900 29px 'Liberation Mono', monospace";
       ctx.fillStyle = cfg.telemetryRightColor || "#38EFF0";
       ctx.textAlign = "right";
-      ctx.fillText(cfg.telemetryRight || "", 882, 314);
+      ctx.fillText(cfg.telemetryRight || "", 882, 313);
       ctx.textAlign = "left";
     }
   }
 
-  function drawSubtitlePill(ctx, t, subs, accent = "#38EFF0", accentBg = "rgba(56, 239, 240, 0.22)") {
+  function drawSubtitlePill(ctx, t, subs, accent = "#38EFF0", accentBg = "rgba(56, 239, 240, 0.24)") {
     let sub = subs[subs.length - 1];
     for (const s of subs) { if (t >= s.t0 && t <= s.t1) { sub = s; break; } }
     if (!sub) return;
-    const yCenter = 1564;
+    const yCenter = 1566;
     const words = sub.words || [];
     ctx.font = "900 40px 'Liberation Sans', sans-serif";
     const maxW = 800;
@@ -737,14 +1035,7 @@ window.Cinema3D = (() => {
     const lineH = 50;
     const boxH = lines.length * lineH + 30;
     const boxY = yCenter - boxH * 0.5;
-    rrect(ctx, 56, boxY, 848, boxH, 18);
-    ctx.fillStyle = "rgba(5, 9, 20, 0.90)";
-    ctx.fill();
-    ctx.strokeStyle = accent;
-    ctx.globalAlpha = 0.55;
-    ctx.lineWidth = 2.2;
-    ctx.stroke();
-    ctx.globalAlpha = 1.0;
+    drawGlassPanel(ctx, 56, boxY, 848, boxH, 18, accent);
 
     ctx.textBaseline = "middle";
     ctx.textAlign = "left";
@@ -757,7 +1048,7 @@ window.Cinema3D = (() => {
         const isNow = t >= item.t0 - 0.03 && t <= item.t1 + 0.06;
         const ww = ctx.measureText(item.word).width;
         if (isNow) {
-          rrect(ctx, x - 6, ly - 22, ww + 12, 44, 8);
+          rrect(ctx, x - 7, ly - 22, ww + 14, 44, 9);
           ctx.fillStyle = accentBg;
           ctx.fill();
           ctx.fillStyle = accent;
@@ -777,12 +1068,11 @@ window.Cinema3D = (() => {
     ctx.fillText(text, 56, 1676);
   }
 
-  function drawProjectedTag(ctx, pt, title, sub, borderCol, fillCol = "rgba(7, 12, 26, 0.90)") {
+  function drawProjectedTag(ctx, pt, title, sub, borderCol, fillCol = "rgba(8, 14, 28, 0.90)") {
     drawProjectedTags(ctx, [{ pt, title, sub, borderCol, fillCol }]);
   }
 
   function drawProjectedTags(ctx, items) {
-    // Filter out off-screen 3D points & compute natural boxes, then push overlapping boxes apart cleanly
     const placed = [];
     for (const it of items) {
       const pt = it.pt;
@@ -791,14 +1081,13 @@ window.Cinema3D = (() => {
       const w1 = ctx.measureText(it.title).width;
       ctx.font = "700 18px 'Liberation Sans', sans-serif";
       const w2 = it.sub ? ctx.measureText(it.sub).width : 0;
-      const bw = Math.max(126, Math.max(w1, w2) + 28);
-      const bh = it.sub ? 62 : 40;
+      const bw = Math.max(132, Math.max(w1, w2) + 32);
+      const bh = it.sub ? 64 : 42;
       const bx = clamp(pt.x - bw * 0.5, 56, 904 - bw);
-      const by = clamp(pt.y - bh - 18, 362, 1272 - bh);
+      const by = clamp(pt.y - bh - 20, 362, 1272 - bh);
       placed.push({ ...it, bw, bh, bx, by, ax: clamp(pt.x, 56, 904), ay: clamp(pt.y, 370, 1298) });
     }
 
-    // Iterative pairwise repulsion so zero projected tags ever overlap
     for (let iter = 0; iter < 8; iter++) {
       for (let i = 0; i < placed.length; i++) {
         for (let j = i + 1; j < placed.length; j++) {
@@ -825,37 +1114,40 @@ window.Cinema3D = (() => {
 
     for (const p of placed) {
       ctx.save();
-      const fillCol = p.fillCol || "rgba(7, 12, 26, 0.90)";
       const lx = clamp(p.ax, p.bx + 14, p.bx + p.bw - 14);
       const ly = p.ay >= p.by + p.bh ? p.by + p.bh : p.by;
+      // Sleek hairline leader + glowing pinpoint anchor
       ctx.strokeStyle = p.borderCol;
-      ctx.lineWidth = 2.4;
+      ctx.lineWidth = 2.0;
       ctx.beginPath();
       ctx.moveTo(lx, ly);
       ctx.lineTo(p.ax, p.ay);
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.arc(p.ax, p.ay, 5.5, 0, Math.PI * 2);
+      ctx.arc(p.ax, p.ay, 8.5, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,255,255,0.18)";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(p.ax, p.ay, 4.8, 0, Math.PI * 2);
       ctx.fillStyle = p.borderCol;
       ctx.fill();
 
-      rrect(ctx, p.bx, p.by, p.bw, p.bh, 11);
-      ctx.fillStyle = fillCol;
-      ctx.fill();
-      ctx.strokeStyle = p.borderCol;
-      ctx.lineWidth = 2.4;
-      ctx.stroke();
+      drawGlassPanel(
+        ctx, p.bx, p.by, p.bw, p.bh, 12, p.borderCol,
+        p.fillCol || "rgba(10, 18, 36, 0.92)",
+        p.fillCol || "rgba(5, 9, 22, 0.95)"
+      );
 
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.font = "900 24px 'Liberation Sans', sans-serif";
       ctx.fillStyle = "#FFFFFF";
-      ctx.fillText(p.title, p.bx + p.bw * 0.5, p.sub ? p.by + 22 : p.by + p.bh * 0.5);
+      ctx.fillText(p.title, p.bx + p.bw * 0.5, p.sub ? p.by + 23 : p.by + p.bh * 0.5);
       if (p.sub) {
         ctx.font = "800 18px 'Liberation Sans', sans-serif";
         ctx.fillStyle = p.borderCol;
-        ctx.fillText(p.sub, p.bx + p.bw * 0.5, p.by + 46);
+        ctx.fillText(p.sub, p.bx + p.bw * 0.5, p.by + 48);
       }
       ctx.restore();
     }
@@ -864,8 +1156,10 @@ window.Cinema3D = (() => {
   return {
     W, H, RW, RH,
     clamp, lerp, easeOutCubic, easeInOutCubic, easeOutBack,
-    createStudio, evalCameraRig, project3D, createShardBurst,
-    rrect, drawVignette, drawTopHUD, drawSubtitlePill, drawFooter, drawProjectedTag, drawProjectedTags,
+    createStudio, compositeWithBloom, addFloorGlowPool, addContactShadow, addVolumetricCone,
+    makeRadialGlowTexture, makeBrushedMetalTexture,
+    evalCameraRig, project3D, createShardBurst,
+    rrect, drawGlassPanel, drawVignette, drawTopHUD, drawSubtitlePill, drawFooter, drawProjectedTag, drawProjectedTags,
   };
 })();
 """
@@ -874,10 +1168,14 @@ window.Cinema3D = (() => {
 # ---------------------------------------------------------------------------
 # 4. Multi-Worker Parallel Headless Chrome WebGL2 + PyAV Video Renderer
 # ---------------------------------------------------------------------------
-def _render_chunk_worker(args: tuple[str, int, int, int, str | None, dict[int, str]]) -> list[tuple[int, bytes]]:
-    html_uri, start_f, end_f, fps, qa_dir_str, qa_map = args
+def _render_chunk_worker(args: tuple[str, int, int, int, str | None, dict[int, str], str]) -> str:
+    html_uri, start_f, end_f, fps, qa_dir_str, qa_map, chunk_file = args
+    chunk_path = Path(chunk_file)
+    if chunk_path.exists() and chunk_path.stat().st_size > 1024:
+        print(f"  [worker {start_f}-{end_f}] cached chunk hit", flush=True)
+        return chunk_file
     qa_dir = Path(qa_dir_str) if qa_dir_str else None
-    out: list[tuple[int, bytes]] = []
+    frames_bytes: list[bytes] = []
     with sync_playwright() as p:
         launch_kw: dict[str, Any] = {"headless": True, "args": CHROME_WEBGL_ARGS}
         if CHROME_PATH:
@@ -895,11 +1193,17 @@ def _render_chunk_worker(args: tuple[str, int, int, int, str | None, dict[int, s
             if qa_dir and fi in qa_map:
                 png_url: str = page.evaluate("() => document.getElementById('c').toDataURL('image/png')")
                 (qa_dir / qa_map[fi]).write_bytes(base64.b64decode(png_url.split(",", 1)[1]))
-            out.append((fi, base64.b64decode(jpg_url.split(",", 1)[1])))
-            if (idx_i + 1) % 100 == 0:
+            frames_bytes.append(base64.b64decode(jpg_url.split(",", 1)[1]))
+            if (idx_i + 1) % 60 == 0 or (idx_i + 1) == (end_f - start_f):
                 print(f"  [worker {start_f}-{end_f}] {idx_i + 1}/{end_f - start_f} frames", flush=True)
         browser.close()
-    return out
+    tmp_path = chunk_path.with_suffix(".tmp")
+    with tmp_path.open("wb") as f:
+        for jb in frames_bytes:
+            f.write(len(jb).to_bytes(4, "little"))
+            f.write(jb)
+    tmp_path.replace(chunk_path)
+    return chunk_file
 
 
 def render_cinema3d_video(
@@ -941,7 +1245,7 @@ def render_cinema3d_video(
 
     assert audio is not None, "audio array required for full video render"
     total_frames = int(round(total_dur * FPS))
-    n_workers = workers or min(4, max(1, os.cpu_count() or 2))
+    n_workers = workers or min(2, max(1, (os.cpu_count() or 2) // 2))
     t0 = time.time()
     print(
         f"[cinema3d] Rendering {total_frames} frames ({total_dur:.2f}s @ {FPS}fps) "
@@ -949,20 +1253,22 @@ def render_cinema3d_video(
         flush=True,
     )
 
-    qa_frame_map = {int(round(ts * FPS)): fname for fname, ts in qa_times}
-    chunk_size = math.ceil(total_frames / n_workers)
-    tasks = []
-    for w in range(n_workers):
-        s_f = w * chunk_size
-        e_f = min(total_frames, (w + 1) * chunk_size)
-        if s_f < e_f:
-            tasks.append((html_uri, s_f, e_f, FPS, str(qa_dir), qa_frame_map))
+    hkey = hashlib.sha256(f"{html_content}|{FPS}|{total_frames}".encode("utf-8")).hexdigest()[:12]
+    chunk_dir = html_path.parent / f"_chunks_{html_path.stem}_{hkey}"
+    chunk_dir.mkdir(parents=True, exist_ok=True)
 
-    # Render chunks in parallel then encode deterministically in exact frame order
-    chunk_results: list[list[tuple[int, bytes]]] = []
-    with ProcessPoolExecutor(max_workers=len(tasks)) as pool:
+    qa_frame_map = {int(round(ts * FPS)): fname for fname, ts in qa_times}
+    chunk_size = 120
+    tasks = []
+    for s_f in range(0, total_frames, chunk_size):
+        e_f = min(total_frames, s_f + chunk_size)
+        cfile = str(chunk_dir / f"chunk_{s_f:05d}_{e_f:05d}.bin")
+        tasks.append((html_uri, s_f, e_f, FPS, str(qa_dir), qa_frame_map, cfile))
+
+    chunk_files: list[str] = []
+    with ProcessPoolExecutor(max_workers=n_workers) as pool:
         for res in pool.map(_render_chunk_worker, tasks):
-            chunk_results.append(res)
+            chunk_files.append(res)
 
     render_s = time.time() - t0
     print(f"[cinema3d] 3D frame rendering finished in {render_s:.1f}s ({total_frames / max(0.1, render_s):.1f} fps). Encoding MP4...", flush=True)
@@ -979,12 +1285,18 @@ def render_cinema3d_video(
     astream.layout = "stereo"
     astream.bit_rate = 192000
 
-    for chunk in chunk_results:
-        for _, jpg_bytes in chunk:
-            img = Image.open(io.BytesIO(jpg_bytes)).convert("RGB")
-            vf = av.VideoFrame.from_image(img)
-            for pkt in vstream.encode(vf):
-                container.mux(pkt)
+    for cfile in chunk_files:
+        with open(cfile, "rb") as f:
+            while True:
+                hdr = f.read(4)
+                if not hdr:
+                    break
+                sz = int.from_bytes(hdr, "little")
+                jpg_bytes = f.read(sz)
+                img = Image.open(io.BytesIO(jpg_bytes)).convert("RGB")
+                vf = av.VideoFrame.from_image(img)
+                for pkt in vstream.encode(vf):
+                    container.mux(pkt)
     for pkt in vstream.encode(None):
         container.mux(pkt)
 
