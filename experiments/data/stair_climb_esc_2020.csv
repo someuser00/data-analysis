@@ -1,0 +1,4 @@
+tier_key,label,time_sec,flights,steps,mets,abnormal_echo_pct,annual_mortality_pct,source,note
+elite,Under 45 sec,45,4,60,10.0,15,1.0,"Peteiro et al., ESC EACVI 2020 (n=165)","<40-45s = 9-10 METs (<1%/yr mortality)"
+pass,Under 60 sec,60,4,60,9.0,32,1.5,"Peteiro et al., ESC EACVI 2020 (n=165)","<60s = 32% abnormal exercise heart imaging"
+slow,Over 90 sec,90,4,60,7.5,58,3.0,"Peteiro et al., ESC EACVI 2020 (n=165)",">90s = <8 METs (2-4%/yr mortality; 58% abnormal heart imaging)"

@@ -1,0 +1,6 @@
+city_key,city,code,work_minutes,ratio_vs_tokyo,note,source
+tokyo,Tokyo,TYO,12.2,1.00,"Fastest benchmark (Zurich 13.4m)","UBS Prices and Earnings Purchasing Power Index"
+new_york,New York,NYC,15.2,1.25,"Coffee break pace","UBS Prices and Earnings Purchasing Power Index"
+shanghai,Shanghai,SHA,53.4,4.38,"Nearly 1 full hour (4.4x Tokyo)","UBS Prices and Earnings Purchasing Power Index"
+mumbai,Mumbai,BOM,88.1,7.22,"New Delhi 90.5m (~1.5 hrs)","UBS Prices and Earnings Purchasing Power Index"
+nairobi,Nairobi,NBO,133.8,10.97,"Over 2.2 hours (11x Tokyo!)","UBS Prices and Earnings Purchasing Power Index"
