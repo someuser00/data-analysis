@@ -1,0 +1,175 @@
+{
+  "slug": "ep34_you_vs_8b_big_mac_minutes",
+  "track": "instagram",
+  "series": "YOU vs 8 BILLION #8",
+  "renderer": "arena_v2",
+  "topic_bank_id": "ig_07_big_mac_work_minutes",
+  "voice": "en-US-AndrewNeural",
+  "voice_rate": "+0%",
+  "source_footer": "Source: UBS Prices and Earnings Purchasing Power Index",
+  "caveat": "Work minutes required by an average skilled worker (median urban wage benchmark) to afford 1 Big Mac locally.",
+  "arena": {
+    "mode": "shafts",
+    "series_badge": "YOU vs 8 BILLION #8",
+    "headline": "WORK MINUTES FOR 1 BIG MAC",
+    "unit_label": "MINUTES OF WORK",
+    "max_value": 150,
+    "show_silhouette": false,
+    "twist_col": 3,
+    "twist_beat": 5,
+    "twist_exp_label": "SAME BURGER?",
+    "twist_exp_value": 82.5,
+    "twist_card_title": "11x MORE LABOR FOR THE SAME BURGER",
+    "shafts": [
+      {
+        "code": "TYO",
+        "label": "TOKYO",
+        "sub": "12.2 min wage",
+        "value": 12.2,
+        "display": "12.2 MIN",
+        "palette": "mint",
+        "reveal_beat": 1
+      },
+      {
+        "code": "NYC",
+        "label": "NEW YORK",
+        "sub": "Zurich 13.4 min",
+        "value": 15.2,
+        "display": "15.2 MIN",
+        "palette": "cyan",
+        "reveal_beat": 2
+      },
+      {
+        "code": "SHA",
+        "label": "SHANGHAI",
+        "sub": "Nearly 1 hour",
+        "value": 53.4,
+        "display": "53.4 MIN",
+        "palette": "gold",
+        "reveal_beat": 3
+      },
+      {
+        "code": "BOM",
+        "label": "MUMBAI",
+        "sub": "Delhi 90.5 min",
+        "value": 88.1,
+        "display": "88.1 MIN",
+        "palette": "amber",
+        "reveal_beat": 4
+      },
+      {
+        "code": "NBO",
+        "label": "NAIROBI",
+        "sub": "Over 2.2 hours",
+        "value": 133.8,
+        "display": "133.8 MIN",
+        "palette": "crim",
+        "reveal_beat": 4
+      }
+    ],
+    "thresholds": [
+      {
+        "value": 60.0,
+        "label": "1 FULL HOUR OF LABOR FOR 1 BURGER",
+        "color": "#FF5C77"
+      }
+    ],
+    "you_marker": {
+      "label": "WHERE ARE YOU?",
+      "col": 1,
+      "value": 15.2,
+      "beat": 2
+    },
+    "finale_ladder": [
+      {
+        "label": "TOKYO / ZURICH / NYC",
+        "value": "12 - 15 MIN",
+        "tag": "COFFEE BREAK",
+        "highlight": false
+      },
+      {
+        "label": "SHANGHAI WORK TIME",
+        "value": "53.4 MIN",
+        "tag": "4x TOKYO",
+        "highlight": false
+      },
+      {
+        "label": "MUMBAI / NEW DELHI",
+        "value": "88 - 91 MIN",
+        "tag": "1.5 HOURS",
+        "highlight": true
+      },
+      {
+        "label": "NAIROBI (11x TOKYO)",
+        "value": "133.8 MIN",
+        "tag": "2.2+ HOURS",
+        "highlight": true
+      }
+    ],
+    "cta_banner": "BURGER COST / YOUR HOURLY PAY? COMMENT MIN",
+    "narration_beats": [
+      "One burger costs twelve minutes or two hours.",
+      "UBS timed how many minutes an average city worker must work to afford one identical Big Mac.",
+      "In Tokyo, Zurich, and New York, you earn that burger in just twelve to fifteen minutes.",
+      "Jump over to Shanghai and the exact same meal eats fifty-three minutes off your clock.",
+      "In Mumbai and New Delhi, skilled workers trade nearly ninety full minutes for one sandwich.",
+      "Now the shock: in Nairobi it takes over two full hours - eleven times longer than Tokyo.",
+      "How many minutes of work buys your lunch? Drop your number and city, save this, and follow for part 9."
+    ],
+    "beat_gaps": [
+      0.22,
+      0.24,
+      0.26,
+      0.28,
+      0.28,
+      0.24
+    ]
+  },
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "YOU vs 8 BILLION #8",
+    "hero_stat": "12 -> 134m",
+    "hero_sub": "Minutes of work to buy 1 Big Mac (UBS Index)",
+    "headline": "MINUTES WORKED FOR 1 BURGER?",
+    "accent": "gold"
+  },
+  "youtube": {
+    "title": "How Many Minutes Do You Work for 1 Big Mac? #shorts",
+    "description": "Minutes an average urban worker must work to earn 1 Big Mac (UBS Prices & Earnings):\n- Tokyo: 12.2 min\n- Zurich: 13.4 min\n- New York: 15.2 min\n- Shanghai: 53.4 min\n- Mumbai: 88.1 min (New Delhi: 90.5 min)\n- Nairobi: 133.8 min (11x Tokyo!)\n\nHow many minutes does a Big Mac cost in your hourly wage? Drop your city + minutes!\n\nSource: UBS Prices & Earnings Index.\n\nYOU vs 8 BILLION #9 drops tomorrow — subscribe to @movingdata-k6q.",
+    "pinned_comment": "Divide a Big Mac price in your city by your hourly wage — how many minutes is it for you?",
+    "hashtags": [
+      "#youvs8billion",
+      "#purchasingpower",
+      "#economics",
+      "#movingdata",
+      "#shorts"
+    ],
+    "tags": [
+      "big mac work minutes",
+      "ubs purchasing power",
+      "global wage gap",
+      "movingdata",
+      "shorts"
+    ],
+    "category_id": "27"
+  },
+  "instagram": {
+    "caption": "Same Big Mac. 11x different human cost (UBS Prices & Earnings):\n\n• Tokyo: 12.2 min\n• New York: 15.2 min\n• Shanghai: 53.4 min\n• Mumbai: 88.1 min (Delhi 90.5 min)\n• Nairobi: 133.8 min (2.2 hours!)\n\nHow many minutes of work buys you a burger? Drop your number + city and save this chart.\n\nYOU vs 8 BILLION #9 drops tomorrow — follow @movingdata_k6q so you don't miss yours.",
+    "hashtags": [
+      "#MovingData",
+      "#YouVs8Billion",
+      "#Economics",
+      "#GlobalData",
+      "#PurchasingPower"
+    ]
+  },
+  "facebook": {
+    "title": "12 Minutes vs 2.2 Hours of Work for the Exact Same Burger",
+    "caption": "UBS tracked how many work minutes buy 1 Big Mac: 12.2m in Tokyo, 15.2m in New York, 88m in Mumbai, and 133.8m in Nairobi. How many minutes is it where you live?",
+    "hashtags": [
+      "#MovingData",
+      "#Economics",
+      "#YouVs8Billion"
+    ]
+  }
+}

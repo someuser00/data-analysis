@@ -1,0 +1,9 @@
+key,label,hours_per_day,hours_per_year,days_per_year,pct_of_year,color_role,source,note
+sleep,Sleeping,9.03,3296,137.3,37.6,indigo,"BLS ATUS 2025 Table 1 (released Jun 25 2026)","Civilian pop 15+; includes naps & sleepless spells"
+work,Working & Commute,3.32,1212,50.5,13.8,gold,"BLS ATUS 2025 Table 1","All-day pop avg (full-time workers average 8.1h on days worked)"
+chores_life,Chores Eating & Care,6.49,2368,98.7,27.0,slate,"BLS ATUS 2025 Table 1","Household 1.99h + Eating 1.21h + Non-sleep personal care 0.77h + Care/Shop/Edu/Other 2.52h"
+tv_watch,Watching TV,2.61,953,39.7,10.9,crim,"BLS ATUS 2025 Table 1","Primary activity TV/streaming; half of all 5.16h daily leisure"
+games_pc,Games & Leisure PC,0.62,226,9.4,2.6,amber,"BLS ATUS 2025 News Release","37 min/day (up from 25 min in 2015)"
+other_leisure,Other Leisure,1.01,369,15.4,4.2,muted,"BLS ATUS 2025 Table 1","Remaining leisure & relaxing (5.16h total minus TV/games/social/sports)"
+socializing,Friends & Socializing,0.58,212,8.8,2.4,cyan,"BLS ATUS 2025 Table 1","35 min/day (down from 41 min in 2015; only 30.4% engage on avg day)"
+exercise,Sports & Exercise,0.34,124,5.2,1.4,mint,"BLS ATUS 2025 Table 1","20 min/day across civilian population (23.4% engage on avg day)"

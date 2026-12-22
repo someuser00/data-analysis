@@ -1,0 +1,62 @@
+{
+  "slug": "ep43_dunesday_global_box_office",
+  "track": "instagram",
+  "publish_not_before_utc": "2026-12-28T00:00:00+00:00",
+  "series": "BOX OFFICE #2",
+  "custom_script": "experiments/dunesday_week2_box_office.py",
+  "custom_output": "output/exp_dunesday_box_office_global_v1.mp4",
+  "source_footer": "Sources: Box Office Mojo; The Numbers; Guardian; Livemint (Dec 21-22 2026)",
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "BOX OFFICE #2 · FINALIZED GLOBAL DEBUT",
+    "hero_stat": "$977M vs -76%",
+    "hero_segments": [
+      ["$977M", [56, 239, 240]],
+      [" vs ", [148, 163, 184]],
+      ["-76%", [255, 59, 92]]
+    ],
+    "hero_sub": "ALL-TIME GLOBAL OPENINGS vs HOLIDAY LEGS",
+    "headline": "Can Doomsday Still Pass $2B?",
+    "accent": [255, 214, 62]
+  },
+  "youtube": {
+    "title": "Doomsday Hit $977M — Can It Pass $2 Billion? #shorts",
+    "description": "Finalized global opening weekend records (Dec 21-22, 2026):\n\n• Avengers: Endgame (2019): $1.224B WW open -> $2.925B final (2.4x)\n• Avengers: Doomsday (2026): $977.2M WW open (#2 all-time!), $365.3M US (#1 all-time!), India Rs 380Cr net — 40% RT\n• Spider-Man: Brand New Day (Aug 2026): $927.0M open -> $2.541B final (2.7x)\n• Avengers: Infinity War (2018): $640.5M open -> $2.052B final (3.2x)\n• Avatar (2009): $241.6M open -> $2.924B final (12.1x holiday legs!)\n• Dune: Part Three (2026): $181M WW ($78M US, India Rs 26.3Cr) before China opens Dec 31\n\nThe Twist: Despite #2 all-time global opening, Doomsday just dropped -76% on its first Monday in China ($4.22M). Does it still pass $2B? Comment YES or NO!\n\nSubscribe to @movingdata-k6q for Box Office #3.",
+    "pinned_comment": "Will Avengers: Doomsday cross $2 Billion worldwide or stall from the 40% RT cliff? Comment YES or NO below!",
+    "hashtags": [
+      "#AvengersDoomsday",
+      "#BoxOffice",
+      "#Dunesday",
+      "#DunePartThree",
+      "#Shorts"
+    ],
+    "tags": [
+      "Avengers Doomsday global box office",
+      "977 million opening weekend",
+      "biggest box office openings all time",
+      "Dune Part Three box office",
+      "movingdata",
+      "shorts"
+    ],
+    "category_id": "24"
+  },
+  "instagram": {
+    "caption": "Avengers: Doomsday finalized at $977.2M worldwide — the #2 global opening in cinema history (behind only Endgame's $1.22B).\n\nVerified Dec 21-22 global breakdown:\n• Avengers: Doomsday: $977.2M WW (#2 ever) · $365.3M US (#1 ever) · India Rs 380Cr net\n• Spider-Man: Brand New Day: $927M open -> $2.54B final (2.7x legs)\n• Avatar (2009): just $242M open -> $2.92B final (12.1x legs!)\n• Dune: Part Three: $181M WW (India Rs 26.3Cr) BEFORE China opens Dec 31\n• The Twist: Doomsday holds 40% RT and just plunged -76% on Monday in China ($4.22M).\n\nDoes Doomsday still cross $2 Billion? Comment YES or NO and save this all-time chart.\n\nBOX OFFICE #3 drops next — follow @movingdata_k6q so you don't miss it.",
+    "hashtags": [
+      "#AvengersDoomsday",
+      "#BoxOffice",
+      "#Dunesday",
+      "#MovingData",
+      "#DataVisualization"
+    ]
+  },
+  "facebook": {
+    "title": "Doomsday's $977M Global Debut vs All-Time Box Office Legs",
+    "caption": "Finalized numbers: Avengers: Doomsday hit $977.2M worldwide (#2 all-time!) and Rs 380Cr in India — yet just fell -76% on Monday in China. Will it cross $2B? Comment YES or NO!",
+    "hashtags": [
+      "#AvengersDoomsday",
+      "#BoxOffice",
+      "#MovingData"
+    ]
+  }
+}

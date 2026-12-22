@@ -1,0 +1,175 @@
+{
+  "slug": "ep40_you_vs_8b_top_languages",
+  "track": "instagram",
+  "series": "YOU vs 8 BILLION #11",
+  "renderer": "arena_v2",
+  "topic_bank_id": "ig_12_top_languages",
+  "voice": "en-US-AndrewNeural",
+  "voice_rate": "+0%",
+  "source_footer": "Source: Ethnologue 2025/2026 Top Spoken Languages",
+  "caveat": "Total speakers combine native (L1) + second-language (L2) speakers worldwide.",
+  "arena": {
+    "mode": "shafts",
+    "series_badge": "YOU vs 8 BILLION #11",
+    "headline": "EARTH'S BIGGEST LANGUAGES",
+    "unit_label": "TOTAL SPEAKERS (BILLIONS)",
+    "max_value": 1.75,
+    "show_silhouette": false,
+    "twist_col": 3,
+    "twist_beat": 5,
+    "twist_exp_label": "ENG #1 NATIVE?",
+    "twist_exp_value": 0.96,
+    "twist_card_title": "MANDARIN HAS 2.5x MORE NATIVE SPEAKERS",
+    "shafts": [
+      {
+        "code": "ARA",
+        "label": "ARABIC",
+        "sub": "335M total",
+        "value": 0.34,
+        "display": "335M",
+        "palette": "amber",
+        "reveal_beat": 1
+      },
+      {
+        "code": "SPA",
+        "label": "SPANISH",
+        "sub": "484M native (#2)",
+        "value": 0.56,
+        "display": "561M",
+        "palette": "gold",
+        "reveal_beat": 2
+      },
+      {
+        "code": "HIN",
+        "label": "HINDI",
+        "sub": "345M native",
+        "value": 0.61,
+        "display": "611M",
+        "palette": "mint",
+        "reveal_beat": 3
+      },
+      {
+        "code": "MAN",
+        "label": "MANDARIN",
+        "sub": "990M native (#1)",
+        "value": 1.18,
+        "display": "1.18B",
+        "palette": "crim",
+        "reveal_beat": 4
+      },
+      {
+        "code": "ENG",
+        "label": "ENGLISH",
+        "sub": "Only 390M native",
+        "value": 1.49,
+        "display": "1.49B",
+        "palette": "cyan",
+        "reveal_beat": 4
+      }
+    ],
+    "thresholds": [
+      {
+        "value": 1.0,
+        "label": "1 BILLION SPEAKER CLUB",
+        "color": "#38BDF8"
+      }
+    ],
+    "you_marker": {
+      "label": "YOUR TONGUE?",
+      "col": 4,
+      "value": 1.49,
+      "beat": 2
+    },
+    "finale_ladder": [
+      {
+        "label": "ENGLISH TOTAL (ONLY 390M L1)",
+        "value": "1.49B",
+        "tag": "#1 GLOBAL",
+        "highlight": true
+      },
+      {
+        "label": "MANDARIN TOTAL (990M L1)",
+        "value": "1.18B",
+        "tag": "#1 NATIVE",
+        "highlight": true
+      },
+      {
+        "label": "HINDI TOTAL SPEAKERS",
+        "value": "611M",
+        "tag": "#3 OVERALL",
+        "highlight": false
+      },
+      {
+        "label": "SPANISH (484M NATIVE)",
+        "value": "561M",
+        "tag": "#2 NATIVE",
+        "highlight": false
+      }
+    ],
+    "cta_banner": "HOW MANY LANGUAGES DO YOU SPEAK? COMMENT",
+    "narration_beats": [
+      "English is number one worldwide, yet third natively.",
+      "Standard Arabic opens the global top five with over three hundred million total speakers.",
+      "Spanish climbs past half a billion and holds second place worldwide in native speakers.",
+      "Hindi rises past six hundred million across India and the global diaspora.",
+      "Mandarin crosses one billion, before English tops total speakers near one point five billion.",
+      "Now flip to birth languages: Mandarin holds nearly one billion native speakers - over double English.",
+      "How many languages can you hold a conversation in? Drop your number and follow for our 2026 Wrapped tomorrow."
+    ],
+    "beat_gaps": [
+      0.22,
+      0.24,
+      0.26,
+      0.28,
+      0.28,
+      0.24
+    ]
+  },
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "YOU vs 8 BILLION #11",
+    "hero_stat": "1.49B",
+    "hero_sub": "Ethnologue native (L1) vs total speakers worldwide",
+    "headline": "MOST SPOKEN VS NATIVE?",
+    "accent": "cyan"
+  },
+  "youtube": {
+    "title": "Do You Speak 1 of the Top 5 Languages? #shorts",
+    "description": "Ethnologue global languages (total vs native L1 speakers):\n1. English: 1.49B total (390M native)\n2. Mandarin Chinese: 1.18B total (990M native — #1 native!)\n3. Hindi: 611M total (345M native)\n4. Spanish: 561M total (484M native — #2 native!)\n5. Arabic: 335M total\n\nHow many languages do you speak? Comment which ones!\n\nSource: Ethnologue 2025/2026.\n\nYOU vs 8 BILLION #12 drops tomorrow — subscribe to @movingdata-k6q.",
+    "pinned_comment": "How many languages can you speak (even basics)? Drop the count and list them below!",
+    "hashtags": [
+      "#youvs8billion",
+      "#languages",
+      "#worlddata",
+      "#movingdata",
+      "#shorts"
+    ],
+    "tags": [
+      "most spoken languages 2025",
+      "english vs mandarin native",
+      "ethnologue top languages",
+      "movingdata",
+      "shorts"
+    ],
+    "category_id": "27"
+  },
+  "instagram": {
+    "caption": "English leads total speakers — but finishes 3rd in native mother tongues (Ethnologue):\n\n• Arabic: 335M total\n• Spanish: 561M (484M native #2)\n• Hindi: 611M (345M native)\n• Mandarin: 1.18B (990M native #1!)\n• English: 1.49B (only 390M native)\n\nHow many languages do you speak? Comment your count and save this chart.\n\n2026 WRAPPED drops tomorrow — follow @movingdata_k6q so you don't miss it.",
+    "hashtags": [
+      "#MovingData",
+      "#YouVs8Billion",
+      "#Languages",
+      "#WorldData",
+      "#DataViz"
+    ]
+  },
+  "facebook": {
+    "title": "Total vs Native Speakers: Earth's Top 5 Languages",
+    "caption": "English hits 1.49B total speakers even with just 390M native speakers, compared to Mandarin's 990M native speakers. How many languages do you speak?",
+    "hashtags": [
+      "#MovingData",
+      "#Languages",
+      "#YouVs8Billion"
+    ]
+  }
+}

@@ -1012,15 +1012,26 @@ def find_cross_promotion_candidates(
             key = (slug, tuple(targets))
             if key not in seen:
                 seen.add(key)
+                # Strategy v3: ep16 proved IG winners don't auto-win YT; only auto-queue true Gate-2 breakouts
+                # (views >= 3K) or >=60% watch + strong comments/sends so YT Body Test slots aren't displaced.
+                watch_ok = avg_watch_pct is not None and float(avg_watch_pct) >= 60.0
+                auto_ok = (views >= 3000) or (
+                    watch_ok
+                    and (
+                        (sends_per_reach is not None and float(sends_per_reach) >= 0.003)
+                        or comments >= 3
+                    )
+                )
+                note = None if auto_ok else "Tier-1 IG signal only (watch <60% & <3K views) — manual review before using YT slot"
                 candidates.append(
                     {
                         "source": "Instagram Reels",
                         "episode_slug": slug,
                         "targets": targets,
-                        "queue_targets": ["youtube"],
-                        "auto_queue": True,
+                        "queue_targets": ["youtube"] if auto_ok else [],
+                        "auto_queue": auto_ok,
                         "reasons": reasons,
-                        "note": None,
+                        "note": note,
                         "command": (
                             f"python3 auto_publish_daily.py --promote {slug} "
                             f"--to {','.join(targets)} --privacy public --ignore-pause"
@@ -1121,8 +1132,8 @@ def record_metrics_history(
         "timestamp_utc": generated_at_iso,
         "yt": {
             "subscribers": yt_chan.get("subscribers"),
-            "channel_views": yt_chan.get("views"),
-            "videos": yt_chan.get("videos"),
+            "channel_views": yt_chan.get("total_views") if yt_chan.get("total_views") is not None else yt_chan.get("views"),
+            "videos": yt_chan.get("video_count") if yt_chan.get("video_count") is not None else yt_chan.get("videos"),
             "recent_views_sum": sum(int(i.get("views") or 0) for i in yt_items),
             "items_checked": len(yt_items),
         },
@@ -1452,7 +1463,7 @@ def build_weekly_digest(
     fb_page = fb.get("page") or {}
 
     yt_subs = yt_chan.get("subscribers") or 0
-    yt_views = yt_chan.get("views") or 0
+    yt_views = yt_chan.get("total_views") if yt_chan.get("total_views") is not None else (yt_chan.get("views") or 0)
     ig_foll = ig_acct.get("followers") or 0
     fb_foll = fb_page.get("followers") or 0
 

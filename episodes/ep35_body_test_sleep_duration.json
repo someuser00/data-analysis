@@ -1,0 +1,175 @@
+{
+  "slug": "ep35_body_test_sleep_duration",
+  "track": "youtube",
+  "series": "BODY TEST #7",
+  "renderer": "arena_v2",
+  "topic_bank_id": "bt_07_sleep_duration",
+  "voice": "en-US-AndrewNeural",
+  "voice_rate": "+0%",
+  "source_footer": "Sources: Cappuccio et al., Sleep 2010 & EHJ 2011 (n=474,684); Yin et al., JAHA 2017",
+  "caveat": "U-shaped mortality curve; long 9-10h sleep often signals unrefreshing sleep or underlying chronic illness.",
+  "arena": {
+    "mode": "shafts",
+    "series_badge": "BODY TEST #7",
+    "headline": "THE SLEEP DURATION U-CURVE",
+    "unit_label": "CORONARY / DEATH RISK (+%)",
+    "max_value": 55,
+    "show_silhouette": false,
+    "twist_col": 3,
+    "twist_beat": 5,
+    "twist_exp_label": "MORE = SAFER?",
+    "twist_exp_value": 30.25,
+    "twist_card_title": "9-10 HRS JUMPED HEART RISK +38%",
+    "shafts": [
+      {
+        "code": "<=5H",
+        "label": "UNDER 6 HRS",
+        "sub": "CHD risk jump",
+        "value": 48,
+        "display": "+48%",
+        "palette": "crim",
+        "reveal_beat": 1
+      },
+      {
+        "code": "6H",
+        "label": "6 HOURS",
+        "sub": "Mildly elevated",
+        "value": 12,
+        "display": "+12%",
+        "palette": "gold",
+        "reveal_beat": 2
+      },
+      {
+        "code": "7H",
+        "label": "7 HOURS",
+        "sub": "Lowest death curve",
+        "value": 0,
+        "display": "0% BASE",
+        "palette": "mint",
+        "reveal_beat": 2
+      },
+      {
+        "code": "8H",
+        "label": "8 HOURS",
+        "sub": "Healthy upper edge",
+        "value": 6,
+        "display": "+6%",
+        "palette": "cyan",
+        "reveal_beat": 3
+      },
+      {
+        "code": "9H+",
+        "label": "9+ HOURS",
+        "sub": "CHD & illness signal",
+        "value": 38,
+        "display": "+38%",
+        "palette": "amber",
+        "reveal_beat": 4
+      }
+    ],
+    "thresholds": [
+      {
+        "value": 25.0,
+        "label": "BOTH EXTREMES SPIKE RISK",
+        "color": "#FACC15"
+      }
+    ],
+    "you_marker": {
+      "label": "AIM 7-8 HRS",
+      "col": 2,
+      "value": 0,
+      "beat": 2
+    },
+    "finale_ladder": [
+      {
+        "label": "SWEET SPOT SLEEP",
+        "value": "7 HRS",
+        "tag": "LOWEST RISK",
+        "highlight": true
+      },
+      {
+        "label": "SHORT SLEEP (<5-6H)",
+        "value": "+48%",
+        "tag": "HEART RISK",
+        "highlight": false
+      },
+      {
+        "label": "LONG SLEEP (9+ HRS)",
+        "value": "+38%",
+        "tag": "U-CURVE",
+        "highlight": true
+      },
+      {
+        "label": "COHORT SAMPLE SIZE",
+        "value": "474,684",
+        "tag": "META STUDY",
+        "highlight": false
+      }
+    ],
+    "cta_banner": "HOW MANY HOURS LAST NIGHT? COMMENT HRS",
+    "narration_beats": [
+      "Sleeping nine hours can look riskier than six.",
+      "Researchers pooled nearly half a million adults and uncovered a sharp U-shaped sleep curve.",
+      "Sleeping under six hours spiked coronary heart disease risk by nearly fifty percent.",
+      "Right at the bottom of the valley, seven hours hit the lowest death risk across almost every study.",
+      "Eight hours stayed steady and safe right near that baseline.",
+      "Now the twist: regularly sleeping nine hours or more jumped heart risk thirty-eight percent, often masking silent illness.",
+      "How many hours did you sleep last night? Drop your number, save this, and follow for Body Test 8."
+    ],
+    "beat_gaps": [
+      0.22,
+      0.24,
+      0.26,
+      0.28,
+      0.28,
+      0.24
+    ]
+  },
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "BODY TEST #7",
+    "hero_stat": "7 HRS",
+    "hero_sub": "Sleep duration U-curve across 474,684 adults",
+    "headline": "WHY 7 HOURS BEATS 9+?",
+    "accent": "gold"
+  },
+  "youtube": {
+    "title": "Do You Sleep Under 6 Hours or Over 9? #shorts",
+    "description": "Sleep duration follows a sharp U-curve across 474,684+ tracked adults (Cappuccio et al., European Heart Journal 2011 & Sleep 2010; Yin et al., JAHA 2017):\n- <5-6 hours: +48% higher coronary heart disease risk\n- 7 hours: lowest all-cause mortality nadir\n- 9+ hours: +30% to +38% higher mortality/CHD association (often reflecting fragmented sleep or undiagnosed illness)\n\nHow many hours did you actually sleep last night? Drop your number!\n\nSources: Cappuccio et al., EHJ 2011; Yin et al., JAHA 2017.\n\nBODY TEST #8 drops tomorrow — subscribe to @movingdata-k6q.",
+    "pinned_comment": "How many hours did you sleep last night (e.g. 5.5, 7, 8.5)? Drop your exact number!",
+    "hashtags": [
+      "#bodytest",
+      "#sleep",
+      "#longevity",
+      "#healthdata",
+      "#shorts"
+    ],
+    "tags": [
+      "7 hours sleep mortality",
+      "sleep u curve",
+      "sleeping too much risk",
+      "movingdata",
+      "shorts"
+    ],
+    "category_id": "27"
+  },
+  "instagram": {
+    "caption": "Sleep risk is a U-curve — not a straight line (n=474,684).\n\n• <=5h: +48% heart risk\n• 6h: +12%\n• 7h: 0% lowest baseline\n• 8h: +6%\n• 9h+: +38% (often flags underlying illness)\n\nDrop last night's sleep hours below and save this curve.\n\nBODY TEST #8 drops tomorrow — follow @movingdata_k6q so you don't miss your score.",
+    "hashtags": [
+      "#MovingData",
+      "#SleepData",
+      "#BodyTest",
+      "#Longevity",
+      "#DataViz"
+    ]
+  },
+  "facebook": {
+    "title": "The 7-Hour Sleep U-Curve (n=474,684)",
+    "caption": "Across 474,684 participants, both short sleep (<6h: +48% CHD) and chronic oversleeping (9h+: +38%) tracked higher risk around a 7-hour sweet spot. How many hours do you average?",
+    "hashtags": [
+      "#MovingData",
+      "#SleepScience",
+      "#Longevity"
+    ]
+  }
+}

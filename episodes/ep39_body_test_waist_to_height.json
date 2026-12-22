@@ -1,0 +1,175 @@
+{
+  "slug": "ep39_body_test_waist_to_height",
+  "track": "youtube",
+  "series": "BODY TEST #9",
+  "renderer": "arena_v2",
+  "topic_bank_id": "bt_12_waist_to_height_05",
+  "voice": "en-US-AndrewNeural",
+  "voice_rate": "+0%",
+  "source_footer": "Source: Ashwell et al., PLoS One 2014 (UK HALS 20-year follow-up)",
+  "caveat": "Rule of thumb: keep waist < 0.5x your height; model estimates years of life lost vs healthy WHtR 0.5.",
+  "arena": {
+    "mode": "shafts",
+    "series_badge": "BODY TEST #9",
+    "headline": "WAIST-TO-HEIGHT YEARS LOST",
+    "unit_label": "ESTIMATED LIFE LOST (YRS)",
+    "max_value": 24,
+    "show_silhouette": true,
+    "twist_col": 3,
+    "twist_beat": 5,
+    "twist_exp_label": "BMI ENOUGH?",
+    "twist_exp_value": 13.2,
+    "twist_card_title": "BEATS BMI BY MEASURING BELLY FAT",
+    "shafts": [
+      {
+        "code": "<0.5",
+        "label": "UNDER 0.50",
+        "sub": "Healthy belt line",
+        "value": 0,
+        "display": "0 YRS LOST",
+        "palette": "mint",
+        "reveal_beat": 1
+      },
+      {
+        "code": "0.52",
+        "label": "RATIO 0.52",
+        "sub": "Take action tier",
+        "value": 1.7,
+        "display": "~1.7 YRS",
+        "palette": "cyan",
+        "reveal_beat": 2
+      },
+      {
+        "code": "0.60",
+        "label": "RATIO 0.60",
+        "sub": "Age 50 men avg",
+        "value": 4.2,
+        "display": "~4 YRS",
+        "palette": "gold",
+        "reveal_beat": 3
+      },
+      {
+        "code": "0.70",
+        "label": "RATIO 0.70",
+        "sub": "Age 50 men (W: 9y)",
+        "value": 14.0,
+        "display": "-14 YRS",
+        "palette": "amber",
+        "reveal_beat": 4
+      },
+      {
+        "code": "0.80",
+        "label": "RATIO 0.80+",
+        "sub": "Age 30 men (W: 10y)",
+        "value": 20.0,
+        "display": "-20 YRS",
+        "palette": "crim",
+        "reveal_beat": 4
+      }
+    ],
+    "thresholds": [
+      {
+        "value": 1.0,
+        "label": "KEEP WAIST UNDER 0.5x HEIGHT",
+        "color": "#34D399"
+      }
+    ],
+    "you_marker": {
+      "label": "AIM < 0.50",
+      "col": 0,
+      "value": 0,
+      "beat": 2
+    },
+    "finale_ladder": [
+      {
+        "label": "GOLDEN RATIO RULE",
+        "value": "< 0.50",
+        "tag": "WAIST / HT",
+        "highlight": true
+      },
+      {
+        "label": "RATIO 0.70 AT AGE 50",
+        "value": "-14 YRS",
+        "tag": "MEN (-9 W)",
+        "highlight": false
+      },
+      {
+        "label": "RATIO 0.80+ AT AGE 30",
+        "value": "-20 YRS",
+        "tag": "MEN (-10 W)",
+        "highlight": true
+      },
+      {
+        "label": "SIMPLE TAPE CHECK",
+        "value": "30 SEC",
+        "tag": "BEATS BMI",
+        "highlight": false
+      }
+    ],
+    "cta_banner": "DIVIDE WAIST BY HEIGHT - COMMENT RATIO",
+    "narration_beats": [
+      "A piece of string beats your bathroom scale.",
+      "A twenty-year UK study tracked waist-to-height ratio against real years of life lost.",
+      "Keep your waist under half your height and estimated years lost stay cleanly at zero.",
+      "Once your ratio hits point six zero, middle-aged men lose around four years of life.",
+      "Push to point seven zero and men lose fourteen years. Past point eight, up to twenty years vanish.",
+      "Unlike BMI, this simple tape test catches dangerous organ fat even on normal-weight bodies.",
+      "Divide your waist by your height and drop your ratio. Save this and follow for Body Test 10."
+    ],
+    "beat_gaps": [
+      0.22,
+      0.24,
+      0.26,
+      0.28,
+      0.28,
+      0.24
+    ]
+  },
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "BODY TEST #9",
+    "hero_stat": "< 0.5x",
+    "hero_sub": "20-year UK mortality follow-up (PLoS One 2014)",
+    "headline": "WAIST UNDER 0.5x HEIGHT?",
+    "accent": "cyan"
+  },
+  "youtube": {
+    "title": "Is Your Waist Under 0.5x Your Height? #shorts",
+    "description": "One simple tape rule beats BMI for predicting cardiometabolic risk: keep your waist circumference under half (0.50x) of your height.\n\nAshwell et al., PLoS One (2014, 20-year UK HALS mortality follow-up):\n- <=0.50: baseline healthy life expectancy\n- 0.70 (age 50): ~14 years lost (men) / ~9 years lost (women)\n- >=0.80 (age 30): ~20 years lost (men) / ~10 years lost (women)\n\nDivide your waist (in or cm) by your height (same unit) and drop your ratio below!\n\nSource: Ashwell M et al., PLoS One 2014.\n\nBODY TEST #10 drops tomorrow — subscribe to @movingdata-k6q.",
+    "pinned_comment": "Divide waist by height (e.g. 32 in / 70 in = 0.46). What ratio did you get?",
+    "hashtags": [
+      "#bodytest",
+      "#waisttoheight",
+      "#healthdata",
+      "#longevity",
+      "#shorts"
+    ],
+    "tags": [
+      "waist to height ratio",
+      "0.5 height waist rule",
+      "ashwell plos one",
+      "movingdata",
+      "shorts"
+    ],
+    "category_id": "27"
+  },
+  "instagram": {
+    "caption": "Forget BMI: keep your waist under 0.5x your height (PLoS One, 20-yr UK cohort).\n\n• <0.50: 0 years lost\n• 0.52: ~1.7 yrs\n• 0.60: ~4 yrs\n• 0.70: -14 yrs (men)\n• 0.80+: up to -20 yrs\n\nDivide waist by height and drop your ratio — save this check.\n\nBODY TEST #10 drops tomorrow — follow @movingdata_k6q so you don't miss your score.",
+    "hashtags": [
+      "#MovingData",
+      "#BodyTest",
+      "#Longevity",
+      "#HealthMetrics",
+      "#DataViz"
+    ]
+  },
+  "facebook": {
+    "title": "The Waist-to-Height 0.5x Rule (20-Year UK Study)",
+    "caption": "Scientists found dividing waist by height predicts lost life years better than BMI — keeping your ratio under 0.50 protects longevity. What ratio did you calculate?",
+    "hashtags": [
+      "#MovingData",
+      "#HealthData",
+      "#Longevity"
+    ]
+  }
+}

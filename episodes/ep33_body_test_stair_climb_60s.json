@@ -1,0 +1,180 @@
+{
+  "slug": "ep33_body_test_stair_climb_60s",
+  "track": "youtube",
+  "series": "BODY TEST #6",
+  "renderer": "arena_v2",
+  "topic_bank_id": "bt_09_stair_climb_60s",
+  "voice": "en-US-AndrewNeural",
+  "voice_rate": "+0%",
+  "source_footer": "Source: Peteiro et al., European Society of Cardiology (EACVI 2020, 4 flights = 60 stairs)",
+  "caveat": "165 patients tested on fast stair climb + treadmill ECG/echo; >90s time marked 58% abnormal exercise heart imaging.",
+  "arena": {
+    "mode": "shafts",
+    "series_badge": "BODY TEST #6",
+    "headline": "4-FLIGHT STAIR CLIMB TEST",
+    "unit_label": "TIME FOR 60 STAIRS (SEC)",
+    "max_value": 115,
+    "show_silhouette": true,
+    "twist_col": 3,
+    "twist_beat": 5,
+    "twist_exp_label": "TIRED LEGS?",
+    "twist_exp_value": 60.0,
+    "twist_card_title": ">90 SEC = 58% ABNORMAL HEART ECHO",
+    "shafts": [
+      {
+        "code": "ELITE",
+        "label": "UNDER 45 SEC",
+        "sub": "10 METs (<1%/yr)",
+        "value": 45,
+        "display": "45 SEC",
+        "palette": "mint",
+        "reveal_beat": 1
+      },
+      {
+        "code": "PASS",
+        "label": "UNDER 60 SEC",
+        "sub": "32% abnormal echo",
+        "value": 60,
+        "display": "60 SEC",
+        "palette": "cyan",
+        "reveal_beat": 2
+      },
+      {
+        "code": "MID",
+        "label": "60 TO 75 SEC",
+        "sub": "Caution pace",
+        "value": 75,
+        "display": "75 SEC",
+        "palette": "gold",
+        "reveal_beat": 3
+      },
+      {
+        "code": "SLOW",
+        "label": "90 SECOND MARK",
+        "sub": "Under 8 METs",
+        "value": 90,
+        "display": "90 SEC",
+        "palette": "amber",
+        "reveal_beat": 4
+      },
+      {
+        "code": "FAIL",
+        "label": "OVER 90 SEC",
+        "sub": "58% abnormal echo",
+        "value": 105,
+        "display": ">90 SEC",
+        "palette": "crim",
+        "reveal_beat": 4
+      }
+    ],
+    "thresholds": [
+      {
+        "value": 60.0,
+        "label": "60-SECOND HEART PASS LINE",
+        "color": "#22D3EE"
+      },
+      {
+        "value": 90.0,
+        "label": "90-SEC DANGER (58% ABNORMAL)",
+        "color": "#FF5C77"
+      }
+    ],
+    "you_marker": {
+      "label": "AIM < 60 SEC",
+      "col": 1,
+      "value": 60,
+      "beat": 2
+    },
+    "finale_ladder": [
+      {
+        "label": "4 FLIGHTS UNDER 45 SEC",
+        "value": "9-10 METs",
+        "tag": "<1%/YR",
+        "highlight": true
+      },
+      {
+        "label": "UNDER 60 SEC (PASS)",
+        "value": "32%",
+        "tag": "ABNORMAL",
+        "highlight": false
+      },
+      {
+        "label": "OVER 90 SEC (WARNING)",
+        "value": "58%",
+        "tag": "ABNORMAL",
+        "highlight": true
+      },
+      {
+        "label": "NUMBER OF STAIRS",
+        "value": "60 STEPS",
+        "tag": "NO RUNNING",
+        "highlight": false
+      }
+    ],
+    "cta_banner": "TIME 60 STAIRS - DROP YOUR SECONDS",
+    "narration_beats": [
+      "Sixty stairs can test your heart in one minute.",
+      "Spanish cardiologists timed patients climbing four flights without running, then scanned their hearts under stress.",
+      "Finishing under forty-five seconds meant elite ten-MET fitness and under one percent yearly mortality risk.",
+      "Clearing sixty seconds put patients in the pass zone, where about one in three still showed imaging flags.",
+      "Taking longer than ninety seconds dropped fitness below eight METs and tripled ten-year risk.",
+      "Here is the twist: fifty-eight percent over ninety seconds had abnormal heart scans.",
+      "Time four flights safely and drop your seconds below. Follow for Body Test 7 tomorrow."
+    ],
+    "beat_gaps": [
+      0.22,
+      0.24,
+      0.26,
+      0.28,
+      0.28,
+      0.24
+    ]
+  },
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "BODY TEST #6",
+    "hero_stat": "60 SEC",
+    "hero_sub": "4-flight (60-step) stair heart test (ESC 2020)",
+    "headline": "4 FLIGHTS UNDER 60 SEC?",
+    "accent": "coral"
+  },
+  "youtube": {
+    "title": "Can You Climb 4 Flights in 60 Seconds? #shorts",
+    "description": "European Society of Cardiology (EACVI 2020) tested 4 flights (60 stairs, brisk walking without running) against stress echocardiography:\n- <40-45 sec = 9-10 METs (<1%/year mortality)\n- <60 sec = 32% abnormal stress heart imaging\n- >90 sec = 58% abnormal heart imaging (<8 METs = 2-4%/yr risk)\n\nTime 4 flights safely without running and comment your seconds!\n\nSource: Peteiro J et al., European Society of Cardiology (2020).\n\nBODY TEST #7 drops tomorrow — subscribe to @movingdata-k6q.",
+    "pinned_comment": "How many seconds does 4 flights (60 steps, fast walk, no running) take you? Comment your time!",
+    "hashtags": [
+      "#bodytest",
+      "#stairtest",
+      "#hearthealth",
+      "#longevity",
+      "#shorts"
+    ],
+    "tags": [
+      "60 second stair test",
+      "4 flights heart test",
+      "esc stair test",
+      "movingdata",
+      "shorts"
+    ],
+    "category_id": "27"
+  },
+  "instagram": {
+    "caption": "Can you climb 4 flights (60 stairs) without running in under 60 seconds? (ESC 2020)\n\n• <45s: 9-10 METs (<1%/yr risk)\n• <60s: 32% abnormal stress echo\n• >90s: 58% abnormal stress echo (2-4%/yr risk)\n\nTime 60 stairs and comment your seconds — save to test family.\n\nBODY TEST #7 drops tomorrow — follow @movingdata_k6q so you don't miss your score.",
+    "hashtags": [
+      "#MovingData",
+      "#BodyTest",
+      "#HeartHealth",
+      "#Cardio",
+      "#HealthData"
+    ]
+  },
+  "facebook": {
+    "title": "The 60-Second Stair Heart Test (4 Flights)",
+    "caption": "Cardiologists found taking over 90 seconds to climb 4 flights (60 stairs) flagged 58% abnormal heart imaging vs 32% under 60 seconds. What time did you hit?",
+    "hashtags": [
+      "#MovingData",
+      "#HeartHealth",
+      "#Longevity"
+    ]
+  }
+}

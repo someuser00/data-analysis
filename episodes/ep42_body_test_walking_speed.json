@@ -1,0 +1,175 @@
+{
+  "slug": "ep42_body_test_walking_speed",
+  "track": "youtube",
+  "series": "BODY TEST #10",
+  "renderer": "arena_v2",
+  "topic_bank_id": "bt_06_walking_speed",
+  "voice": "en-US-AndrewNeural",
+  "voice_rate": "+0%",
+  "source_footer": "Source: Studenski et al., JAMA 2011 (n=34,485 across 9 cohorts, ages 65+)",
+  "caveat": "Pooled 9-cohort survival analysis at usual pace; each +0.1 m/s faster speed tracks 12% lower mortality (HR 0.88).",
+  "arena": {
+    "mode": "shafts",
+    "series_badge": "BODY TEST #10",
+    "headline": "WALKING SPEED VS 10-YR SURVIVAL",
+    "unit_label": "10-YR SURVIVAL AGE 75 (%)",
+    "max_value": 100,
+    "show_silhouette": true,
+    "twist_col": 3,
+    "twist_beat": 5,
+    "twist_exp_label": "SAME AT AGE 75?",
+    "twist_exp_value": 50.0,
+    "twist_card_title": "EACH +0.1 M/S = 12% LOWER RISK",
+    "shafts": [
+      {
+        "code": "0.4",
+        "label": "0.4 M/S",
+        "sub": "0.9 mph shuffle",
+        "value": 19,
+        "display": "19%",
+        "palette": "crim",
+        "reveal_beat": 1
+      },
+      {
+        "code": "0.6",
+        "label": "0.6 M/S",
+        "sub": "1.3 mph slow",
+        "value": 36,
+        "display": "36%",
+        "palette": "amber",
+        "reveal_beat": 2
+      },
+      {
+        "code": "0.8",
+        "label": "0.8 M/S",
+        "sub": "1.8 mph baseline",
+        "value": 56,
+        "display": "56%",
+        "palette": "gold",
+        "reveal_beat": 3
+      },
+      {
+        "code": "1.0",
+        "label": "1.0 M/S",
+        "sub": "2.2 mph target",
+        "value": 74,
+        "display": "74%",
+        "palette": "cyan",
+        "reveal_beat": 4
+      },
+      {
+        "code": "1.4",
+        "label": "1.4 M/S",
+        "sub": "3.1 mph brisk",
+        "value": 87,
+        "display": "87%",
+        "palette": "mint",
+        "reveal_beat": 4
+      }
+    ],
+    "thresholds": [
+      {
+        "value": 74.0,
+        "label": "1.0 M/S HEALTHY THRESHOLD",
+        "color": "#38BDF8"
+      }
+    ],
+    "you_marker": {
+      "label": "AIM >1.2 M/S",
+      "col": 3,
+      "value": 74,
+      "beat": 2
+    },
+    "finale_ladder": [
+      {
+        "label": "SLOWEST 0.4 M/S (MEN 75)",
+        "value": "19%",
+        "tag": "10-YR SURV",
+        "highlight": false
+      },
+      {
+        "label": "HEALTHY TARGET 1.0 M/S",
+        "value": "74%",
+        "tag": "BEAT AVG",
+        "highlight": false
+      },
+      {
+        "label": "FASTEST 1.4 M/S (MEN / WOMEN)",
+        "value": "87-91%",
+        "tag": "4.5x ODDS",
+        "highlight": true
+      },
+      {
+        "label": "EVERY +0.1 M/S FASTER",
+        "value": "-12%",
+        "tag": "DEATH RISK",
+        "highlight": true
+      }
+    ],
+    "cta_banner": "TIME 10 METERS IN SEC - COMMENT PACE",
+    "narration_beats": [
+      "Your walking speed predicts ten-year survival odds.",
+      "A JAMA study pooled thirty-four thousand older adults and timed their everyday street-crossing pace.",
+      "At a slow shuffle, ten-year survival at age seventy-five was just nineteen percent for men.",
+      "Hit one meter per second - about two miles an hour - and survival jumped to seventy-four percent.",
+      "Brisk walkers above one point four meters per second hit eighty-seven percent in men and ninety-one in women.",
+      "Best of all, every tiny speedup of point one meter per second trimmed death risk twelve percent.",
+      "Time ten meters at normal pace and drop your seconds. Save this and follow for more Body Tests."
+    ],
+    "beat_gaps": [
+      0.22,
+      0.24,
+      0.26,
+      0.28,
+      0.28,
+      0.24
+    ]
+  },
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "BODY TEST #10",
+    "hero_stat": "19% -> 87%",
+    "hero_sub": "10-yr survival at age 75 across 34,485 adults (JAMA)",
+    "headline": "HOW FAST DO YOU WALK?",
+    "accent": "cyan"
+  },
+  "youtube": {
+    "title": "How Fast Do You Walk Over 10 Meters? #shorts",
+    "description": "In 34,485 older adults across 9 cohorts (Studenski et al., JAMA 2011):\n- 10-yr survival at age 75 ranged from 19% (0.4 m/s) to 87% (1.4 m/s) in men, and 35% to 91% in women\n- Target healthy baseline: 1.0 m/s+ (10 meters in <= 10 seconds)\n- Every +0.1 m/s faster usual pace = -12% lower mortality (HR 0.88)\n\nHow many seconds does it take you to walk 10 meters at your normal pace? Drop it below!\n\nSource: Studenski S et al., JAMA 2011.\n\nBODY TEST #11 drops tomorrow — subscribe to @movingdata-k6q.",
+    "pinned_comment": "Time 10 meters at normal walking speed (<=10 sec = >=1.0 m/s). What did you get?",
+    "hashtags": [
+      "#bodytest",
+      "#walkingspeed",
+      "#longevity",
+      "#healthdata",
+      "#shorts"
+    ],
+    "tags": [
+      "walking speed longevity",
+      "gait speed vital sign",
+      "jama walking speed",
+      "movingdata",
+      "shorts"
+    ],
+    "category_id": "27"
+  },
+  "instagram": {
+    "caption": "Walking speed is called the 6th vital sign (JAMA, n=34,485).\n\n• 0.4 m/s: 19% 10-yr survival (age 75 men)\n• 0.8 m/s: 56%\n• 1.0 m/s: 74%\n• 1.4 m/s: 87% (91% women)\n• Every +0.1 m/s = -12% mortality risk\n\nTime 10 meters and drop your seconds — save this test.\n\nFollow @movingdata_k6q for the next Body Test.",
+    "hashtags": [
+      "#MovingData",
+      "#BodyTest",
+      "#Longevity",
+      "#HealthStats",
+      "#WalkingSpeed"
+    ]
+  },
+  "facebook": {
+    "title": "Walking Speed vs 10-Year Survival (n=34,485)",
+    "caption": "Across 9 cohorts (34,485 adults), every +0.1 m/s faster usual pace meant 12% lower mortality. Time 10 meters at your natural stride and share your seconds!",
+    "hashtags": [
+      "#MovingData",
+      "#Longevity",
+      "#HealthTest"
+    ]
+  }
+}

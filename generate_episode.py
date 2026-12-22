@@ -332,6 +332,38 @@ def _call_gemini_json(prompt: str, api_key: str) -> dict[str, Any] | None:
         return None
 
 
+def _ensure_follow_triggers(
+    arena: dict[str, Any],
+    yt: dict[str, Any],
+    ig: dict[str, Any],
+    series_prefix: str,
+    series_num: int,
+) -> None:
+    """Guarantee every episode includes a series follow/subscribe trigger in VO, IG caption, and YT desc."""
+    next_label = f"{series_prefix} #{series_num + 1}"
+    spoken_next = (
+        f"Body Test {series_num + 1}"
+        if series_prefix.upper() == "BODY TEST"
+        else f"part {series_num + 1}"
+    )
+
+    beats = arena.get("narration_beats")
+    if isinstance(beats, list) and beats:
+        last = str(beats[-1]).strip()
+        if not re.search(r"\b(follow|subscrib)\w*\b", last, re.IGNORECASE):
+            if not last.endswith((".", "!", "?")):
+                last += "."
+            beats[-1] = sanitize_canvas_text(f"{last} Follow for {spoken_next} tomorrow.")
+
+    ig_cap = str(ig.get("caption") or "").strip()
+    if "@movingdata_k6q" not in ig_cap.lower():
+        ig["caption"] = f"{ig_cap}\n\n{next_label} drops tomorrow — follow @movingdata_k6q so you don't miss yours."
+
+    yt_desc = str(yt.get("description") or "").strip()
+    if "@movingdata-k6q" not in yt_desc.lower():
+        yt["description"] = f"{yt_desc}\n\n{next_label} drops tomorrow — subscribe to @movingdata-k6q."
+
+
 def _polish_topic_with_gemini(topic: dict[str, Any], series_label: str, api_key: str) -> dict[str, Any] | None:
     """Optionally polish narration_beats + titles via Gemini while locking verified facts."""
     default_arena = topic["default_arena"]
@@ -344,11 +376,11 @@ def _polish_topic_with_gemini(topic: dict[str, Any], series_label: str, api_key:
         f"Twist: {default_arena.get('twist_card_title') or (default_arena.get('twist_dome') or {}).get('reveal_label')}\n"
         f"Default YT Title: {topic['default_packaging']['youtube']['title']}\n\n"
         f"Return JSON with EXACT keys:\n"
-        f'- "narration_beats": array of {beats_count} short spoken sentences totaling 80-115 words. '
-        f"Sentence 1 hooks instantly in 2nd-person ('you'); sentences 2-{beats_count-2} narrate each bar/ring; "
-        f"sentence {beats_count-1} delivers the sharpest twist; sentence {beats_count} tells viewers to comment 1 exact number + save/send.\n"
+        f'- "narration_beats": array of {beats_count} short spoken sentences totaling 80-105 words. '
+        f"Sentence 1 MUST be <= 10 words with an instant 2nd-person ('you') paradox hook; sentences 2-{beats_count-2} narrate each bar/ring; "
+        f"sentence {beats_count-1} delivers the sharpest twist; sentence {beats_count} tells viewers to comment 1 exact number + save/send + follow for tomorrow's next episode.\n"
         f'- "youtube_title": <=55 chars, second-person ("You" or "Your") + digit number + ends with " #shorts".\n'
-        f'- "instagram_caption": concise 2-3 short lines with exact numbers and 1-number comment/save CTA.\n'
+        f'- "instagram_caption": concise 2-3 short lines with exact numbers, 1-number comment/save CTA, and a final line mentioning @movingdata_k6q.\n'
     )
     res = _call_gemini_json(prompt, api_key)
     if not isinstance(res, dict):
@@ -357,8 +389,10 @@ def _polish_topic_with_gemini(topic: dict[str, Any], series_label: str, api_key:
     if not isinstance(beats, list) or len(beats) != beats_count:
         return None
     cleaned_beats = [sanitize_canvas_text(str(b)) for b in beats]
+    if len(cleaned_beats[0].split()) > 10:
+        return None
     words = sum(len(b.split()) for b in cleaned_beats)
-    if not (68 <= words <= 130):
+    if not (68 <= words <= 120):
         return None
     yt_title = sanitize_yt_title(str(res.get("youtube_title") or ""))
     if not re.search(r"\b(you|your)\b", yt_title, re.IGNORECASE) or not re.search(r"\d", yt_title):
@@ -401,6 +435,7 @@ def _build_spec_from_bank_topic(
 
     yt["title"] = sanitize_yt_title(yt["title"])
     ig["hashtags"] = _normalize_hashtags(ig.get("hashtags"), limit=5)
+    _ensure_follow_triggers(arena, yt, ig, series_prefix, series_num)
 
     spec = {
         "slug": slug,
@@ -541,6 +576,8 @@ def _generate_from_owid_fallback(
                 "beat_gaps": [0.22, 0.24, 0.26, 0.28, 0.28, 0.24],
             }
         )
+        if isinstance(yt, dict) and isinstance(ig, dict):
+            _ensure_follow_triggers(arena, yt, ig, series_prefix, series_num)
 
         spec = {
             "slug": slug,
@@ -600,6 +637,8 @@ def generate_next_episode(
 
     spec: dict[str, Any] | None = None
     for topic in load_topic_bank():
+        if topic.get("retired"):
+            continue
         if topic.get("track") != track:
             continue
         if topic.get("id") in used_ids:

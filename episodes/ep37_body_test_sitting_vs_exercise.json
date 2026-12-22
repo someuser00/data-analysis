@@ -1,0 +1,175 @@
+{
+  "slug": "ep37_body_test_sitting_vs_exercise",
+  "track": "youtube",
+  "series": "BODY TEST #8",
+  "renderer": "arena_v2",
+  "topic_bank_id": "bt_08_sitting_vs_exercise",
+  "voice": "en-US-AndrewNeural",
+  "voice_rate": "+0%",
+  "source_footer": "Source: Ekelund et al., Lancet 2016 (n=1,005,791 adults, harmonized meta-analysis)",
+  "caveat": "16 cohorts over 2-18 yrs; 60-75 min/day brisk walking (~35.5 MET-h/wk) erased risk of 8h/day work sitting (not 5h+ TV).",
+  "arena": {
+    "mode": "shafts",
+    "series_badge": "BODY TEST #8",
+    "headline": "8H SITTING VS 60M EXERCISE",
+    "unit_label": "MORTALITY RISK (HR)",
+    "max_value": 2.2,
+    "show_silhouette": false,
+    "twist_col": 3,
+    "twist_beat": 5,
+    "twist_exp_label": "8H DESK DOOMED?",
+    "twist_exp_value": 1.6,
+    "twist_card_title": "60-75 MIN ERASED 8H DESK PENALTY",
+    "shafts": [
+      {
+        "code": "ACT<4",
+        "label": "FIT + <4H SIT",
+        "sub": "60m exercise/day",
+        "value": 1.0,
+        "display": "1.00x",
+        "palette": "mint",
+        "reveal_beat": 1
+      },
+      {
+        "code": "ACT8+",
+        "label": "FIT + 8H DESK",
+        "sub": "60-75m brisk daily",
+        "value": 1.04,
+        "display": "1.04x",
+        "palette": "cyan",
+        "reveal_beat": 2
+      },
+      {
+        "code": "SED<4",
+        "label": "UNFIT + <4H SIT",
+        "sub": "<5 min/day active",
+        "value": 1.27,
+        "display": "+27%",
+        "palette": "gold",
+        "reveal_beat": 3
+      },
+      {
+        "code": "TV5+",
+        "label": "5H+ TV NIGHT",
+        "sub": "Inactive + TV",
+        "value": 1.93,
+        "display": "+93%",
+        "palette": "crim",
+        "reveal_beat": 4
+      },
+      {
+        "code": "SED8+",
+        "label": "UNFIT + 8H DESK",
+        "sub": "No daily cardio",
+        "value": 1.59,
+        "display": "+59%",
+        "palette": "amber",
+        "reveal_beat": 4
+      }
+    ],
+    "thresholds": [
+      {
+        "value": 1.05,
+        "label": "60-75 MIN/DAY RESETS DESK RISK",
+        "color": "#34D399"
+      }
+    ],
+    "you_marker": {
+      "label": "AIM 60 MIN",
+      "col": 1,
+      "value": 1.04,
+      "beat": 2
+    },
+    "finale_ladder": [
+      {
+        "label": "FIT (60-75M) + 8H DESK",
+        "value": "1.04x",
+        "tag": "ERASED RISK",
+        "highlight": true
+      },
+      {
+        "label": "INACTIVE + <4H SITTING",
+        "value": "+27%",
+        "tag": "STILL RISKY",
+        "highlight": false
+      },
+      {
+        "label": "INACTIVE + 8H+ SITTING",
+        "value": "+59%",
+        "tag": "DESK PENALTY",
+        "highlight": false
+      },
+      {
+        "label": "INACTIVE + 5H+ DAILY TV",
+        "value": "+93%",
+        "tag": "WORST TIER",
+        "highlight": true
+      }
+    ],
+    "cta_banner": "HOW MANY MIN ACTIVE TODAY? COMMENT MIN",
+    "narration_beats": [
+      "Eight hours at a desk does not doom you.",
+      "The Lancet tracked over one million working adults across sixteen major global cohorts.",
+      "Desk workers sitting eight hours with zero exercise saw mortality risk jump fifty-nine percent.",
+      "Even sitting under four hours still carried a twenty-seven percent penalty if you stayed inactive.",
+      "Add five hours of nightly TV after an inactive day and risk exploded ninety-three percent.",
+      "Here is the twist: one hour of brisk daily walking virtually erased eight hours of desk sitting.",
+      "How many active minutes did you log today? Drop your number and follow for Body Test 9 tomorrow."
+    ],
+    "beat_gaps": [
+      0.22,
+      0.24,
+      0.26,
+      0.28,
+      0.28,
+      0.24
+    ]
+  },
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "BODY TEST #8",
+    "hero_stat": "60 MIN",
+    "hero_sub": "1,005,791 adults: sitting vs brisk exercise (Lancet)",
+    "headline": "CAN 60M UNDO 8H SITTING?",
+    "accent": "cyan"
+  },
+  "youtube": {
+    "title": "Can 60 Minutes Undo Your 8 Hours of Sitting? #shorts",
+    "description": "In 1,005,791 adults pooled in The Lancet (Ekelund et al., 2016):\n- 8h+ sitting + inactive (<5 min/day): +59% mortality risk (1.59x)\n- 8h+ sitting + 60-75 min/day brisk walking: ~1.04x (penalty eliminated!)\n- Note: 5+ hours/day of TV viewing still carried elevated risk even among active adults (+93% when inactive)\n\nHow many minutes of brisk walking or exercise did you get today? Drop your number!\n\nSource: Ekelund U et al., Lancet 2016.\n\nBODY TEST #9 drops tomorrow — subscribe to @movingdata-k6q.",
+    "pinned_comment": "How many hours did you sit today vs how many minutes did you exercise? Drop both numbers!",
+    "hashtags": [
+      "#bodytest",
+      "#sitting",
+      "#deskjob",
+      "#longevity",
+      "#shorts"
+    ],
+    "tags": [
+      "sitting 8 hours mortality",
+      "60 minutes undo sitting",
+      "lancet sitting study",
+      "movingdata",
+      "shorts"
+    ],
+    "category_id": "27"
+  },
+  "instagram": {
+    "caption": "Can 60 minutes of walking erase 8 hours at a desk? (Lancet, n=1,005,791)\n\n• Fit + <4h sitting: 1.00x baseline\n• Fit (60-75m brisk walk) + 8h desk: 1.04x (risk erased!)\n• Inactive + 8h desk: +59% death risk\n• Inactive + 5h+ TV: +93%\n\nDrop today's active minutes and send this to a coworker.\n\nBODY TEST #9 drops tomorrow — follow @movingdata_k6q so you don't miss your score.",
+    "hashtags": [
+      "#MovingData",
+      "#DeskJob",
+      "#BodyTest",
+      "#Longevity",
+      "#HealthData"
+    ]
+  },
+  "facebook": {
+    "title": "Can 60 Minutes Undo 8 Hours of Sitting? (n=1,005,791)",
+    "caption": "A Lancet meta-analysis of 1,005,791 adults found 60-75 minutes of daily moderate activity neutralized the +59% mortality jump from 8+ hours of work sitting. How active are your workdays?",
+    "hashtags": [
+      "#MovingData",
+      "#HealthStats",
+      "#Longevity"
+    ]
+  }
+}

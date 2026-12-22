@@ -1,11 +1,11 @@
 name: Daily MovingData Parallel R&D (YT + IG + Alternating FB)
 
 on:
-  # Paused while uploads are guided manually — uncomment to resume automatic daily publishing
-  # schedule:
-  #   # 13:17 UTC = 6:47 PM IST primary; 14:47 UTC = 8:17 PM IST backup (18h spacing guard skips if primary already ran)
-  #   - cron: "17 13 * * *"
-  #   - cron: "47 14 * * *"
+  schedule:
+    # Shifted earlier (09:17 UTC primary, 11:47 UTC backup) to offset GitHub Actions 2-4h free-tier queue lag
+    # so live uploads land near 12:00-14:30 UTC (5:30-8:00 PM IST prime slot). 18h spacing guard skips backup if primary ran.
+    - cron: "17 9 * * *"
+    - cron: "47 11 * * *"
   workflow_dispatch:
     inputs:
       privacy:

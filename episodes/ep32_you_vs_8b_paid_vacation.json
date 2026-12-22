@@ -1,0 +1,175 @@
+{
+  "slug": "ep32_you_vs_8b_paid_vacation",
+  "track": "instagram",
+  "series": "YOU vs 8 BILLION #7",
+  "renderer": "arena_v2",
+  "topic_bank_id": "ig_09_paid_vacation_days",
+  "voice": "en-US-AndrewNeural",
+  "voice_rate": "+0%",
+  "source_footer": "Source: OECD / Center for Economic & Policy Research (Statutory Leave + Holidays)",
+  "caveat": "Minimum legally mandated annual paid vacation + paid public holidays for full-time workers.",
+  "arena": {
+    "mode": "shafts",
+    "series_badge": "YOU vs 8 BILLION #7",
+    "headline": "GUARANTEED PAID DAYS OFF / YR",
+    "unit_label": "MANDATED PAID DAYS OFF",
+    "max_value": 44,
+    "show_silhouette": false,
+    "twist_col": 0,
+    "twist_beat": 5,
+    "twist_exp_label": "RICH NATIONS?",
+    "twist_exp_value": 20.0,
+    "twist_card_title": "ONLY WEALTHY OECD NATION AT ZERO",
+    "shafts": [
+      {
+        "code": "USA",
+        "label": "UNITED STATES",
+        "sub": "Federal law guarantee",
+        "value": 0,
+        "display": "0 DAYS",
+        "palette": "crim",
+        "reveal_beat": 1
+      },
+      {
+        "code": "JPN",
+        "label": "JAPAN",
+        "sub": "10 leave + 16 hol.",
+        "value": 26,
+        "display": "26 DAYS",
+        "palette": "amber",
+        "reveal_beat": 2
+      },
+      {
+        "code": "GBR",
+        "label": "UNITED KINGDOM",
+        "sub": "Statutory floor",
+        "value": 28,
+        "display": "28 DAYS",
+        "palette": "gold",
+        "reveal_beat": 3
+      },
+      {
+        "code": "FRA",
+        "label": "FRANCE",
+        "sub": "25 leave + 11 hol.",
+        "value": 36,
+        "display": "36 DAYS",
+        "palette": "cyan",
+        "reveal_beat": 4
+      },
+      {
+        "code": "AUT",
+        "label": "AUSTRIA",
+        "sub": "25 leave + 13 hol.",
+        "value": 38,
+        "display": "38 DAYS",
+        "palette": "mint",
+        "reveal_beat": 4
+      }
+    ],
+    "thresholds": [
+      {
+        "value": 25.0,
+        "label": "TYPICAL OECD STATUTORY 25-30D",
+        "color": "#38BDF8"
+      }
+    ],
+    "you_marker": {
+      "label": "YOUR JOB?",
+      "col": 2,
+      "value": 28,
+      "beat": 2
+    },
+    "finale_ladder": [
+      {
+        "label": "AUSTRIA (LEAVE + HOLIDAYS)",
+        "value": "38 DAYS",
+        "tag": "NEAR 8 WKS",
+        "highlight": false
+      },
+      {
+        "label": "FRANCE STATUTORY FLOOR",
+        "value": "36 DAYS",
+        "tag": "7+ WEEKS",
+        "highlight": false
+      },
+      {
+        "label": "UK / JAPAN STATUTORY",
+        "value": "26 - 28D",
+        "tag": "5+ WEEKS",
+        "highlight": true
+      },
+      {
+        "label": "US FEDERAL MANDATE",
+        "value": "0 DAYS",
+        "tag": "ONLY OECD=0",
+        "highlight": true
+      }
+    ],
+    "cta_banner": "HOW MANY PAID DAYS OFF? COMMENT YOURS",
+    "narration_beats": [
+      "Austria guarantees thirty-eight paid days off. America guarantees zero.",
+      "OECD labor law sets a national floor combining paid annual vacation and public holidays.",
+      "Japan guarantees twenty-six paid days off once you add starting leave and sixteen national holidays.",
+      "The United Kingdom locks in twenty-eight paid days every single year for full-time workers.",
+      "France climbs to thirty-six days by law, while Austria tops the board at thirty-eight paid days.",
+      "Yet look back at column one: America remains the only wealthy OECD nation at zero guaranteed days.",
+      "How many paid days off does your job give you? Drop your number and country, and follow for part 8."
+    ],
+    "beat_gaps": [
+      0.22,
+      0.24,
+      0.26,
+      0.28,
+      0.28,
+      0.24
+    ]
+  },
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "YOU vs 8 BILLION #7",
+    "hero_stat": "0 vs 38D",
+    "hero_sub": "Legally mandated paid vacation + holidays (OECD)",
+    "headline": "PAID DAYS OFF BY COUNTRY",
+    "accent": "coral"
+  },
+  "youtube": {
+    "title": "Do You Get 0 or 38 Paid Days Off? #shorts",
+    "description": "Minimum legally mandated annual paid vacation + paid public holidays (OECD / CEPR):\n- Austria: 38 days\n- France: 36 days (25 + 11)\n- UK: 28 days\n- Germany: ~29-30 days (20 + regional holidays)\n- Japan: ~26 days (10 + 16)\n- USA federal mandate: 0 paid vacation days + 0 paid holidays (only OECD nation at zero)\n\nHow many total paid days off (PTO + holidays) do you get each year? Comment below!\n\nSources: OECD; CEPR.\n\nYOU vs 8 BILLION #8 drops tomorrow — subscribe to @movingdata-k6q.",
+    "pinned_comment": "How many paid days off (vacation + holidays) do you get per year, and where do you live?",
+    "hashtags": [
+      "#youvs8billion",
+      "#worklife",
+      "#vacation",
+      "#movingdata",
+      "#shorts"
+    ],
+    "tags": [
+      "paid vacation days by country",
+      "us 0 paid leave oecd",
+      "austria 38 days off",
+      "movingdata",
+      "shorts"
+    ],
+    "category_id": "27"
+  },
+  "instagram": {
+    "caption": "Minimum paid days off guaranteed by law (OECD):\n\n• USA: 0 days (only wealthy nation at zero)\n• Japan: 26 days\n• UK: 28 days\n• France: 36 days\n• Austria: 38 days\n\nHow many paid days off do YOU get? Drop your number + country and send this to a coworker.\n\nYOU vs 8 BILLION #8 drops tomorrow — follow @movingdata_k6q so you don't miss yours.",
+    "hashtags": [
+      "#MovingData",
+      "#YouVs8Billion",
+      "#WorkLifeBalance",
+      "#GlobalData",
+      "#DataViz"
+    ]
+  },
+  "facebook": {
+    "title": "38 Paid Days Off in Austria vs 0 Guaranteed in the US",
+    "caption": "America is the only wealthy OECD nation that guarantees 0 paid vacation days and 0 paid holidays by law — while France mandates 36 and Austria 38. How many days do you get?",
+    "hashtags": [
+      "#MovingData",
+      "#WorkLife",
+      "#YouVs8Billion"
+    ]
+  }
+}

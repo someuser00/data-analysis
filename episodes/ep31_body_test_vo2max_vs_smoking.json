@@ -1,0 +1,175 @@
+{
+  "slug": "ep31_body_test_vo2max_vs_smoking",
+  "track": "youtube",
+  "series": "BODY TEST #5",
+  "renderer": "arena_v2",
+  "topic_bank_id": "bt_05_vo2max_vs_smoking",
+  "voice": "en-US-AndrewNeural",
+  "voice_rate": "+0%",
+  "source_footer": "Source: Mandsager et al., JAMA Netw Open 2018 (n=122,007 Cleveland Clinic)",
+  "caveat": "All-cause mortality adjusted hazard ratios across 122,007 patients completing treadmill stress testing.",
+  "arena": {
+    "mode": "shafts",
+    "series_badge": "BODY TEST #5",
+    "headline": "UNFIT VS SMOKING MORTALITY",
+    "unit_label": "MORTALITY HAZARD (HR)",
+    "max_value": 5.8,
+    "show_silhouette": false,
+    "twist_col": 3,
+    "twist_beat": 5,
+    "twist_exp_label": "SMOKING WORST?",
+    "twist_exp_value": 5.0,
+    "twist_card_title": "LOW FITNESS = 3.5x WORSE THAN SMOKING",
+    "shafts": [
+      {
+        "code": "CAD",
+        "label": "HEART DISEASE",
+        "sub": "Diagnosed CAD",
+        "value": 1.29,
+        "display": "1.29x",
+        "palette": "cyan",
+        "reveal_beat": 1
+      },
+      {
+        "code": "DIAB",
+        "label": "DIABETES",
+        "sub": "Clinical risk",
+        "value": 1.4,
+        "display": "1.40x",
+        "palette": "gold",
+        "reveal_beat": 2
+      },
+      {
+        "code": "SMOKE",
+        "label": "SMOKING",
+        "sub": "Adjusted HR",
+        "value": 1.41,
+        "display": "1.41x",
+        "palette": "amber",
+        "reveal_beat": 3
+      },
+      {
+        "code": "SUB",
+        "label": "BELOW AVG",
+        "sub": "Vs above-average",
+        "value": 1.41,
+        "display": "1.41x",
+        "palette": "mint",
+        "reveal_beat": 4
+      },
+      {
+        "code": "LOW",
+        "label": "UNFIT VS ELITE",
+        "sub": "Bottom 25% vs top 2%",
+        "value": 5.04,
+        "display": "5.04x",
+        "palette": "crim",
+        "reveal_beat": 4
+      }
+    ],
+    "thresholds": [
+      {
+        "value": 1.41,
+        "label": "SMOKING LINE = 1.41x",
+        "color": "#FACC15"
+      }
+    ],
+    "you_marker": {
+      "label": "YOUR FITNESS?",
+      "col": 3,
+      "value": 1.41,
+      "beat": 2
+    },
+    "finale_ladder": [
+      {
+        "label": "DIABETES / SMOKING HR",
+        "value": "1.41x",
+        "tag": "SAME AS",
+        "highlight": false
+      },
+      {
+        "label": "BELOW AVG FITNESS",
+        "value": "1.41x",
+        "tag": "TIES SMOKING",
+        "highlight": true
+      },
+      {
+        "label": "LOW VS ELITE VO2MAX",
+        "value": "5.04x",
+        "tag": "80% HIGHER",
+        "highlight": true
+      },
+      {
+        "label": "ELITE UPPER LIMIT",
+        "value": "NO CAP",
+        "tag": "TOP 2.3%",
+        "highlight": false
+      }
+    ],
+    "cta_banner": "KNOW YOUR VO2MAX? COMMENT YOUR NUMBER",
+    "narration_beats": [
+      "Being unfit may beat smoking at shortening life.",
+      "Cleveland Clinic tested over a hundred thousand adults on treadmills and tracked survival for years.",
+      "Diagnosed heart disease added twenty-nine percent death risk. Diabetes added forty percent.",
+      "Smoking landed at one point four times the risk, right on that yellow line.",
+      "Now look at the red shaft. Bottom cardio fitness exploded to five times the risk of elite fit adults.",
+      "Even sitting just below average fitness matched smoking point for point.",
+      "Check your smartwatch cardio score and drop it below. Save this and follow for Body Test 6 tomorrow."
+    ],
+    "beat_gaps": [
+      0.22,
+      0.24,
+      0.26,
+      0.28,
+      0.28,
+      0.24
+    ]
+  },
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "BODY TEST #5",
+    "hero_stat": "5.04x",
+    "hero_sub": "Cleveland Clinic treadmill study (n=122,007)",
+    "headline": "WORSE THAN SMOKING?",
+    "accent": "coral"
+  },
+  "youtube": {
+    "title": "Is Your Fitness 3x Deadlier Than Smoking? #shorts",
+    "description": "In 122,007 patients tested on treadmills at Cleveland Clinic (JAMA Network Open, 2018):\n- Coronary artery disease hazard: 1.29x\n- Diabetes hazard: 1.40x\n- Smoking hazard: 1.41x\n- Below-average vs above-average cardio: 1.41x (ties smoking)\n- Lowest fitness quartile vs Elite top 2.3%: 5.04x\n\nNo upper limit of benefit was found — higher VO2max kept cutting mortality.\n\nWhat is your watch or Garmin VO2max score? Comment below!\n\nSource: Mandsager K et al., JAMA Netw Open 2018.\n\nBODY TEST #6 drops tomorrow — subscribe to @movingdata-k6q.",
+    "pinned_comment": "Do you know your watch VO2max score (e.g. 38, 45, 55)? Drop your number below!",
+    "hashtags": [
+      "#bodytest",
+      "#vo2max",
+      "#cardio",
+      "#longevity",
+      "#shorts"
+    ],
+    "tags": [
+      "vo2max mortality",
+      "unfit worse than smoking",
+      "cleveland clinic study",
+      "movingdata",
+      "shorts"
+    ],
+    "category_id": "27"
+  },
+  "instagram": {
+    "caption": "Being unfit can carry more risk than smoking (JAMA, n=122,007).\n\n• Heart disease: 1.29x\n• Diabetes: 1.40x\n• Smoking: 1.41x\n• Low cardio fitness vs elite: 5.04x mortality risk\n\nDrop your smartwatch VO2max below and save this benchmark.\n\nBODY TEST #6 drops tomorrow — follow @movingdata_k6q so you don't miss your score.",
+    "hashtags": [
+      "#MovingData",
+      "#VO2Max",
+      "#Longevity",
+      "#HealthData",
+      "#Cardio"
+    ]
+  },
+  "facebook": {
+    "title": "Cardio Fitness vs Smoking Mortality Risk (n=122,007)",
+    "caption": "Cleveland Clinic data on 122,007 people found low cardiorespiratory fitness carried 5.04x mortality vs elite fitness — and even below-average fitness tied smoking (1.41x). What is your VO2max?",
+    "hashtags": [
+      "#MovingData",
+      "#VO2Max",
+      "#Longevity"
+    ]
+  }
+}

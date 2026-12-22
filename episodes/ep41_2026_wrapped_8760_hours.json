@@ -1,0 +1,68 @@
+{
+  "slug": "ep41_2026_wrapped_8760_hours",
+  "track": "youtube",
+  "target_platforms": [
+    "youtube",
+    "instagram"
+  ],
+  "sync_launch": true,
+  "publish_not_before_utc": "2026-12-27T00:00:00+00:00",
+  "series": "2026 WRAPPED",
+  "custom_script": "experiments/wrapped_2026_8760_hours.py",
+  "custom_output": "output/exp_wrapped_2026_8760_hours_v1.mp4",
+  "source_footer": "Sources: BLS ATUS 2025 (Table 1) & GWI Q2 2026",
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "2026 WRAPPED · 8,760 HOURS",
+    "hero_stat": "49d vs 8.8d",
+    "hero_segments": [
+      ["49d", [255, 59, 92]],
+      [" vs ", [148, 163, 184]],
+      ["8.8d", [56, 239, 240]]
+    ],
+    "hero_sub": "TV & SCREENS vs REAL TIME WITH FRIENDS",
+    "headline": "Where Did Your 8,760 Hours Go?",
+    "accent": [56, 239, 240]
+  },
+  "youtube": {
+    "title": "Where Did Your 8,760 Hours Go in 2026? #shorts",
+    "description": "Every single year gives you 8,760 hours. Here is where the average person's 2026 actually went — built from official BLS American Time Use Survey 2025 (Table 1, released June 2026) and GWI Q2 2026:\n\n• Sleeping: 3,296 hrs (137.3 full days — 37.6% of the year)\n• Working & work-related: 1,212 hrs (50.5 full days, pop avg)\n• Chores, meals & daily care: 2,368 hrs (98.7 full days)\n• Watching TV (primary): 953 hrs (39.7 full days) + Games/Leisure PC: 226 hrs = 49.1 full days of primary screen leisure\n• Total online media (incl. phone multitasking, GWI Q2 2026): 6h 18m/day = 96 full days\n• Socializing with friends & family: just 212 hrs (8.8 full days — down from 41 min to 35 min/day since 2015)\n• Sports & exercise: just 124 hrs (5.2 full days)\n\nDrop your daily screen time below and save this before January 1st!\n\nSubscribe to @movingdata-k6q for our first 2027 test.",
+    "pinned_comment": "Be honest — what is your daily phone screen time right now? Drop your hours below and pick one number you want to flip in 2027!",
+    "hashtags": [
+      "#2026Wrapped",
+      "#TimeManagement",
+      "#ScreenTime",
+      "#DataVisualization",
+      "#Shorts"
+    ],
+    "tags": [
+      "2026 wrapped",
+      "8760 hours in a year",
+      "how we spend our time",
+      "screen time statistics 2026",
+      "american time use survey",
+      "movingdata",
+      "shorts"
+    ],
+    "category_id": "27"
+  },
+  "instagram": {
+    "caption": "You started 2026 with 8,760 hours. Here is where they actually went (BLS ATUS 2025 Table 1 + GWI 2026):\n\n• Sleep: 137.3 full days (3,296 hrs)\n• Work, chores & meals: 149.2 days\n• TV + leisure PC alone: 49.1 full days (or 96 full days incl. phone multitasking)\n• Friends & socializing: just 8.8 days (212 hrs)\n• Sports & exercise: just 5.2 days (124 hrs)\n\nTV alone ate 4.5x more of 2026 than friends — and 7.7x more than exercise.\n\nDrop your daily screen hours below and save this before Jan 1. Follow @movingdata_k6q for our first 2027 test.",
+    "hashtags": [
+      "#2026Wrapped",
+      "#MovingData",
+      "#ScreenTime",
+      "#DataVisualization",
+      "#NewYear2027"
+    ]
+  },
+  "facebook": {
+    "title": "Your 2026 Wrapped: Where Did All 8,760 Hours Go?",
+    "caption": "Every cell is 1 hour of 2026 (BLS ATUS 2025 + GWI Q2 2026): 49 to 96 full days went to screens, while real time with friends got just 8.8 days and exercise 5.2 days. Drop your daily screen time below!",
+    "hashtags": [
+      "#2026Wrapped",
+      "#MovingData",
+      "#DataVisualization"
+    ]
+  }
+}

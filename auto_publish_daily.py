@@ -506,6 +506,30 @@ def _pick_promotion_queue_candidate(
     return None
 
 
+def _is_spec_eligible_now(spec: dict[str, Any], now_utc: dt.datetime | None = None) -> bool:
+    raw = spec.get("publish_not_before_utc")
+    if not raw:
+        return True
+    parsed = _parse_iso_utc(str(raw))
+    if parsed is None:
+        return True
+    now = now_utc or dt.datetime.now(dt.timezone.utc)
+    return now >= parsed
+
+
+def _is_due_sync_launch(cand: dict[str, Any], platform: str, now_utc: dt.datetime | None = None) -> bool:
+    spec = cand["spec"]
+    if not spec.get("sync_launch"):
+        return False
+    if not _is_spec_eligible_now(spec, now_utc=now_utc):
+        return False
+    dp = _declared_platforms(spec) or []
+    if platform not in dp:
+        return False
+    entry = cand["entry"]
+    return not (entry and entry.get(platform, False))
+
+
 def select_parallel_plan(
     published: dict[str, Any],
     ig_enabled: bool,
@@ -516,15 +540,19 @@ def select_parallel_plan(
     fb_source_arg: str = "auto",
     dry_run: bool = False,
     force_spacing: bool = False,
+    now_utc: dt.datetime | None = None,
 ) -> dict[str, Any]:
     """
     Pick today's parallel R&D assignments:
-      - `youtube`: YouTube-track episode (promotion_queue -> episodes/ -> topic_bank/OWID)
-      - `instagram`: distinct Instagram/Meta-track episode (promotion_queue -> episodes/ -> topic_bank/OWID)
+      - `youtube`: YouTube-track episode (due sync_launch -> promotion_queue -> episodes/ -> topic_bank/OWID)
+      - `instagram`: distinct Instagram/Meta-track episode (or matching due sync_launch special!)
       - `facebook`: alternates daily between `youtube` and `instagram` tracks
-    Enforces MIN_PLATFORM_SPACING_HOURS (18h) cooldown per platform on live runs.
+    Enforces MIN_PLATFORM_SPACING_HOURS (18h) cooldown per platform on live runs
+    and optional `publish_not_before_utc` date gating on timed specials.
     """
-    candidates = _scan_candidates(published, ig_enabled, fb_enabled)
+    now = now_utc or dt.datetime.now(dt.timezone.utc)
+    all_candidates = _scan_candidates(published, ig_enabled, fb_enabled)
+    candidates = [c for c in all_candidates if _is_spec_eligible_now(c["spec"], now_utc=now)]
     gen_out_dir = (OUTPUT_DIR / "dry_run_specs") if dry_run else EPISODES_DIR
 
     explicit_ig: dict[str, Any] | None = None
@@ -532,7 +560,7 @@ def select_parallel_plan(
         explicit_ig = _build_candidate(_resolve_spec_path(ig_spec_arg), published, ig_enabled, fb_enabled)
 
     # 1. YouTube slot
-    yt_blocked, yt_hrs = _is_platform_on_cooldown(published, "youtube", force_spacing=force_spacing)
+    yt_blocked, yt_hrs = _is_platform_on_cooldown(published, "youtube", force_spacing=force_spacing, now_utc=now)
     if yt_blocked and not dry_run and not yt_spec_arg:
         print(f"YouTube spacing guard active ({yt_hrs:.1f}h < {MIN_PLATFORM_SPACING_HOURS:.0f}h). Skipping YT today.")
         yt_choice = None
@@ -544,7 +572,13 @@ def select_parallel_plan(
             yt_choice = _build_candidate(_resolve_spec_path(yt_spec_arg), published, ig_enabled, fb_enabled)
         else:
             excl_for_yt = {explicit_ig["slug"]} if explicit_ig else set()
-            yt_choice = _pick_promotion_queue_candidate(log, published, "youtube", ig_enabled, fb_enabled, excl_for_yt)
+            # Prioritize due Day-0 sync_launch specials (e.g., 2026 Wrapped on Dec 27)
+            yt_choice = next(
+                (c for c in candidates if c["slug"] not in excl_for_yt and _is_due_sync_launch(c, "youtube", now_utc=now)),
+                None,
+            )
+            if yt_choice is None:
+                yt_choice = _pick_promotion_queue_candidate(log, published, "youtube", ig_enabled, fb_enabled, excl_for_yt)
             if yt_choice is None:
                 yt_choice = next(
                     (c for c in candidates if c["slug"] not in excl_for_yt and "youtube" in c["pending"]),
@@ -586,25 +620,33 @@ def select_parallel_plan(
 
     yt_slug = yt_choice["slug"] if yt_choice else None
 
-    # 2. Instagram / Meta slot (must be distinct from YouTube slot)
+    # 2. Instagram / Meta slot (distinct from YouTube slot UNLESS today is a Day-0 sync_launch special)
     ig_choice: dict[str, Any] | None = None
     if ig_enabled:
-        ig_blocked, ig_hrs = _is_platform_on_cooldown(published, "instagram", force_spacing=force_spacing)
+        ig_blocked, ig_hrs = _is_platform_on_cooldown(published, "instagram", force_spacing=force_spacing, now_utc=now)
         if ig_blocked and not dry_run and not ig_spec_arg:
             print(f"Instagram spacing guard active ({ig_hrs:.1f}h < {MIN_PLATFORM_SPACING_HOURS:.0f}h). Skipping IG today.")
         else:
             if ig_blocked and dry_run:
                 print(f"[dry-run cooldown notice] Instagram last published {ig_hrs:.1f}h ago (< {MIN_PLATFORM_SPACING_HOURS:.0f}h); previewing next IG pick.")
             if explicit_ig is not None:
-                if yt_slug and explicit_ig["slug"] == yt_slug:
+                if yt_slug and explicit_ig["slug"] == yt_slug and not explicit_ig["spec"].get("sync_launch"):
                     sys.exit(
                         f"--ig-spec ({explicit_ig['slug']}) cannot match --yt-spec in parallel mode. "
                         "Use --promote or --mode sync instead."
                     )
                 ig_choice = explicit_ig
             else:
+                if yt_choice is not None and _is_due_sync_launch(yt_choice, "instagram", now_utc=now):
+                    ig_choice = yt_choice
+                else:
+                    ig_choice = next(
+                        (c for c in candidates if _is_due_sync_launch(c, "instagram", now_utc=now)),
+                        None,
+                    )
                 excl_for_ig = {yt_slug} if yt_slug else set()
-                ig_choice = _pick_promotion_queue_candidate(log, published, "instagram", ig_enabled, fb_enabled, excl_for_ig)
+                if ig_choice is None:
+                    ig_choice = _pick_promotion_queue_candidate(log, published, "instagram", ig_enabled, fb_enabled, excl_for_ig)
                 if ig_choice is None:
                     ig_choice = next(
                         (c for c in candidates if c["slug"] not in excl_for_ig and "instagram" in c["pending"]),
@@ -648,7 +690,7 @@ def select_parallel_plan(
     fb_choice: dict[str, Any] | None = None
     fb_source_track: str | None = None
     if fb_enabled and fb_source_arg != "none":
-        fb_blocked, fb_hrs = _is_platform_on_cooldown(published, "facebook", force_spacing=force_spacing)
+        fb_blocked, fb_hrs = _is_platform_on_cooldown(published, "facebook", force_spacing=force_spacing, now_utc=now)
         if fb_blocked and not dry_run:
             print(f"Facebook spacing guard active ({fb_hrs:.1f}h < {MIN_PLATFORM_SPACING_HOURS:.0f}h). Skipping FB today.")
         else:

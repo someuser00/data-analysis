@@ -1,0 +1,149 @@
+{
+  "slug": "ep38_you_vs_8b_basic_utilities",
+  "track": "instagram",
+  "series": "YOU vs 8 BILLION #10",
+  "renderer": "arena_v2",
+  "topic_bank_id": "ig_11_water_and_electricity",
+  "voice": "en-US-AndrewNeural",
+  "voice_rate": "+0%",
+  "source_footer": "Source: WHO/UNICEF JMP & World Bank Tracking SDG7 (~8.2B global population)",
+  "caveat": "~685M (~8%) lack electricity, ~2.1B lack clean cooking, ~2.2B lack safely managed water, ~3.5B (~43%) lack safe sanitation.",
+  "arena": {
+    "mode": "rings",
+    "series_badge": "YOU vs 8 BILLION #10",
+    "headline": "BASIC INFRASTRUCTURE CHECK",
+    "unit_label": "HUMANS PASSING ALL 4 TESTS (%)",
+    "total_pop_label": "8.2B PEOPLE",
+    "you_label": "CHECK YOUR HOME RIGHT NOW",
+    "rings": [
+      {
+        "label": "POWER",
+        "threshold": "HAVE ELECTRICITY",
+        "survive_pct": 92.0,
+        "note": "685M still in the dark",
+        "palette": "cyan",
+        "beat": 1
+      },
+      {
+        "label": "COOKING",
+        "threshold": "CLEAN COOKING STOVE",
+        "survive_pct": 74.0,
+        "note": "2.1B still burn wood/coal",
+        "palette": "mint",
+        "beat": 2
+      },
+      {
+        "label": "SAFE WATER",
+        "threshold": "SAFELY MANAGED TAP",
+        "survive_pct": 73.0,
+        "note": "2.2B lack clean water",
+        "palette": "gold",
+        "beat": 3
+      },
+      {
+        "label": "ALL 4 SAFE",
+        "threshold": "+ SAFE SANITATION",
+        "survive_pct": 57.0,
+        "note": "3.5B fail this test",
+        "palette": "crim",
+        "beat": 4
+      }
+    ],
+    "twist_dome": {
+      "exp_label": "99% HAVE CLEAN WATER?",
+      "reveal_label": "43% OF EARTH STILL LACKS SAFE SANITATION",
+      "beat": 5
+    },
+    "finale_ladder": [
+      {
+        "label": "LACK ELECTRICITY",
+        "value": "685M",
+        "tag": "8% OF EARTH",
+        "highlight": false
+      },
+      {
+        "label": "LACK CLEAN COOKING",
+        "value": "2.1 BILLION",
+        "tag": "26%",
+        "highlight": false
+      },
+      {
+        "label": "LACK SAFE DRINKING WATER",
+        "value": "2.2 BILLION",
+        "tag": "27%",
+        "highlight": true
+      },
+      {
+        "label": "LACK SAFE SANITATION",
+        "value": "3.5 BILLION",
+        "tag": "43% OF WORLD",
+        "highlight": true
+      }
+    ],
+    "cta_banner": "HAVE ALL 4 AT HOME? COMMENT YES 4/4",
+    "narration_beats": [
+      "Flipping a light switch beats millions of humans.",
+      "Start on the outer ring with power: ninety-two percent have electricity, leaving nearly seven hundred million off-grid.",
+      "Filter for clean cooking stoves and two billion people drop away, leaving seventy-four percent.",
+      "Check safely managed drinking water at home and over two billion fail, shrinking us to seventy-three percent.",
+      "Add safe sanitation and only fifty-seven percent of humanity clears all four basic home utilities.",
+      "Over three billion humans still lack what a modern kitchen and bathroom provide silently.",
+      "Comment four of four if you passed all four. Save this reality check and follow for part 11 tomorrow."
+    ],
+    "beat_gaps": [
+      0.22,
+      0.24,
+      0.26,
+      0.28,
+      0.28,
+      0.24
+    ]
+  },
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "YOU vs 8 BILLION #10",
+    "hero_stat": "57%",
+    "hero_sub": "WHO / UNICEF JMP & World Bank basic utilities",
+    "headline": "IN THE 57% SAFE WATER CLUB?",
+    "accent": "cyan"
+  },
+  "youtube": {
+    "title": "Are You in the 57% With Safe Water? #shorts",
+    "description": "Basic infrastructure filter across 8.2B humans (WHO/UNICEF JMP & World Bank):\n- No electricity: ~685M (92% pass)\n- No clean cooking: ~2.1B (74% pass)\n- No safely managed drinking water: ~2.2B (73% pass)\n- No safely managed sanitation: ~3.5B (only 57% pass all 4)\n\nDo you have all 4 right where you live? Drop 4/4 below!\n\nSources: WHO/UNICEF JMP; World Bank SDG7.\n\nYOU vs 8 BILLION #11 drops tomorrow — subscribe to @movingdata-k6q.",
+    "pinned_comment": "Do you have power, clean stove, safe tap water, and sanitation where you grew up? Comment 4/4 or share!",
+    "hashtags": [
+      "#youvs8billion",
+      "#cleanwater",
+      "#worlddata",
+      "#movingdata",
+      "#shorts"
+    ],
+    "tags": [
+      "2.2 billion lack safe water",
+      "who unicef water sanitation",
+      "you vs 8 billion",
+      "movingdata",
+      "shorts"
+    ],
+    "category_id": "27"
+  },
+  "instagram": {
+    "caption": "Flip a switch + turn on a clean tap = rarer globally than you think (WHO/UNICEF & World Bank):\n\n• Electricity: 92% (685M off-grid)\n• Clean cooking: 74%\n• Safely managed drinking water: 73%\n• All 4 + safe sanitation: just 57% (3.5B lack it)\n\nComment 4/4 if you have all four — save this reality check.\n\nYOU vs 8 BILLION #11 drops tomorrow — follow @movingdata_k6q so you don't miss yours.",
+    "hashtags": [
+      "#MovingData",
+      "#YouVs8Billion",
+      "#Perspective",
+      "#WorldData",
+      "#DataViz"
+    ]
+  },
+  "facebook": {
+    "title": "Only 57% of Humanity Has Safe Home Utilities",
+    "caption": "2.2 billion lack safely managed drinking water and 3.5 billion lack safe sanitation worldwide. A 40-second reminder of what modern infrastructure represents.",
+    "hashtags": [
+      "#MovingData",
+      "#WorldData",
+      "#YouVs8Billion"
+    ]
+  }
+}

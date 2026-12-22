@@ -1,0 +1,175 @@
+{
+  "slug": "ep36_you_vs_8b_commute_tax",
+  "track": "instagram",
+  "series": "YOU vs 8 BILLION #9",
+  "renderer": "arena_v2",
+  "topic_bank_id": "ig_13_daily_commute_tax",
+  "voice": "en-US-AndrewNeural",
+  "voice_rate": "+0%",
+  "source_footer": "Source: OECD Time Use / Work-Life Index 2025 & US Census ACS",
+  "caveat": "Average daily round-trip commute in minutes among employed workers.",
+  "arena": {
+    "mode": "shafts",
+    "series_badge": "YOU vs 8 BILLION #9",
+    "headline": "DAILY ROUND-TRIP COMMUTE",
+    "unit_label": "MINUTES PER WORKDAY",
+    "max_value": 132,
+    "show_silhouette": false,
+    "twist_col": 3,
+    "twist_beat": 5,
+    "twist_exp_label": "JUST 1 HR/DAY?",
+    "twist_exp_value": 54.0,
+    "twist_card_title": "116 MIN/DAY = 20 FULL DAYS LOST A YEAR",
+    "shafts": [
+      {
+        "code": "FIN",
+        "label": "FINLAND",
+        "sub": "Shortest OECD",
+        "value": 42,
+        "display": "42 MIN",
+        "palette": "mint",
+        "reveal_beat": 1
+      },
+      {
+        "code": "USA",
+        "label": "UNITED STATES",
+        "sub": "~225 hrs/yr",
+        "value": 54,
+        "display": "54 MIN",
+        "palette": "cyan",
+        "reveal_beat": 2
+      },
+      {
+        "code": "MEX",
+        "label": "MEXICO",
+        "sub": "~300 hrs/yr",
+        "value": 72,
+        "display": "72 MIN",
+        "palette": "gold",
+        "reveal_beat": 3
+      },
+      {
+        "code": "JPN",
+        "label": "JAPAN",
+        "sub": "~333 hrs/yr",
+        "value": 80,
+        "display": "80 MIN",
+        "palette": "amber",
+        "reveal_beat": 4
+      },
+      {
+        "code": "KOR",
+        "label": "SOUTH KOREA",
+        "sub": "20 full days/yr!",
+        "value": 116,
+        "display": "116 MIN",
+        "palette": "crim",
+        "reveal_beat": 4
+      }
+    ],
+    "thresholds": [
+      {
+        "value": 60.0,
+        "label": "1 HOUR DAILY = 250 HOURS A YEAR",
+        "color": "#FACC15"
+      }
+    ],
+    "you_marker": {
+      "label": "US: 54 MIN",
+      "col": 1,
+      "value": 54,
+      "beat": 2
+    },
+    "finale_ladder": [
+      {
+        "label": "FINLAND / NORDICS",
+        "value": "~42 MIN",
+        "tag": "SHORTEST",
+        "highlight": false
+      },
+      {
+        "label": "UNITED STATES AVG",
+        "value": "54 MIN",
+        "tag": "225 HRS/YR",
+        "highlight": false
+      },
+      {
+        "label": "JAPAN COMMUTE AVG",
+        "value": "80 MIN",
+        "tag": "333 HRS/YR",
+        "highlight": false
+      },
+      {
+        "label": "SOUTH KOREA (#1 OECD)",
+        "value": "116 MIN",
+        "tag": "483 HRS/YR",
+        "highlight": true
+      }
+    ],
+    "cta_banner": "ROUND-TRIP COMMUTE MIN? COMMENT IT",
+    "narration_beats": [
+      "Your commute silently steals weeks of your life.",
+      "OECD time-use surveys measured how many minutes workers burn commuting round-trip every workday.",
+      "Finland keeps the daily commute short at just forty-two minutes round-trip.",
+      "Americans average fifty-four minutes a day, losing over two hundred unpaid hours every year.",
+      "Mexico crosses an hour at seventy-two minutes, and Japan climbs all the way to eighty.",
+      "Here is the shock: South Korea averages nearly two hours a day - twenty full twenty-four-hour days a year.",
+      "What is your daily round-trip commute in minutes? Drop it or zero if remote, and follow for part 10."
+    ],
+    "beat_gaps": [
+      0.22,
+      0.24,
+      0.26,
+      0.28,
+      0.28,
+      0.24
+    ]
+  },
+  "thumbnail": {
+    "brand": "MOVINGDATA",
+    "kicker": "YOU vs 8 BILLION #9",
+    "hero_stat": "116 MIN",
+    "hero_sub": "OECD daily round-trip commute minutes lost per year",
+    "headline": "BEAT A 54-MIN COMMUTE?",
+    "accent": "coral"
+  },
+  "youtube": {
+    "title": "Is Your Commute Over 54 Minutes a Day? #shorts",
+    "description": "Round-trip daily commute averages across workers (OECD Time Use & US Census):\n- Finland: ~42 min/day\n- USA: 54 min/day (~225 hrs/yr)\n- Mexico: ~72 min/day\n- Japan: ~80 min/day\n- South Korea: 116 min/day (~483 hours = 20 full 24h days/yr!)\n\nHow many total minutes is your round-trip commute right now (0 if remote)? Comment below!\n\nSources: OECD Time Use; US Census ACS.\n\nYOU vs 8 BILLION #10 drops tomorrow — subscribe to @movingdata-k6q.",
+    "pinned_comment": "How many minutes is your daily round-trip commute right now (or 0 if WFH)? Drop it below!",
+    "hashtags": [
+      "#youvs8billion",
+      "#commute",
+      "#worklife",
+      "#movingdata",
+      "#shorts"
+    ],
+    "tags": [
+      "average commute time by country",
+      "south korea 116 min commute",
+      "oecd commute",
+      "movingdata",
+      "shorts"
+    ],
+    "category_id": "27"
+  },
+  "instagram": {
+    "caption": "Your commute is an unpaid second job (OECD Time Use):\n\n• Finland: 42 min/day\n• USA: 54 min/day (~225 hrs/yr)\n• Mexico: 72 min/day\n• Japan: 80 min/day\n• South Korea: 116 min/day (20 full 24h days/yr!)\n\nDrop your daily round-trip minutes (or 0 if remote) and send this to a commuter.\n\nYOU vs 8 BILLION #10 drops tomorrow — follow @movingdata_k6q so you don't miss yours.",
+    "hashtags": [
+      "#MovingData",
+      "#YouVs8Billion",
+      "#Commute",
+      "#WorkLife",
+      "#DataViz"
+    ]
+  },
+  "facebook": {
+    "title": "The Hidden Commute Tax: 42 Min vs 116 Min Daily",
+    "caption": "South Korea's average 116-minute round-trip commute consumes 483 hours — 20 full 24-hour days — every year. How long is yours?",
+    "hashtags": [
+      "#MovingData",
+      "#WorkLife",
+      "#YouVs8Billion"
+    ]
+  }
+}
