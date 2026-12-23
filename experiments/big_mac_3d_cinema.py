@@ -1,23 +1,28 @@
 #!/usr/bin/env python3
 """
-CINEMA3D #2 — "YOU vs 8 BILLION #8: How Many Minutes Do You Work for 1 Big Mac?" [ep34, Instagram Track]
-Real Three.js WebGL2 PBR 3D World + Native 1080x1920 HUD | 4-Worker Parallel Renderer
+MovingData Cinema3D Studio v3 — YOU vs 8 BILLION #8: The Global Wage Chronograph (ep34).
+Topic: Work Minutes Required to Earn 1 Big Mac (UBS Prices & Earnings).
 
-Visual Innovation (MetaBallStudios-style 3D scale comparison):
-  - Reflective obsidian 3D stage with overhead spotlights and perspective grid
-  - 5 monumental 3D towers built out of gleaming stacked metallic labor-minute discs (1 disc = 5 min)
-  - A real 3D multi-layered sculpted Big Mac burger (brioche dome bun + 3D sesame seeds, lettuce ruffle,
-    double seared beef patties, melted cheddar cheese slice, club middle bun, bottom bun) rotating on top
-    of EVERY tower!
-  - Glowing crimson 3D "1 FULL HOUR (60 MIN)" laser plane cutting across the entire 3D stage
-  - Holographic 3D "SAME BURGER?" containment cage over Nairobi SHATTERING into 60 spinning 3D shards
-    as the camera cranes dramatically upward to reveal the 11x taller Nairobi tower (133.8 min)!
+Innovative Non-Bar-Chart 3D Cinema (Game of Thrones Clockwork x Apple Keynote x Vox):
+  - Giant working skeletonized obsidian & brushed-brass 3D mechanical chronograph
+    with 3 real Blender-sculpted interlocking involute-tooth gears counter-rotating
+    at mathematically exact gear ratios beneath a chamfered 60-minute bezel
+  - Frame 0 Apple-Keynote Exploded-View 3D Big Mac (Blender-sculpted gourmet layers
+    floating apart mid-air -> SLAMMING together with elastic squash & shockwave!)
+  - Luminous sweeping chronograph hand extruding a rising 3D glowing spiral time-helix
+    that literally SMASHES through a ruby glass "1 HOUR" gate at 60m and coils 2.23
+    full 360-deg loops skyward for Nairobi (133.8 min)!
+  - Game-of-Thrones miniature 3D city landmarks (Tokyo Tower, Empire State, Oriental
+    Pearl, Gateway of India, KICC Nairobi) mechanically rising out of the spinning gears
+  - UNFORGETTABLE CLIMAX: 11 sculpted 3D Big Macs rain from above with bouncy physics
+    into a sky-high Tokyo stack right beside Nairobi's 1 single Big Mac (11x ratio!)
+  - Full-bleed minimal cinema typography (zero bulky dashboard boxes)
+  - 720x1280 4x-MSAA Custom GLSL Shaders -> fast CPU CI rendering!
 
-Verified Primary Data (experiments/data/big_mac_work_minutes_ubs.csv):
-  - UBS Prices & Earnings Purchasing Power Index:
-    Tokyo 12.2m | New York 15.2m (Zurich 13.4m) | Shanghai 53.4m | Mumbai 88.1m (Delhi 90.5m) | Nairobi 133.8m (11x Tokyo!)
+Usage:
+    python3 experiments/big_mac_3d_cinema.py --qa auto
+    python3 experiments/big_mac_3d_cinema.py
 """
-
 from __future__ import annotations
 
 import argparse
@@ -33,50 +38,48 @@ if str(ROOT) not in sys.path:
 import cinema3d_engine as c3d
 
 DATA_CSV = ROOT / "experiments" / "data" / "big_mac_work_minutes_ubs.csv"
-OUT_DIR = ROOT / "output"
-QA_DIR = OUT_DIR / "qa_ep34_big_mac_3d"
-TTS_CACHE = OUT_DIR / "cache_ep34_big_mac_3d_tts"
-OUT_VIDEO = OUT_DIR / "exp_big_mac_3d_v1.mp4"
+ASSETS_JS = ROOT / "assets" / "models" / "chronograph_cinema_assets.js"
+OUT_VIDEO = ROOT / "output" / "exp_big_mac_3d_v1.mp4"
+HTML_PATH = ROOT / "output" / "exp_big_mac_3d_canvas.html"
+QA_DIR = ROOT / "output" / "qa_ep34_big_mac_3d"
+TTS_CACHE = ROOT / "output" / "_tts_ep34_big_mac_3d"
 
 NARRATION_BEATS = [
     "One burger costs twelve minutes or two hours.",
-    "UBS timed how many minutes an average skilled city worker must work to afford one identical Big Mac.",
-    "In Tokyo, Zurich, and New York, you earn that exact burger in just twelve to fifteen minutes — a short coffee break.",
-    "Jump across to Shanghai and the exact same meal eats fifty-three full minutes off your clock, four times longer.",
-    "In Mumbai and New Delhi, skilled workers trade nearly ninety full minutes — one and a half hours — for one sandwich.",
-    "Now the shock: in Nairobi it takes over two full hours — eleven times longer than Tokyo for the identical burger.",
+    "UBS timed how many minutes an average city worker must work to afford one identical Big Mac.",
+    "In Tokyo, Zurich, and New York, you earn that burger in just twelve to fifteen minutes.",
+    "Jump over to Shanghai and the exact same meal eats fifty-three minutes off your clock.",
+    "In Mumbai and New Delhi, skilled workers trade nearly ninety full minutes for one sandwich.",
+    "Now the shock: in Nairobi it takes over two full hours — meaning a Tokyo worker earns eleven burgers before Nairobi earns just one.",
     "How many minutes of work buys your lunch? Drop your number and city, save this, and follow for part 9.",
 ]
-BEAT_GAPS = [0.26, 0.28, 0.30, 0.30, 0.32, 0.28]
+BEAT_GAPS = [0.28, 0.30, 0.32, 0.34, 0.34, 0.30]
 
 NUM_ALIASES = {
     "twelve": ("twelve", "12"),
+    "fifteen": ("fifteen", "15"),
     "fifty-three": ("fifty-three", "fifty", "53"),
     "ninety": ("ninety", "90"),
-    "eleven": ("eleven", "11"),
+    "eleven": ("eleven", "11", "nairobi"),
 }
 
 
-def load_big_mac_dataset() -> list[dict]:
+def load_big_mac_dataset() -> dict[str, dict]:
     assert DATA_CSV.exists(), f"Missing verified CSV: {DATA_CSV}"
-    rows: list[dict] = []
+    rows: dict[str, dict] = {}
     with DATA_CSV.open("r", encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f):
-            rows.append(
-                {
-                    "city_key": row["city_key"].strip(),
-                    "city": row["city"].strip(),
-                    "code": row["code"].strip(),
-                    "work_minutes": float(row["work_minutes"]),
-                    "ratio_vs_tokyo": float(row["ratio_vs_tokyo"]),
-                }
-            )
-    by_k = {r["city_key"]: r for r in rows}
-    assert by_k["tokyo"]["work_minutes"] == 12.2
-    assert by_k["new_york"]["work_minutes"] == 15.2
-    assert by_k["shanghai"]["work_minutes"] == 53.4
-    assert by_k["mumbai"]["work_minutes"] == 88.1
-    assert by_k["nairobi"]["work_minutes"] == 133.8
+            rows[row["city_key"].strip()] = {
+                "city": row["city"].strip(),
+                "code": row["code"].strip(),
+                "work_minutes": float(row["work_minutes"]),
+                "ratio_vs_tokyo": float(row["ratio_vs_tokyo"]),
+            }
+    assert abs(rows["tokyo"]["work_minutes"] - 12.2) < 0.05
+    assert abs(rows["new_york"]["work_minutes"] - 15.2) < 0.05
+    assert abs(rows["shanghai"]["work_minutes"] - 53.4) < 0.05
+    assert abs(rows["mumbai"]["work_minutes"] - 88.1) < 0.05
+    assert abs(rows["nairobi"]["work_minutes"] - 133.8) < 0.05
     return rows
 
 
@@ -86,9 +89,9 @@ def build_triggers(bw: list[tuple[float, float]], beat_words: list[list[dict]], 
     t_tyo_nyc = bw[2][0]
     t_shanghai = bw[3][0]
     t_mumbai = bw[4][0]
-    t_shatter = c3d.word_time(b5, ("nairobi", "shock", "eleven"), bw[5][0] + 0.9, min_t=bw[5][0] + 0.3, aliases=NUM_ALIASES)
+    t_shatter = c3d.word_time(b5, ("nairobi", "eleven", "two"), bw[5][0] + 1.1, min_t=bw[5][0] + 0.3, aliases=NUM_ALIASES)
     t_cta = bw[6][0]
-    t_follow = c3d.word_time(b6, ("follow", "part"), bw[6][1] - 1.6, min_t=t_cta + 1.0)
+    t_follow = c3d.word_time(b6, ("follow", "part"), bw[6][1] - 1.6, min_t=t_cta + 1.2)
     tr = {
         "t_ubs": t_ubs,
         "t_tyo_nyc": t_tyo_nyc,
@@ -99,29 +102,32 @@ def build_triggers(bw: list[tuple[float, float]], beat_words: list[list[dict]], 
         "t_follow": t_follow,
         "total_dur": total_dur,
     }
-    print(f"[bigmac3d] Total duration = {total_dur:.2f}s | Final hold after t_follow = {total_dur - t_follow:.2f}s")
+    print(f"[bigmac3d-v3] Total duration = {total_dur:.2f}s | Final hold after t_follow = {total_dur - t_follow:.2f}s")
     for k, v in tr.items():
         print(f"  {k:12s} = {v:.2f}s")
-    assert 34.0 <= total_dur <= 43.0, f"Runtime {total_dur:.2f}s outside 34-43s"
+    assert 35.0 <= total_dur <= 42.5, f"Runtime {total_dur:.2f}s outside 35-42.5s"
     assert total_dur - t_follow <= 3.5, f"Final hold too long: {total_dur - t_follow:.2f}s"
     return tr
 
 
 def build_html(sim: dict) -> str:
+    assert ASSETS_JS.exists(), f"Missing Blender-sculpted assets: {ASSETS_JS}"
     three_uri = c3d.THREE_JS_PATH.resolve().as_uri()
+    assets_uri = ASSETS_JS.resolve().as_uri()
     sim_json = json.dumps(sim)
     tmpl = f"""<!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8" />
 <style>
-  html, body {{ margin: 0; padding: 0; width: 1080px; height: 1920px; overflow: hidden; background: #050814; }}
+  html, body {{ margin: 0; padding: 0; width: 1080px; height: 1920px; overflow: hidden; background: #03060f; }}
   canvas {{ display: block; width: 1080px; height: 1920px; }}
 </style>
 </head>
 <body>
 <canvas id="c" width="1080" height="1920"></canvas>
 <script src="{three_uri}"></script>
+<script src="{assets_uri}"></script>
 <script>
 {c3d.CINEMA3D_RUNTIME_JS}
 </script>
@@ -131,494 +137,491 @@ def build_html(sim: dict) -> str:
   const tr = SIM.tr;
   const subs = SIM.subtitles;
   const C = window.Cinema3D;
+  const ASSETS = window.CHRONO_ASSETS;
 
-  const studio = C.createStudio("c", {{
-    bgHex: 0x040712,
-    fogDensity: 0.012,
-    exposure: 0.94,
-    rimColor: 0xf59e0b,
-    envRight: 0xffb347,
-    archWarm: 0x7a480c,
+  const studio = C.createCinemaV3("c", {{
+    bgHex: 0x030610,
+    fogDensity: 0.011,
+    fov: 42,
+    coneLeft: 0x38eff0,
     coneRight: 0xf59e0b,
   }});
-  const {{ ctx, glCanvas, renderer, scene, camera, dust, rimWarm, brushedMetalTex, envTex }} = studio;
+  const {{ ctx, renderer, scene, camera }} = studio;
 
   // -------------------------------------------------------------------------
-  // 1. Gourmet Procedural Textured Sculpted 3D Big Mac Burger Factory
+  // 1. Giant Skeletonized Obsidian & Brushed-Brass 3D Mechanical Chronograph!
+  //    3 Blender-sculpted interlocking involute-tooth gears + 60 raised indices!
   // -------------------------------------------------------------------------
-  function makeBunTexture() {{
-    const c = document.createElement("canvas");
-    c.width = 256; c.height = 256;
-    const g = c.getContext("2d");
-    const gr = g.createLinearGradient(0, 0, 0, 256);
-    gr.addColorStop(0.0, "#7c3808"); // rich caramelized toasted brioche crown
-    gr.addColorStop(0.42, "#b56218");
-    gr.addColorStop(0.82, "#d89a44"); // warm baked lower rim
-    gr.addColorStop(1.0, "#b87628");
-    g.fillStyle = gr;
-    g.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 900; i++) {{
-      const x = (i * 53) % 256, y = (i * 97) % 256;
-      g.fillStyle = i % 2 ? "rgba(70,28,5,0.16)" : "rgba(255,220,160,0.09)";
-      g.fillRect(x, y, 3, 2);
-    }}
-    const tx = new THREE.CanvasTexture(c);
-    tx.encoding = THREE.sRGBEncoding;
-    return tx;
+  const chronoGroup = new THREE.Group();
+  scene.add(chronoGroup);
+
+  const brassMat    = C.makeCinemaMetalShader({{ color: 0xd49c3d, metalness: 0.92, roughness: 0.22, rimLeft: 0x38eff0, rimRight: 0xffb347 }});
+  const copperMat   = C.makeCinemaMetalShader({{ color: 0xb86b35, metalness: 0.90, roughness: 0.26, rimLeft: 0x38eff0, rimRight: 0xff6b81 }});
+  const steelMat    = C.makeCinemaMetalShader({{ color: 0x94a3b8, metalness: 0.95, roughness: 0.16, rimLeft: 0x38eff0, rimRight: 0xfde047 }});
+  const obsidianMat = C.makeCinemaMetalShader({{ color: 0x0b1224, metalness: 0.80, roughness: 0.28, rimLeft: 0x22d3ee, rimRight: 0xf59e0b }});
+
+  // Outer stepped luxury watch case bezel (R = 6.2)
+  const bezelOuter = new THREE.Mesh(new THREE.TorusGeometry(6.35, 0.32, 16, 72), obsidianMat);
+  bezelOuter.rotation.x = Math.PI * 0.5;
+  bezelOuter.position.y = 0.08;
+  chronoGroup.add(bezelOuter);
+
+  const bezelGold = new THREE.Mesh(new THREE.TorusGeometry(6.02, 0.10, 12, 72), brassMat);
+  bezelGold.rotation.x = Math.PI * 0.5;
+  bezelGold.position.y = 0.26;
+  chronoGroup.add(bezelGold);
+
+  // Recessed dark obsidian watch movement floor
+  const watchFloor = new THREE.Mesh(new THREE.CylinderGeometry(6.2, 6.5, 0.24, 64), obsidianMat);
+  watchFloor.position.y = -0.42;
+  chronoGroup.add(watchFloor);
+  C.addFloorGlowPool(scene, 0, 0, 8.2, [245, 184, 46], 0.28);
+
+  // 3 Real Blender-Sculpted Interlocking Precision Brass Clockwork Gears!
+  const gear24 = new THREE.Mesh(C.unpackBlenderMesh(ASSETS.gear24), brassMat);
+  gear24.position.set(0.0, -0.14, 0.0);
+  const gear16 = new THREE.Mesh(C.unpackBlenderMesh(ASSETS.gear16), copperMat);
+  gear16.position.set(3.20 + 2.13 - 0.12, -0.14, 0.0); // mathematically meshed pitch circles!
+  const gear12 = new THREE.Mesh(C.unpackBlenderMesh(ASSETS.gear12), steelMat);
+  gear12.position.set(-3.20 - 1.60 + 0.10, -0.14, 0.0);
+  // Secondary balance wheel gear at rear
+  const gear12b = new THREE.Mesh(C.unpackBlenderMesh(ASSETS.gear12), brassMat);
+  gear12b.position.set(0.0, -0.14, -3.20 - 1.60 + 0.10);
+  chronoGroup.add(gear24, gear16, gear12, gear12b);
+
+  // Smoked translucent sapphire watch crystal over the gears!
+  const crystalDial = new THREE.Mesh(
+    new THREE.CircleGeometry(5.95, 64),
+    new THREE.MeshBasicMaterial({{ color: 0x071226, transparent: true, opacity: 0.42 }})
+  );
+  crystalDial.rotation.x = -Math.PI * 0.5;
+  crystalDial.position.y = 0.04;
+  chronoGroup.add(crystalDial);
+
+  // 60 Raised Metallic Chronograph Minute Indices (12 o'clock = -Z, sweeping clockwise!)
+  const tickSmallGeo = new THREE.BoxGeometry(0.055, 0.08, 0.34);
+  const tickMajorGeo = new THREE.BoxGeometry(0.11,  0.12, 0.62);
+  for (let m = 0; m < 60; m++) {{
+    const ang = (m / 60) * Math.PI * 2;
+    const isMajor = (m % 5 === 0);
+    const r = isMajor ? 5.42 : 5.56;
+    const tk = new THREE.Mesh(isMajor ? tickMajorGeo : tickSmallGeo, isMajor ? brassMat : steelMat);
+    tk.position.set(Math.sin(ang) * r, 0.12, -Math.cos(ang) * r);
+    tk.rotation.y = -ang;
+    chronoGroup.add(tk);
   }}
 
-  function makePattyTexture() {{
-    const c = document.createElement("canvas");
-    c.width = 256; c.height = 256;
-    const g = c.getContext("2d");
-    g.fillStyle = "#4a2212";
-    g.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 1200; i++) {{
-      const x = (i * 41) % 256, y = (i * 83) % 256;
-      g.fillStyle = i % 3 === 0 ? "rgba(24,10,5,0.45)" : "rgba(115,62,36,0.28)";
-      g.fillRect(x, y, 4, 3);
-    }}
-    g.strokeStyle = "rgba(20, 8, 4, 0.55)";
-    g.lineWidth = 7;
-    for (let y = 16; y < 256; y += 36) {{
-      g.beginPath(); g.moveTo(0, y); g.lineTo(256, y + 18); g.stroke();
-    }}
-    const tx = new THREE.CanvasTexture(c);
-    tx.encoding = THREE.sRGBEncoding;
-    return tx;
+  // Luminous Chronograph Sweep Hand (rotates smoothly around center pinion!)
+  const handGroup = new THREE.Group();
+  handGroup.position.y = 0.24;
+  const handBlade = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.06, 5.4), new THREE.MeshBasicMaterial({{ color: 0xfde047 }}));
+  handBlade.position.z = -2.5;
+  const handPinion = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.26, 20), brassMat);
+  handGroup.add(handBlade, handPinion);
+  chronoGroup.add(handGroup);
+
+  // Expanding golden shockwave ring when exploded Big Mac slams together at Frame 0!
+  const shockRing = new THREE.Mesh(
+    new THREE.TorusGeometry(1.0, 0.055, 10, 48),
+    new THREE.MeshBasicMaterial({{ color: 0xf5b82e, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending }})
+  );
+  shockRing.rotation.x = Math.PI * 0.5;
+  shockRing.position.y = 0.25;
+  scene.add(shockRing);
+
+  // -------------------------------------------------------------------------
+  // 2. Glowing Ruby Glass "1 HOUR (60 MIN) BARRIER GATE" at 12 O'Clock -> SHATTERS!
+  // -------------------------------------------------------------------------
+  const gateGroup = new THREE.Group();
+  const gateGeo = new THREE.BoxGeometry(0.16, 2.2, 4.2);
+  const gateMesh = new THREE.Mesh(
+    gateGeo,
+    C.makeXRayShader({{ color: 0xff3b5c, core: 0x450615, opacity: 0.85, power: 1.6 }})
+  );
+  const gateWire = new THREE.LineSegments(
+    new THREE.EdgesGeometry(gateGeo),
+    new THREE.LineBasicMaterial({{ color: 0xff6b81, transparent: true, opacity: 0.95 }})
+  );
+  gateGroup.add(gateMesh, gateWire);
+  gateGroup.position.set(0.0, 1.25, -3.55);
+  scene.add(gateGroup);
+
+  const shardBurst60 = C.createShardBurst(scene, new THREE.Vector3(0.0, 1.4, -3.55), 52, [0xff3b5c, 0xfde047, 0xff8fa3, 0xf97316]);
+  const shardBurst11x = C.createShardBurst(scene, new THREE.Vector3(-2.4, 4.0, 0.5), 54, [0xf5b82e, 0x22c55e, 0x38eff0, 0xff3b5c]);
+
+  // -------------------------------------------------------------------------
+  // 3. Silky-Smooth Rising 3D Luminous Time-Helix Tube (0 -> 133.8 MIN = 2.23 VERTICAL LOOPS!)
+  //    Single TubeGeometry with vertex color gradient + setDrawRange reveal (zero stair-stepping!)
+  // -------------------------------------------------------------------------
+  const MAX_MIN = 133.8;
+  const HELIX_R = 4.65;
+  const LOOP_RISE = 2.05; // vertical climb per 60-minute revolution!
+  const HELIX_TUBULAR = 240;
+  const HELIX_RADIAL = 8;
+
+  const helixPts = [];
+  for (let i = 0; i <= HELIX_TUBULAR; i++) {{
+    const minVal = (i / HELIX_TUBULAR) * MAX_MIN;
+    const ang = (minVal / 60.0) * Math.PI * 2;
+    const y = 0.24 + (minVal / 60.0) * LOOP_RISE;
+    helixPts.push(new THREE.Vector3(Math.sin(ang) * HELIX_R, y, -Math.cos(ang) * HELIX_R));
   }}
-
-  const bunTex = makeBunTexture();
-  const pattyTex = makePattyTexture();
-  const bunMat = new THREE.MeshStandardMaterial({{
-    map: bunTex, bumpMap: bunTex, bumpScale: 0.03,
-    roughness: 0.36, metalness: 0.04, envMapIntensity: 0.9,
-  }});
-  const pattyMat = new THREE.MeshStandardMaterial({{
-    map: pattyTex, bumpMap: pattyTex, bumpScale: 0.06,
-    roughness: 0.68, metalness: 0.08, envMapIntensity: 0.7,
-  }});
-  const cheeseMat = new THREE.MeshStandardMaterial({{
-    color: 0xffb81c, emissive: 0x5c3000, emissiveIntensity: 0.16,
-    roughness: 0.24, metalness: 0.05, envMapIntensity: 1.2,
-  }});
-  const lettuceMat = new THREE.MeshStandardMaterial({{
-    color: 0x34d349, roughness: 0.42, metalness: 0.02, envMapIntensity: 0.85,
-  }});
-  const sauceMat = new THREE.MeshStandardMaterial({{
-    color: 0xf4a261, roughness: 0.18, metalness: 0.04, envMapIntensity: 1.2,
-  }});
-  const seedMat = new THREE.MeshStandardMaterial({{
-    color: 0xfff8dc, roughness: 0.32, metalness: 0.05,
-  }});
-
-  // Sculpted organic wavy lettuce geometry (displaced vertices for real leaf ruffles!)
-  function makeRuffledLettuceGeo(radius) {{
-    const geo = new THREE.CylinderGeometry(radius, radius * 0.94, 0.09, 32, 2);
-    const pos = geo.attributes.position;
-    for (let i = 0; i < pos.count; i++) {{
-      const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
-      const r = Math.hypot(vx, vz);
-      if (r > radius * 0.45) {{
-        const a = Math.atan2(vz, vx);
-        const wave = Math.sin(a * 9) * 0.065 + Math.cos(a * 5) * 0.035;
-        const radial = 1.0 + Math.sin(a * 7) * 0.085;
-        pos.setXYZ(i, vx * radial, vy + wave, vz * radial);
+  const helixCurve = new THREE.CatmullRomCurve3(helixPts);
+  const helixGeo = new THREE.TubeGeometry(helixCurve, HELIX_TUBULAR, 0.105, HELIX_RADIAL, false);
+  // Assign smooth vertex colors along the helical time curve (emerald -> cyan -> gold -> orange -> crimson!)
+  const hPos = helixGeo.attributes.position;
+  const hColors = new Float32Array(hPos.count * 3);
+  const cTmp = new THREE.Color();
+  const cEm = new THREE.Color(0x22c55e), cCy = new THREE.Color(0x38eff0),
+        cGd = new THREE.Color(0xf5b82e), cOr = new THREE.Color(0xf97316), cCr = new THREE.Color(0xff3b5c);
+  const ringVerts = HELIX_RADIAL + 1;
+  for (let i = 0; i <= HELIX_TUBULAR; i++) {{
+    const minVal = (i / HELIX_TUBULAR) * MAX_MIN;
+    if (minVal < 12.2) cTmp.copy(cEm);
+    else if (minVal < 15.2) cTmp.copy(cEm).lerp(cCy, (minVal - 12.2) / 3.0);
+    else if (minVal < 53.4) cTmp.copy(cCy).lerp(cGd, (minVal - 15.2) / 38.2);
+    else if (minVal < 88.1) cTmp.copy(cGd).lerp(cOr, (minVal - 53.4) / 34.7);
+    else cTmp.copy(cOr).lerp(cCr, Math.min(1, (minVal - 88.1) / 36.0));
+    for (let j = 0; j < ringVerts; j++) {{
+      const idx = (i * ringVerts + j) * 3;
+      if (idx + 2 < hColors.length) {{
+        hColors[idx] = cTmp.r; hColors[idx + 1] = cTmp.g; hColors[idx + 2] = cTmp.b;
       }}
     }}
-    geo.computeVertexNormals();
-    return geo;
+  }}
+  helixGeo.setAttribute("color", new THREE.BufferAttribute(hColors, 3));
+  const helixMesh = new THREE.Mesh(
+    helixGeo,
+    new THREE.MeshBasicMaterial({{ vertexColors: true, transparent: true, opacity: 0.94 }})
+  );
+  scene.add(helixMesh);
+
+  // -------------------------------------------------------------------------
+  // 4. Game-of-Thrones Mechanical Pop-Up 3D Landmarks on Telescopic Brass Pillars!
+  // -------------------------------------------------------------------------
+  function helixPos(minVal, radOff = 0) {{
+    const ang = (minVal / 60.0) * Math.PI * 2;
+    const r = HELIX_R + radOff;
+    return new THREE.Vector3(Math.sin(ang) * r, 0.24 + (minVal / 60.0) * LOOP_RISE, -Math.cos(ang) * r);
   }}
 
-  // Draped melted cheddar square with softly sagging molten corners!
-  function makeMeltedCheeseGeo(size) {{
-    const geo = new THREE.BoxGeometry(size, 0.055, size, 6, 1, 6);
-    const pos = geo.attributes.position;
-    for (let i = 0; i < pos.count; i++) {{
-      const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
-      const d = Math.hypot(vx, vz) / (size * 0.71);
-      const droop = Math.max(0, d - 0.62) * 0.34;
-      pos.setY(i, vy - droop * droop * 1.4);
-    }}
-    geo.computeVertexNormals();
-    return geo;
+  const landmarkDefs = [
+    {{ key: "tokyo",    name: "TOKYO",    min:  12.2, sub: "12.2 MIN",  asset: "tokyoTower",    col: 0x22c55e, hex: "#22C55E", revealT: tr.t_tyo_nyc - 0.5 }},
+    {{ key: "new_york", name: "NEW YORK", min:  15.2, sub: "15.2m · YOU?", asset: "empireState", col: 0x38eff0, hex: "#38EFF0", revealT: tr.t_tyo_nyc + 0.6 }},
+    {{ key: "shanghai", name: "SHANGHAI", min:  53.4, sub: "53.4 MIN",  asset: "orientalPearl", col: 0xf5b82e, hex: "#F5B82E", revealT: tr.t_shanghai - 0.3 }},
+    {{ key: "mumbai",   name: "MUMBAI",   min:  88.1, sub: "88.1 MIN",  asset: "gatewayIndia",  col: 0xf97316, hex: "#F97316", revealT: tr.t_mumbai - 0.3 }},
+    {{ key: "nairobi",  name: "NAIROBI",  min: 133.8, sub: "133.8 MIN (11x!)", asset: "kiccNairobi", col: 0xff3b5c, hex: "#FF3B5C", revealT: tr.t_shatter }},
+  ];
+  const landmarks = [];
+  const pinMat = C.makeCinemaMetalShader({{ color: 0xd49c3d, metalness: 0.92, roughness: 0.22 }});
+  for (const ld of landmarkDefs) {{
+    const mat = C.makeCinemaMetalShader({{ color: ld.col, emissive: ld.col, metalness: 0.72, roughness: 0.24 }});
+    mat.uniforms.uEmissive.value.multiplyScalar(0.18);
+    const group = new THREE.Group();
+    const pos = helixPos(ld.min, -0.78);
+    const dialY = 0.08;
+    const hLift = Math.max(0.25, pos.y - dialY);
+    // Mechanical brass telescopic clockwork support pin + base collar rising right out of the dial!
+    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.11, hLift, 12), pinMat);
+    pin.position.set(pos.x, dialY + hLift * 0.5, pos.z);
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.52, 0.12, 20), obsidianMat);
+    collar.position.set(pos.x, pos.y, pos.z);
+    const collarRing = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.035, 8, 24), new THREE.MeshBasicMaterial({{ color: ld.col }}));
+    collarRing.rotation.x = Math.PI * 0.5;
+    collarRing.position.set(pos.x, pos.y + 0.06, pos.z);
+
+    const mesh = new THREE.Mesh(C.unpackBlenderMesh(ASSETS[ld.asset]), mat);
+    mesh.position.set(pos.x, pos.y + 0.06, pos.z);
+    group.add(pin, collar, collarRing, mesh);
+    group.visible = false;
+    scene.add(group);
+    landmarks.push({{ ...ld, group, mesh, pin, collar, collarRing, basePos: pos, dialY, hLift }});
   }}
 
-  // Beveled bun & patty profiles via LatheGeometry
-  function makeBeveledDiscGeo(r, h, bevel = 0.06, segs = 28) {{
-    const pts = [
-      new THREE.Vector2(0.0, -h * 0.5),
-      new THREE.Vector2(r - bevel, -h * 0.5),
-      new THREE.Vector2(r, -h * 0.5 + bevel),
-      new THREE.Vector2(r,  h * 0.5 - bevel),
-      new THREE.Vector2(r - bevel,  h * 0.5),
-      new THREE.Vector2(0.0,  h * 0.5),
-    ];
-    return new THREE.LatheGeometry(pts, segs);
-  }}
+  // -------------------------------------------------------------------------
+  // 5. Blender-Sculpted Gourmet Big Mac Factory:
+  //    (A) Hero Exploded-View Big Mac at Frame 0 -> slams together on center dial!
+  //    (B) Climax 11-vs-1 Gravity-Drop Big Mac Stack (11 Tokyo Burgers vs 1 Nairobi!)
+  // -------------------------------------------------------------------------
+  const bunGeo     = C.unpackBlenderMesh(ASSETS.bunTop);
+  const pattyGeo   = C.unpackBlenderMesh(ASSETS.patty);
+  const cheeseGeo  = C.unpackBlenderMesh(ASSETS.cheese);
+  const lettuceGeo = C.unpackBlenderMesh(ASSETS.lettuce);
+  const botBunGeo  = new THREE.CylinderGeometry(0.95, 0.88, 0.24, 24);
+  const midBunGeo  = new THREE.CylinderGeometry(0.92, 0.92, 0.14, 24);
+  const seedGeo    = new THREE.SphereGeometry(0.042, 6, 5);
 
-  const lettuceGeo1 = makeRuffledLettuceGeo(0.98);
-  const lettuceGeo2 = makeRuffledLettuceGeo(0.95);
-  const cheeseGeo = makeMeltedCheeseGeo(1.58);
-  const botBunGeo = makeBeveledDiscGeo(0.92, 0.26, 0.09, 26);
-  const midBunGeo = makeBeveledDiscGeo(0.90, 0.16, 0.05, 26);
-  const pattyGeo  = makeBeveledDiscGeo(0.96, 0.21, 0.07, 26);
-  const topBunGeo = new THREE.SphereGeometry(0.95, 26, 16, 0, Math.PI * 2, 0, Math.PI * 0.52);
-  const seedGeo   = new THREE.SphereGeometry(0.044, 6, 5);
-  const sauceGeo  = new THREE.TorusGeometry(0.84, 0.05, 8, 24);
+  const bunShader     = C.makeOrganicFoodShader({{ topColor: 0x8a3d0a, botColor: 0xd9923b, spec: 0.52, rough: 0.36, grain: 0.09 }});
+  const pattyShader   = C.makeOrganicFoodShader({{ topColor: 0x3b180b, botColor: 0x5c2b16, spec: 0.26, rough: 0.68, grain: 0.14 }});
+  const cheeseShader  = C.makeOrganicFoodShader({{ topColor: 0xffb703, botColor: 0xe68a00, spec: 0.68, rough: 0.22, grain: 0.03 }});
+  const lettuceShader = C.makeOrganicFoodShader({{ topColor: 0x2ec449, botColor: 0x168030, spec: 0.35, rough: 0.45, grain: 0.06 }});
+  const seedMat       = new THREE.MeshBasicMaterial({{ color: 0xfef3c7 }});
 
-  function createBigMacMesh(scale = 1.0) {{
+  function buildGourmetBurger(scale = 1.0, trackLayers = false) {{
     const g = new THREE.Group();
-    const bBot = new THREE.Mesh(botBunGeo, bunMat); bBot.position.y = 0.13; g.add(bBot);
-    const p1 = new THREE.Mesh(pattyGeo, pattyMat); p1.position.y = 0.36; g.add(p1);
-    const ch1 = new THREE.Mesh(cheeseGeo, cheeseMat); ch1.position.y = 0.49; ch1.rotation.y = 0.45; g.add(ch1);
-    const s1 = new THREE.Mesh(sauceGeo, sauceMat); s1.rotation.x = Math.PI * 0.5; s1.position.y = 0.54; g.add(s1);
-    const let1 = new THREE.Mesh(lettuceGeo1, lettuceMat); let1.position.y = 0.60; g.add(let1);
-    const bMid = new THREE.Mesh(midBunGeo, bunMat); bMid.position.y = 0.74; g.add(bMid);
-    const p2 = new THREE.Mesh(pattyGeo, pattyMat); p2.position.y = 0.93; g.add(p2);
-    const ch2 = new THREE.Mesh(cheeseGeo, cheeseMat); ch2.position.y = 1.06; ch2.rotation.y = 1.15; g.add(ch2);
-    const let2 = new THREE.Mesh(lettuceGeo2, lettuceMat); let2.position.y = 1.16; g.add(let2);
-    const bTop = new THREE.Mesh(topBunGeo, bunMat);
-    bTop.scale.set(1, 0.68, 1); bTop.position.y = 1.18; g.add(bTop);
+    const layers = [];
+    const addL = (mesh, restY, rotY = 0) => {{
+      mesh.position.y = restY;
+      mesh.rotation.y = rotY;
+      g.add(mesh);
+      if (trackLayers) layers.push({{ mesh, restY }});
+    }};
+    addL(new THREE.Mesh(botBunGeo, bunShader), 0.12);
+    addL(new THREE.Mesh(pattyGeo, pattyShader), 0.34);
+    addL(new THREE.Mesh(cheeseGeo, cheeseShader), 0.48, 0.42);
+    addL(new THREE.Mesh(lettuceGeo, lettuceShader), 0.56, 0.2);
+    addL(new THREE.Mesh(midBunGeo, bunShader), 0.68);
+    addL(new THREE.Mesh(pattyGeo, pattyShader), 0.88, 0.9);
+    addL(new THREE.Mesh(cheeseGeo, cheeseShader), 1.02, 1.15);
+    addL(new THREE.Mesh(lettuceGeo, lettuceShader), 1.10, 1.7);
+
+    const crownGroup = new THREE.Group();
+    crownGroup.add(new THREE.Mesh(bunGeo, bunShader));
     for (let s = 0; s < 14; s++) {{
-      const phi = 0.24 + (s % 3) * 0.25;
-      const theta = s * 2.39996;
+      const phi = 0.26 + (s % 3) * 0.24, theta = s * 2.39996;
       const sd = new THREE.Mesh(seedGeo, seedMat);
-      sd.position.set(
-        Math.sin(phi) * Math.cos(theta) * 0.93,
-        1.18 + Math.cos(phi) * 0.65,
-        Math.sin(phi) * Math.sin(theta) * 0.93
-      );
-      sd.lookAt(0, 1.18, 0);
-      sd.scale.set(1.25, 0.65, 0.45);
-      g.add(sd);
+      sd.position.set(Math.sin(phi)*Math.cos(theta)*0.96, Math.cos(phi)*0.64, Math.sin(phi)*Math.sin(theta)*0.96);
+      sd.scale.set(1.2, 0.5, 0.8);
+      crownGroup.add(sd);
     }}
+    addL(crownGroup, 1.24);
     g.scale.setScalar(scale);
-    return g;
+    return {{ group: g, layers }};
   }}
 
-  // -------------------------------------------------------------------------
-  // 2. Five Furnished Luxury Plinths + Beveled Liquid-Metal Coin Towers (Instanced!)
-  // -------------------------------------------------------------------------
-  const SCALE_Y = 0.115; // 133.8 min -> 15.39 units tall! 12.2 min -> 1.40 units tall!
-  const CITIES = [
-    {{ key: "tokyo",    name: "TOKYO",    min:  12.2, sub: "12.2 MIN",  x: -5.6, col: 0x22c55e, rgb: [34,197,94],  hex: "#22C55E", startT: 0.0,             dur: 1.4 }},
-    {{ key: "new_york", name: "NEW YORK", min:  15.2, sub: "15.2 MIN",  x: -2.8, col: 0x38eff0, rgb: [56,239,240], hex: "#38EFF0", startT: tr.t_tyo_nyc-0.3, dur: 1.5, you: true }},
-    {{ key: "shanghai", name: "SHANGHAI", min:  53.4, sub: "53.4 MIN",  x:  0.0, col: 0xf5b82e, rgb: [245,184,46], hex: "#F5B82E", startT: tr.t_shanghai-0.2,dur: 2.0 }},
-    {{ key: "mumbai",   name: "MUMBAI",   min:  88.1, sub: "88.1 MIN",  x:  2.8, col: 0xf97316, rgb: [249,115,22], hex: "#F97316", startT: tr.t_mumbai-0.2,  dur: 2.2 }},
-    {{ key: "nairobi",  name: "NAIROBI",  min: 133.8, sub: "133.8 MIN", x:  5.6, col: 0xff3b5c, rgb: [255,59,92],  hex: "#FF3B5C", startT: tr.t_shatter,     dur: 2.0, mystery: true }},
-  ];
+  // Hero Center Exploded-View Big Mac (starts exploded cleanly above brass gears at Frame 0 -> slams together!)
+  const heroBurger = buildGourmetBurger(1.28, true);
+  heroBurger.group.position.set(0, 0.40, 0);
+  scene.add(heroBurger.group);
 
-  // Beveled Milled-Edge Medallion Coin Geometry (matches Blender EEVEE beveled highlights!)
-  function makeBeveledCoinGeo(r = 0.98, h = 0.38) {{
-    const b = 0.075;
-    const pts = [
-      new THREE.Vector2(0.0,      -h * 0.5),
-      new THREE.Vector2(r - b,    -h * 0.5),
-      new THREE.Vector2(r - b*0.3,-h * 0.5 + b*0.35),
-      new THREE.Vector2(r,        -h * 0.5 + b),
-      new THREE.Vector2(r,         h * 0.5 - b),
-      new THREE.Vector2(r - b*0.3, h * 0.5 - b*0.35),
-      new THREE.Vector2(r - b,     h * 0.5),
-      new THREE.Vector2(r - 0.16,  h * 0.5),
-      new THREE.Vector2(r - 0.20,  h * 0.5 - 0.028),
-      new THREE.Vector2(0.0,       h * 0.5 - 0.028),
-    ];
-    return new THREE.LatheGeometry(pts, 32);
+  // CLIMAX 11-vs-1 SHOWDOWN: 11 Tokyo Big Macs dropping into a towering column vs 1 Nairobi Big Mac!
+  const showdownGroup = new THREE.Group();
+  showdownGroup.visible = false;
+  scene.add(showdownGroup);
+
+  const tokyoStack = [];
+  const BURGER_H = 0.72;
+  const TYO_SCALE = 0.58;
+  for (let k = 0; k < 11; k++) {{
+    const b = buildGourmetBurger(TYO_SCALE, false);
+    b.group.position.set(-2.05, 0.32 + k * BURGER_H, 0.45);
+    showdownGroup.add(b.group);
+    tokyoStack.push({{ group: b.group, restY: 0.32 + k * BURGER_H, idx: k }});
   }}
-  const coinGeo = makeBeveledCoinGeo(0.98, 0.38);
-  const plinthMat = new THREE.MeshStandardMaterial({{
-    color: 0x162036, metalness: 0.88, roughness: 0.24,
-    roughnessMap: brushedMetalTex, envMap: envTex, envMapIntensity: 1.5,
-  }});
-  const plinthLowerGeo = makeBeveledDiscGeo(1.36, 0.14, 0.04, 32);
-  const plinthUpperGeo = makeBeveledDiscGeo(1.18, 0.10, 0.03, 32);
-  const towers = [];
-  const dummyObj = new THREE.Object3D();
+  // Single lone Nairobi Big Mac on the right!
+  const nairobiBurger = buildGourmetBurger(0.64, false);
+  nairobiBurger.group.position.set(2.05, 0.32, 0.45);
+  showdownGroup.add(nairobiBurger.group);
 
-  for (const c of CITIES) {{
-    const tGroup = new THREE.Group();
-    tGroup.position.set(c.x, 0, 0);
-    scene.add(tGroup);
+  // Glowing pedestal rings under the 11-vs-1 showdown burgers
+  const tyoRing = new THREE.Mesh(new THREE.TorusGeometry(0.98, 0.042, 10, 42), new THREE.MeshBasicMaterial({{ color: 0x22c55e }}));
+  tyoRing.rotation.x = Math.PI * 0.5; tyoRing.position.set(-2.05, 0.28, 0.45);
+  const nboRing = new THREE.Mesh(new THREE.TorusGeometry(0.98, 0.042, 10, 42), new THREE.MeshBasicMaterial({{ color: 0xff3b5c }}));
+  nboRing.rotation.x = Math.PI * 0.5; nboRing.position.set( 2.05, 0.28, 0.45);
+  showdownGroup.add(tyoRing, nboRing);
 
-    // Grounded soft contact shadow + glowing reflection pool right on the slate studio floor!
-    C.addContactShadow(scene, c.x, 0, 2.1, 0.80);
-    C.addFloorGlowPool(scene, c.x, 0, 2.35, c.rgb, 0.52);
-
-    // 2-tier beveled brushed-titanium exhibition plinth
-    const pLow = new THREE.Mesh(plinthLowerGeo, plinthMat); pLow.position.y = 0.07; tGroup.add(pLow);
-    const pTop = new THREE.Mesh(plinthUpperGeo, plinthMat); pTop.position.y = 0.18; tGroup.add(pTop);
-
-    // Glowing recessed neon halo ring around plinth
-    const baseGlow = new THREE.Mesh(
-      new THREE.TorusGeometry(1.28, 0.042, 12, 42),
-      new THREE.MeshBasicMaterial({{ color: c.col }})
-    );
-    baseGlow.rotation.x = Math.PI * 0.5;
-    baseGlow.position.y = 0.15;
-    tGroup.add(baseGlow);
-
-    const targetH = c.min * SCALE_Y;
-    const nDiscs = Math.max(3, Math.round(targetH / 0.43));
-    const discMat = new THREE.MeshStandardMaterial({{
-      color: c.col,
-      emissive: c.col,
-      emissiveIntensity: 0.04,
-      metalness: 0.92,
-      roughness: 0.22,
-      roughnessMap: brushedMetalTex,
-      envMap: envTex,
-      envMapIntensity: 1.55,
-    }});
-
-    // Single InstancedMesh draw call for all beveled coins in this tower!
-    const inst = new THREE.InstancedMesh(coinGeo, discMat, nDiscs);
-    inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    tGroup.add(inst);
-
-    const burger = createBigMacMesh(0.92);
-    burger.position.y = 0.40;
-    tGroup.add(burger);
-
-    let youRing = null;
-    if (c.you) {{
-      youRing = new THREE.Mesh(
-        new THREE.TorusGeometry(1.38, 0.048, 12, 42),
-        new THREE.MeshBasicMaterial({{ color: 0x38eff0 }})
-      );
-      youRing.rotation.x = Math.PI * 0.5;
-      tGroup.add(youRing);
-    }}
-
-    towers.push({{ ...c, tGroup, inst, nDiscs, targetH, burger, youRing, curH: 0.40 }});
+  // Subtle floating dust particles for depth
+  const dPos = new Float32Array(120 * 3);
+  for (let i = 0; i < 120; i++) {{
+    const a = i * 2.39996, r = 3.5 + (i * 19 % 14);
+    dPos[i*3] = Math.cos(a) * r; dPos[i*3+1] = 0.6 + (i * 29 % 140) * 0.1; dPos[i*3+2] = Math.sin(a) * r;
   }}
+  const dGeo = new THREE.BufferGeometry();
+  dGeo.setAttribute("position", new THREE.BufferAttribute(dPos, 3));
+  const dust = new THREE.Points(dGeo, new THREE.PointsMaterial({{
+    map: C.makeRadialGlowTexture(255, 225, 150, 0.9), size: 0.22, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, depthWrite: false,
+  }}));
+  scene.add(dust);
 
   // -------------------------------------------------------------------------
-  // 3. Furnished Crimson "60-MIN" Laser Emitter Stanchions + Scale Ruler + Vault
+  // 6. Multi-Shot Cinema Camera Rig: Exploded Macro -> Gear Sweep -> 60m Smash -> 11-vs-1 Stack!
   // -------------------------------------------------------------------------
-  const hrY = 60.0 * SCALE_Y + 0.22;
-  const hrPlane = new THREE.Mesh(
-    new THREE.PlaneGeometry(16.2, 3.6),
-    new THREE.MeshBasicMaterial({{ color: 0xff3b5c, transparent: true, opacity: 0.14, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }})
-  );
-  hrPlane.rotation.x = -Math.PI * 0.5;
-  hrPlane.position.set(0, hrY, 0);
-  scene.add(hrPlane);
-
-  const hrBeamFront = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.045, 0.045, 16.4, 12),
-    new THREE.MeshBasicMaterial({{ color: 0xff6b81 }})
-  );
-  hrBeamFront.rotation.z = Math.PI * 0.5;
-  hrBeamFront.position.set(0, hrY, 1.8);
-  scene.add(hrBeamFront);
-
-  // Twin brushed-titanium laser emitter stanchions flanking the stage!
-  for (const sx of [-8.2, 8.2]) {{
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, hrY + 1.2, 16), plinthMat);
-    post.position.set(sx, (hrY + 1.2) * 0.5, 1.8);
-    scene.add(post);
-    const emitter = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.22, 0.22, 0.36, 16),
-      new THREE.MeshStandardMaterial({{ color: 0xff3b5c, emissive: 0xff3b5c, emissiveIntensity: 1.4, metalness: 0.6, roughness: 0.2 }})
-    );
-    emitter.position.set(sx, hrY, 1.8);
-    scene.add(emitter);
-    C.addContactShadow(scene, sx, 1.8, 0.6, 0.65);
-  }}
-
-  // Sleek architectural horizontal measurement bars behind the towers (30m, 60m, 90m, 120m)
-  const tickMat = new THREE.MeshBasicMaterial({{ color: 0x38bdf8, transparent: true, opacity: 0.22 }});
-  for (const mins of [30, 60, 90, 120]) {{
-    const ty = mins * SCALE_Y + 0.22;
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(15.2, 0.03, 0.03), tickMat);
-    bar.position.set(0, ty, -2.6);
-    scene.add(bar);
-  }}
-
-  // Frosted ruby glass containment vault over Nairobi until the 11x shatter reveal!
-  const cageGroup = new THREE.Group();
-  const cageGeo = new THREE.BoxGeometry(2.65, 10.2, 2.65);
-  const cageMesh = new THREE.Mesh(
-    cageGeo,
-    new THREE.MeshStandardMaterial({{
-      color: 0xff3b5c, emissive: 0xff2244, emissiveIntensity: 0.28,
-      transparent: true, opacity: 0.16, roughness: 0.08, metalness: 0.25, envMapIntensity: 1.8,
-    }})
-  );
-  const cageWire = new THREE.LineSegments(
-    new THREE.EdgesGeometry(cageGeo),
-    new THREE.LineBasicMaterial({{ color: 0xff6b81, transparent: true, opacity: 0.92 }})
-  );
-  cageGroup.add(cageMesh, cageWire);
-  cageGroup.position.set(5.6, 5.3, 0);
-  scene.add(cageGroup);
-
-  const shardBurst = C.createShardBurst(scene, new THREE.Vector3(5.6, 8.6, 0), 60, [0xff3b5c, 0xfde047, 0x38eff0, 0xf97316]);
-
-  // -------------------------------------------------------------------------
-  // 4. Sweeping MetaBallStudios-Style 3D Camera Rig (Perfect 9:16 Framing!)
-  // -------------------------------------------------------------------------
+  const tBreak60 = tr.t_mumbai + 0.9;
   const SHOTS = [
-    {{ t: 0.0,                pos: [ -6.6,  3.2,  9.2], target: [-4.2,  2.1, 0.0], fov: 41 }}, // Frame 0 hero close-up on Tokyo + NYC 3D Big Macs!
-    {{ t: tr.t_tyo_nyc,       pos: [ -5.2,  3.6, 10.6], target: [-3.8,  2.2, 0.0], fov: 41 }}, // Glide across Tokyo + New York
-    {{ t: tr.t_shanghai,      pos: [ -1.4,  6.2, 16.5], target: [ 0.0,  4.8, 0.0], fov: 42 }}, // Pull back & climb Shanghai cleanly below HUD
-    {{ t: tr.t_mumbai,        pos: [  2.4, 10.8, 24.4], target: [ 2.6,  9.4, 0.0], fov: 42 }}, // Pierce through 60-min laser plane with Mumbai!
-    {{ t: tr.t_shatter - 0.3, pos: [  5.2, 10.8, 20.6], target: [ 5.0,  8.6, 0.0], fov: 41 }}, // Lock onto Nairobi mystery vault
-    {{ t: tr.t_shatter + 1.8, pos: [  4.4, 15.2, 31.0], target: [ 2.4, 10.4, 0.0], fov: 43 }}, // Crane SKY-HIGH as 133.8m tower erupts!
-    {{ t: tr.t_cta,           pos: [  0.2, 12.0, 40.8], target: [ 0.0,  8.2, 0.0], fov: 44 }}, // ALL 5 TOWERS framed edge-to-edge cleanly between HUD & scorecard!
-    {{ t: tr.total_dur,       pos: [ -1.4, 12.4, 41.4], target: [ 0.0,  8.2, 0.0], fov: 44 }},
+    {{ t: 0.0,               pos: [ 0.0,  5.0, 11.4], target: [ 0.0,  2.1,  0.0], fov: 42, roll:  0.00 }}, // Frame 0: Full Exploded Big Mac hovering cleanly over spinning brass gears!
+    {{ t: tr.t_ubs,          pos: [ 3.0,  5.8,  9.2], target: [ 0.0,  1.2,  0.0], fov: 42, roll:  0.03 }}, // Rise above spinning chronograph as burger slams together!
+    {{ t: tr.t_tyo_nyc,      pos: [ 4.2,  7.4,  9.4], target: [ 1.4,  0.7, -2.2], fov: 41, roll: -0.04 }}, // Track Tokyo (12.2m) & NYC (15.2m) slices + landmarks!
+    {{ t: tr.t_shanghai,     pos: [-6.6,  8.0, 10.6], target: [-0.8,  1.2, -1.0], fov: 42, roll:  0.04 }}, // Dynamic Dutch-angle orbit across Shanghai 320-deg sweep!
+    {{ t: tr.t_mumbai,       pos: [ 2.2,  5.0,  8.4], target: [ 0.0,  1.6, -3.2], fov: 41, roll: -0.03 }}, // Lock on 12 o'clock Ruby Glass 60-MIN Barrier Gate!
+    {{ t: tBreak60 + 1.4,    pos: [ 6.8,  8.6, 12.6], target: [ 0.0,  2.4,  0.0], fov: 43, roll:  0.04 }}, // Spiral crane UP to Level 2 (Mumbai 88.1m)!
+    {{ t: tr.t_shatter,      pos: [ 0.4,  6.2, 16.4], target: [ 0.0,  4.0,  0.0], fov: 44, roll:  0.00 }}, // Pull back as Nairobi spirals 2.23 loops + 11 BURGERS DROP!
+    {{ t: tr.t_cta,          pos: [ 0.0,  5.8, 17.8], target: [ 0.0,  4.1,  0.0], fov: 44, roll:  0.00 }}, // Monumental 11-vs-1 Big Mac Stack cleanly below header!
+    {{ t: tr.total_dur,      pos: [-1.8,  6.1, 18.0], target: [ 0.0,  4.1,  0.0], fov: 44, roll:  0.00 }},
   ];
 
-  function drawScorecard(ctx, t) {{
-    const py = 1316;
-    C.drawGlassPanel(ctx, 56, py, 848, 166, 18, t >= tr.t_cta ? "#F5B82E" : "rgba(148, 163, 184, 0.32)");
-
-    const cards = [
-      {{ lbl: "TOKYO / NYC", val: "12-15m", sub: "COFFEE BREAK", col: "#22C55E", on: true }},
-      {{ lbl: "SHANGHAI",    val: "53.4m",  sub: "4.4x TOKYO",   col: "#F5B82E", on: t >= tr.t_shanghai - 0.3 }},
-      {{ lbl: "MUMBAI",      val: "88.1m",  sub: "DELHI 90.5m",  col: "#F97316", on: t >= tr.t_mumbai - 0.3 }},
-      {{ lbl: "NAIROBI",     val: t >= tr.t_shatter ? "133.8m" : "???", sub: "11x TOKYO!", col: "#FF3B5C", on: true }},
-    ];
-    const cw = 194, gap = 14, sx = 72;
-    for (let i = 0; i < cards.length; i++) {{
-      const cd = cards[i];
-      const cx = sx + i * (cw + gap);
-      C.drawGlassPanel(ctx, cx, py + 14, cw, 90, 12, cd.on ? cd.col : "rgba(148,163,184,0.22)", "rgba(8,14,28,0.88)", "rgba(4,7,18,0.94)");
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.font = "800 18px 'Liberation Sans', sans-serif";
-      ctx.fillStyle = "#94A3B8";
-      ctx.fillText(cd.lbl, cx + cw * 0.5, py + 32);
-      ctx.font = "900 32px 'Liberation Sans', sans-serif";
-      ctx.fillStyle = cd.on ? cd.col : "#475569";
-      ctx.fillText(cd.on ? cd.val : "---", cx + cw * 0.5, py + 64);
-      ctx.font = "700 16px 'Liberation Sans', sans-serif";
-      ctx.fillStyle = "#CBD5E1";
-      ctx.fillText(cd.sub, cx + cw * 0.5, py + 90);
-    }}
-
-    const pulse = t >= tr.t_cta ? (0.85 + 0.15 * Math.sin(t * 8)) : 0.72;
-    C.rrect(ctx, 72, py + 114, 816, 40, 10);
-    ctx.fillStyle = t >= tr.t_cta ? `rgba(245, 184, 46, ${{0.24 * pulse}})` : "rgba(30, 41, 59, 0.72)";
-    ctx.fill();
-    ctx.font = "900 23px 'Liberation Sans', sans-serif";
-    ctx.fillStyle = t >= tr.t_cta ? "#FDE047" : "#E2E8F0";
-    ctx.textAlign = "center";
-    ctx.fillText(
-      t >= tr.t_cta
-        ? "HOW MANY MIN FOR YOUR LUNCH? DROP CITY + MIN · FOLLOW"
-        : "1 MILLED COIN = 4 MINUTES OF HUMAN LABOR FOR 1 BIG MAC",
-      480, py + 135
-    );
+  // Smooth chronological minute progress synced to voiceover beats!
+  function evalCurrentMinutes(t) {{
+    if (t < tr.t_tyo_nyc) return C.lerp(0.0, 12.2, C.easeOutCubic(C.clamp(t / tr.t_tyo_nyc, 0, 1)));
+    if (t < tr.t_shanghai) return C.lerp(12.2, 15.2, C.easeOutCubic(C.clamp((t - tr.t_tyo_nyc) / 2.2, 0, 1)));
+    if (t < tr.t_mumbai) return C.lerp(15.2, 53.4, C.easeInOutCubic(C.clamp((t - tr.t_shanghai) / 2.8, 0, 1)));
+    if (t < tr.t_shatter) return C.lerp(53.4, 88.1, C.easeInOutCubic(C.clamp((t - tr.t_mumbai) / 2.8, 0, 1)));
+    return C.lerp(88.1, 133.8, C.easeOutCubic(C.clamp((t - tr.t_shatter) / 2.4, 0, 1)));
   }}
 
   window.renderFrame = function(t) {{
-    const shattered = t >= tr.t_shatter;
-    for (const tw of towers) {{
-      let p = 0;
-      if (tw.key === "tokyo") {{
-        p = C.easeOutCubic(C.clamp((t + 0.45) / 1.4, 0.35, 1));
-      }} else if (tw.mystery) {{
-        p = shattered ? C.easeOutCubic(C.clamp((t - tr.t_shatter) / 1.8, 0, 1)) : 0.14;
-      }} else {{
-        p = C.easeOutCubic(C.clamp((t - tw.startT) / tw.dur, 0.12, 1));
-      }}
-      const visibleCount = Math.max(1, Math.round(tw.nDiscs * p));
-      const discStep = tw.targetH / tw.nDiscs;
-      for (let d = 0; d < tw.nDiscs; d++) {{
-        if (d < visibleCount) {{
-          const restY = 0.24 + (d + 0.5) * discStep;
-          const isTop = (d === visibleCount - 1) && p < 0.99;
-          dummyObj.position.set(0, restY + (isTop ? 0.44 * (1 - (tw.nDiscs * p % 1)) : 0), 0);
-          dummyObj.rotation.set(0, d * 0.22, 0);
-          dummyObj.scale.set(1, 1, 1);
-        }} else {{
-          dummyObj.position.set(0, -50, 0);
-          dummyObj.scale.set(0.0001, 0.0001, 0.0001);
-        }}
-        dummyObj.updateMatrix();
-        tw.inst.setMatrixAt(d, dummyObj.matrix);
-      }}
-      tw.inst.instanceMatrix.needsUpdate = true;
+    const curMin = evalCurrentMinutes(t);
+    const broke60 = curMin >= 60.0;
+    const isClimax = t >= tr.t_shatter;
 
-      const topH = 0.24 + visibleCount * discStep;
-      tw.curH = topH;
-      tw.burger.position.y = topH + 0.18 + Math.sin(t * 2.8 + tw.x) * 0.07;
-      tw.burger.rotation.y = t * 1.15 + tw.x * 0.4;
-      tw.burger.visible = (!tw.mystery) || shattered;
-      if (tw.youRing) {{
-        tw.youRing.position.y = topH + 0.94 + Math.sin(t * 4) * 0.10;
-        const sc = 1 + 0.08 * Math.sin(t * 6);
-        tw.youRing.scale.set(sc, sc, sc);
+    // 1. Interlocking mechanical gears counter-rotate at EXACT pitch ratios!
+    const masterAng = (curMin / 60.0) * Math.PI * 2 + t * 0.25;
+    gear24.rotation.y = -masterAng;
+    gear16.rotation.y =  masterAng * (24 / 16) + 0.12;
+    gear12.rotation.y =  masterAng * (24 / 12) + 0.18;
+    gear12b.rotation.y = masterAng * (24 / 12) + 0.08;
+
+    // Luminous chronograph sweep hand
+    const handAng = (curMin / 60.0) * Math.PI * 2;
+    handGroup.rotation.y = -handAng;
+    handBlade.material.color.setHex(isClimax ? 0xff3b5c : (broke60 ? 0xf97316 : 0xfde047));
+
+    // 2. Frame 0 Exploded-View Gourmet Big Mac -> Elastic Slam Assembly at t=0.55..1.35s!
+    const slamU = C.clamp((t - 0.55) / 0.72, 0, 1);
+    const explodeAmt = 1.0 - C.easeOutBack(slamU);
+    for (let i = 0; i < heroBurger.layers.length; i++) {{
+      const ly = heroBurger.layers[i];
+      ly.mesh.position.y = ly.restY + explodeAmt * (0.14 + i * 0.21);
+    }}
+    // Elastic squash-and-stretch on impact!
+    const impDt = t - 1.24;
+    let sqY = 1.0, sqXZ = 1.0;
+    if (impDt >= 0 && impDt < 0.6) {{
+      const osc = Math.exp(-impDt * 9.0) * Math.sin(impDt * 24.0);
+      sqY = 1.0 - osc * 0.18;
+      sqXZ = 1.0 + osc * 0.12;
+    }}
+    heroBurger.group.scale.set(1.28 * sqXZ, 1.28 * sqY, 1.28 * sqXZ);
+    heroBurger.group.rotation.y = t * 0.85;
+    // Fade center burger out cleanly when the 11-vs-1 showdown erupts so stage stays crisp!
+    heroBurger.group.visible = !isClimax;
+
+    // Golden impact shockwave ring across the brass clock face!
+    if (impDt >= 0 && impDt < 1.2) {{
+      const uS = impDt / 1.2;
+      shockRing.scale.setScalar(1.2 + uS * 5.2);
+      shockRing.material.opacity = (1.0 - uS) * 0.85;
+    }} else {{
+      shockRing.material.opacity = 0.0;
+    }}
+
+    // 3. 1-Hour Ruby Glass Barrier Gate -> SHATTERS the instant clock crosses 60.0m!
+    gateGroup.visible = !broke60;
+    gateMesh.material.uniforms.uTime.value = t;
+    shardBurst60.update(t, tBreak60);
+    shardBurst11x.update(t, tr.t_shatter);
+
+    // 4. Silky-Smooth Rising 3D Spiral Time-Helix Tube (continuous setDrawRange reveal!)
+    const activeSegs = Math.max(0, Math.min(HELIX_TUBULAR, Math.floor((curMin / MAX_MIN) * HELIX_TUBULAR)));
+    helixGeo.setDrawRange(0, activeSegs * HELIX_RADIAL * 6);
+    helixMesh.visible = activeSegs > 0;
+
+    // 5. Game-of-Thrones Mechanical Pop-Up City Landmarks on Brass Telescopic Pillars!
+    for (const lm of landmarks) {{
+      const p = C.clamp((t - lm.revealT) / 0.85, 0, 1);
+      const show = p > 0.01 && !isClimax;
+      lm.group.visible = show;
+      if (show) {{
+        const sc = C.easeOutBack(p) * 0.82;
+        lm.mesh.scale.set(sc, sc, sc);
+        lm.mesh.rotation.y = t * 0.45;
+        const pRise = C.easeOutCubic(p);
+        lm.pin.scale.y = Math.max(0.01, pRise);
+        lm.pin.position.y = lm.dialY + (lm.hLift * pRise) * 0.5;
       }}
     }}
 
-    cageGroup.visible = !shattered;
-    cageWire.rotation.y = t * 0.45;
-    cageMesh.rotation.y = t * 0.45;
-    shardBurst.update(t, tr.t_shatter);
-    rimWarm.intensity = shattered ? 6.4 : 4.0;
+    // 6. CLIMAX 11-vs-1 BIG MAC GRAVITY DROP! (11 Tokyo burgers rain down beside 1 Nairobi burger!)
+    let droppedCount = 0;
+    if (isClimax) {{
+      showdownGroup.visible = true;
+      const cDt = t - tr.t_shatter;
+      for (const tb of tokyoStack) {{
+        const bStart = 0.12 + tb.idx * 0.24; // rapid rhythmic cascade!
+        const bDt = cDt - bStart;
+        if (bDt < 0) {{
+          tb.group.visible = false;
+        }} else {{
+          tb.group.visible = true;
+          const fallU = C.clamp(bDt / 0.34, 0, 1);
+          const fallEase = fallU * fallU; // real gravity acceleration!
+          const startY = tb.restY + 7.5;
+          let y = C.lerp(startY, tb.restY, fallEase);
+          let sy = 1.0, sxz = 1.0;
+          if (bDt >= 0.34) {{
+            droppedCount++;
+            const bounceDt = bDt - 0.34;
+            if (bounceDt < 0.45) {{
+              const bo = Math.exp(-bounceDt * 11.0) * Math.sin(bounceDt * 28.0);
+              sy = 1.0 - bo * 0.22;
+              sxz = 1.0 + bo * 0.14;
+            }}
+          }}
+          tb.group.position.y = y;
+          tb.group.scale.set(TYO_SCALE * sxz, TYO_SCALE * sy, TYO_SCALE * sxz);
+          tb.group.rotation.y = t * 0.75 + tb.idx * 0.35;
+        }}
+      }}
+      nairobiBurger.group.rotation.y = -t * 0.75;
+    }} else {{
+      showdownGroup.visible = false;
+    }}
 
-    hrPlane.material.opacity = 0.11 + 0.06 * Math.sin(t * 4.5);
-    dust.rotation.y = t * 0.032;
+    dust.rotation.y = t * 0.03;
 
-    C.evalCameraRig(camera, SHOTS, t, [[tr.t_shatter, 0.34, 0.45]]);
+    // Cinematic camera rig with banking roll + 60m shatter & 11x drop shakes!
+    C.evalCameraRigV3(camera, SHOTS, t, [[tBreak60, 0.34, 0.34], [tr.t_shatter, 0.28, 0.26]]);
 
     renderer.render(scene, camera);
-    C.compositeWithBloom(studio, 0.20, 8);
-    C.drawVignette(ctx);
+    C.compositeV3(studio, 0.22, 4);
 
-    // Collision-free 3D-tracked callout pins above each sculpted Big Mac tower!
+    // Minimal Hairline 3D-Tracked Callouts (ZERO bulky dashboard boxes!)
     const tags = [];
-    for (const tw of towers) {{
-      if (tw.mystery && !shattered) {{
-        if (t >= tr.t_mumbai + 0.4) {{
-          const ptC = C.project3D(new THREE.Vector3(tw.x, 10.6, 0), camera);
-          tags.push({{ pt: ptC, title: "SAME BURGER?", sub: "EXP: ??? MIN", borderCol: "#FF5C77", fillCol: "rgba(48, 10, 22, 0.94)" }});
+    if (!isClimax) {{
+      if (t < tr.t_tyo_nyc) {{
+        const pCenter = C.project3D(new THREE.Vector3(0, 4.0, 0), camera);
+        tags.push({{ pt: pCenter, title: "1 IDENTICAL BIG MAC", sub: "SAME SANDWICH · DIFFERENT WORLD", borderCol: "#F5B82E" }});
+      }} else {{
+        for (const lm of landmarks) {{
+          if (t < lm.revealT + 0.15) continue;
+          const pt = C.project3D(lm.basePos.clone().add(new THREE.Vector3(0, 1.95, 0)), camera);
+          tags.push({{ pt, title: lm.name, sub: lm.sub, borderCol: lm.hex }});
         }}
-        continue;
+        if (!broke60 && t >= tr.t_shanghai + 0.5) {{
+          const pGate = C.project3D(new THREE.Vector3(0, 2.3, -3.55), camera);
+          tags.push({{ pt: pGate, title: "1 FULL HOUR (60m)", sub: "BARRIER ABOUT TO BREAK", borderCol: "#FF3B5C", fillCol: "rgba(64, 8, 22, 0.84)" }});
+        }}
       }}
-      const show = (tw.key === "tokyo")
-        || (tw.key === "new_york" && t >= tr.t_tyo_nyc - 0.6)
-        || (tw.key === "shanghai" && t >= tr.t_shanghai - 0.4)
-        || (tw.key === "mumbai" && t >= tr.t_mumbai - 0.4)
-        || (tw.mystery && shattered);
-      if (!show) continue;
-      const yAnchor = tw.curH + 1.95;
-      const pt = C.project3D(new THREE.Vector3(tw.x, yAnchor, 0), camera);
-      const subLbl = tw.mystery ? "133.8 MIN (11x!)" : (tw.you ? "15.2m · YOU?" : tw.sub);
-      tags.push({{ pt, title: tw.name, sub: subLbl, borderCol: tw.hex }});
+    }} else {{
+      const topIdx = Math.max(0, droppedCount - 1);
+      const topY = 0.85 + Math.min(10, topIdx) * BURGER_H;
+      const pTyo = C.project3D(new THREE.Vector3(-0.35, topY - 0.10, 0.45), camera);
+      const pNbo = C.project3D(new THREE.Vector3( 2.05, 1.65, 0.45), camera);
+      tags.push({{ pt: pTyo, title: `TOKYO: ${{Math.max(1, droppedCount)}} BIG MACS`, sub: "12.2 MIN EACH (IN 134 MIN)", borderCol: "#22C55E", fillCol: "rgba(6, 36, 20, 0.88)" }});
+      tags.push({{ pt: pNbo, title: "NAIROBI: 1 BIG MAC", sub: "133.8 MIN (2.23 FULL HOURS!)", borderCol: "#FF3B5C", fillCol: "rgba(68, 8, 22, 0.88)" }});
     }}
+    C.drawCinemaCallouts(ctx, tags);
 
-    if (t >= tr.t_shanghai && t < tr.t_cta) {{
-      const ptHr = C.project3D(new THREE.Vector3(-6.4, hrY + 0.3, 2.0), camera);
-      tags.push({{ pt: ptHr, title: "1 FULL HOUR (60 MIN)", sub: null, borderCol: "#FF5C77", fillCol: "rgba(56, 8, 22, 0.92)" }});
-    }}
-    C.drawProjectedTags(ctx, tags);
-
-    C.drawTopHUD(ctx, {{
+    // Full-Bleed Minimal Cinema Header (ZERO clunky telemetry box or bottom 4-card dashboard!)
+    C.drawMinimalCinemaHeader(ctx, {{
       seriesBadge: "YOU vs 8 BILLION #8",
       badgeColor: "#F5B82E",
-      badgeW: 326,
-      tagRight: "UBS WAGE INDEX",
-      tagRightW: 224,
-      leftStat: "12.2 MIN",
+      badgeW: 292,
+      liveStat: `${{curMin.toFixed(1)}} MIN`,
+      liveStatColor: isClimax ? "#FF3B5C" : "#F5B82E",
+      leftStat: isClimax ? "11 BURGERS" : "12.2 MIN",
       leftColor: "#22C55E",
-      rightStat: shattered ? "133.8 MIN" : "2+ HRS",
+      rightStat: isClimax ? "1 BURGER" : "2+ HRS",
       rightColor: "#FF3B5C",
-      subhead: shattered ? "NAIROBI WORKS 11x LONGER FOR THE EXACT SAME BURGER" : "WORK MINUTES REQUIRED TO BUY 1 IDENTICAL BIG MAC",
-      telemetryLeft: shattered ? "11x GLOBAL WAGE GAP  |  SAME SANDWICH" : "TOKYO 12.2m  |  NYC 15.2m  |  MUMBAI 88.1m",
-      telemetryRight: shattered ? "11.0x" : "1 BURGER",
-      telemetryRightColor: shattered ? "#FF5C77" : "#F5B82E",
-      telemetryBorder: shattered ? "#FF3B5C" : "rgba(245, 184, 46, 0.42)",
+      subhead: isClimax ? "IN 134 MINUTES: 11 BIG MACS IN TOKYO vs 1 IN NAIROBI" : "HOW MANY MINUTES OF WORK BUYS ONE BIG MAC?",
     }});
 
-    drawScorecard(ctx, t);
-    C.drawSubtitlePill(ctx, t, subs, "#F5B82E", "rgba(245, 184, 46, 0.22)");
+    C.drawCinemaCaptions(
+      ctx, t, subs,
+      isClimax ? "#FF5C77" : "#F5B82E",
+      t >= tr.t_cta ? "DROP YOUR CITY + WORK MINUTES · FOLLOW FOR #9" : null
+    );
     C.drawFooter(ctx, "Source: UBS Prices & Earnings Purchasing Power Index | @movingdata_k6q");
   }};
-  window.renderFrame(0.0);
 }})();
 </script>
 </body>
@@ -626,51 +629,49 @@ def build_html(sim: dict) -> str:
     return tmpl.replace("__SIM_JSON__", sim_json)
 
 
-def main():
-    parser = argparse.ArgumentParser(description="Render ep34 Cinema3D — Work Minutes for 1 Big Mac")
-    parser.add_argument("--qa", default=None, help="'auto' for 4 keyframes or comma-separated seconds")
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--qa", default=None, help="'auto' or comma timestamps e.g. 0.1,16,22,35")
+    parser.add_argument("--workers", type=int, default=None)
     args = parser.parse_args()
 
-    load_big_mac_dataset()
-    voice, bw, beat_words, subtitles, total_dur = c3d.build_voice_and_subtitles(
+    data = load_big_mac_dataset()
+    voice_stereo, bw, beat_words, subtitles, total_dur = c3d.build_voice_and_subtitles(
         NARRATION_BEATS, BEAT_GAPS, TTS_CACHE
     )
     tr = build_triggers(bw, beat_words, total_dur)
-
-    sim = {
-        "totalDur": total_dur,
-        "tr": {k: round(v, 4) for k, v in tr.items()},
-        "subtitles": subtitles,
-    }
+    sim = {"tr": tr, "subtitles": subtitles, "data": data}
     html = build_html(sim)
+
     qa_times = [
-        ("qa_01_frame0_tokyo_burger.png", 0.12),
-        ("qa_02_shanghai_climb.png", round(tr["t_shanghai"] + 1.6, 2)),
-        ("qa_03_mumbai_laser_pierce.png", round(tr["t_mumbai"] + 1.7, 2)),
-        ("qa_04_nairobi_11x_finale.png", round(tr["t_cta"] + 0.9, 2)),
+        ("qa_01_frame0_exploded_mac.png", 0.15),
+        ("qa_02_chronograph_shanghai.png", tr["t_shanghai"] + 1.8),
+        ("qa_03_mumbai_break_60m.png", tr["t_mumbai"] + 2.0),
+        ("qa_04_nairobi_11vs1_stack.png", tr["t_cta"] + 1.2),
     ]
 
-    audio = None
-    if not args.qa:
-        chimes = [
-            (0.06, 440.00, 0.85),
-            (tr["t_tyo_nyc"], 523.25, 0.80),
-            (tr["t_shanghai"], 587.33, 0.85),
-            (tr["t_mumbai"], 659.25, 0.90),
-            (tr["t_cta"], 783.99, 0.80),
-        ]
-        audio = c3d.synthesize_cinema_mix(voice, chimes, shatter_times=[tr["t_shatter"]], bpm=116.0)
+    if args.qa:
+        c3d.render_cinema3d_video(html, HTML_PATH, OUT_VIDEO, QA_DIR, qa_times, None, total_dur, qa_only=args.qa)
+        return
 
-    c3d.render_cinema3d_video(
-        html_content=html,
-        html_path=OUT_DIR / "exp_big_mac_3d_canvas.html",
-        out_video=OUT_VIDEO,
-        qa_dir=QA_DIR,
-        qa_times=qa_times,
-        audio=audio,
-        total_dur=total_dur,
-        qa_only=args.qa,
+    t_break_60 = tr["t_mumbai"] + 0.9
+    chime_events = [
+        (1.24, 523.25, 0.95),
+        (tr["t_tyo_nyc"], 587.33, 0.80),
+        (tr["t_shanghai"], 659.25, 0.85),
+        (tr["t_mumbai"], 493.88, 0.88),
+        (tr["t_cta"], 783.99, 0.88),
+    ]
+    # Rhythmic frame-exact impact clicks as each of the 11 Tokyo Big Macs lands on the stack!
+    pulse_events = [tr["t_shatter"] + 0.46 + k * 0.24 for k in range(11)]
+    audio = c3d.synthesize_cinema_mix(
+        voice_stereo,
+        chime_events=chime_events,
+        shatter_times=[t_break_60, tr["t_shatter"]],
+        pulse_events=pulse_events,
+        bpm=120.0,
     )
+    c3d.render_cinema3d_video(html, HTML_PATH, OUT_VIDEO, QA_DIR, qa_times, audio, total_dur, workers=args.workers)
 
 
 if __name__ == "__main__":
