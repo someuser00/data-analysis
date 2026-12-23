@@ -1,0 +1,6 @@
+tier_key,label,hazard_ratio,risk_pct,active_min,source
+fit_low_sit,Fit + <4h Sit,1.00,0,60,"Ekelund et al., The Lancet 2016 (n=1005791)"
+fit_8h_desk,Fit + 8h Desk,1.04,4,60,"Ekelund et al., The Lancet 2016 (n=1005791)"
+unfit_low_sit,Unfit + <4h Sit,1.27,27,5,"Ekelund et al., The Lancet 2016 (n=1005791)"
+unfit_8h_desk,Unfit + 8h Desk,1.59,59,5,"Ekelund et al., The Lancet 2016 (n=1005791)"
+tv_5h_night,Inactive + 5h+ TV,1.93,93,5,"Ekelund et al., The Lancet 2016 (n=1005791)"

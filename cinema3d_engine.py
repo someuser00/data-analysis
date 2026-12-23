@@ -1200,7 +1200,7 @@ window.Cinema3D = (() => {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
 
-    const v3W = opts.rw || 720, v3H = opts.rh || 1280;
+    const v3W = opts.rw || 576, v3H = opts.rh || 1024;
     const glCanvas = document.createElement("canvas");
     glCanvas.width = v3W;
     glCanvas.height = v3H;
@@ -2034,11 +2034,20 @@ window.Cinema3D = (() => {
 
     return {
       root, hips, torsoPivot, headPivot, heartSocket, mouthAnchor, carrySocket,
+      torsoMesh, chestCap,
       leftArm, rightArm, leftLeg, rightLeg,
       lBrow, rBrow, mouth,
       chestStripe,
       torsoMat, limbMat, pantsMat, shoeMat, accMat,
       allMats: [torsoMat, limbMat, pantsMat, shoeMat, darkMat, accMat],
+      setBellyScale(s) {
+        // Expands waist/abdomen organically for Waist-to-Height test!
+        const w = 1.06 * s, d = 0.78 * (1.0 + (s - 1.0) * 1.35);
+        torsoMesh.scale.set(w, 1.0, d);
+        chestCap.scale.set(1.06 * (1.0 + (s - 1.0) * 0.88), 0.52, 0.78 * (1.0 + (s - 1.0) * 1.15));
+        chestStripe.scale.set(w, 1.0, d * 1.02);
+        pelvis.scale.set(1.18 * (1.0 + (s - 1.0) * 0.65), 0.72, 0.85 * (1.0 + (s - 1.0) * 0.9));
+      },
       setXRay(v, colHex = 0x22d3ee) {
         const isTr = v > 0.02 || isGhost;
         torsoMat.uniforms.uXRay.value = v;
@@ -2046,7 +2055,6 @@ window.Cinema3D = (() => {
         torsoMat.transparent = isTr;
         torsoMat.depthWrite = !isTr;
         chestStripe.visible = v < 0.15;
-        // Gently fade limbs slightly during full chest X-Ray so heart dominates cleanly!
         const lFade = v * 0.48;
         for (const m of [limbMat, pantsMat, accMat]) {
           m.uniforms.uXRay.value = lFade;
@@ -2060,13 +2068,13 @@ window.Cinema3D = (() => {
 
   function poseSimCharacter(rig, mode, phase, opts = {}) {
     const fatigue = opts.fatigue || 0;
-    // Reset defaults
+    // Reset defaults (negative Z on left arm / positive Z on right arm spreads outward!)
     rig.hips.position.set(0, 0.94, 0);
     rig.hips.rotation.set(0, 0, 0);
     rig.torsoPivot.rotation.set(0, 0, 0);
     rig.headPivot.rotation.set(0, 0, 0);
-    rig.leftArm.shoulder.rotation.set(0, 0, 0.10);
-    rig.rightArm.shoulder.rotation.set(0, 0, -0.10);
+    rig.leftArm.shoulder.rotation.set(0, 0, -0.08);
+    rig.rightArm.shoulder.rotation.set(0, 0, 0.08);
     rig.leftArm.elbow.rotation.set(-0.25, 0, 0);
     rig.rightArm.elbow.rotation.set(-0.25, 0, 0);
     rig.leftLeg.hip.rotation.set(0, 0, 0);
@@ -2078,7 +2086,6 @@ window.Cinema3D = (() => {
     rig.mouth.scale.set(1.1, 0.24, 0.5);
 
     if (mode === "climb") {
-      // Dynamic articulated stair-climbing gait (high knee lift + opposite arm drive!)
       const sL = Math.sin(phase);
       const sR = Math.sin(phase + Math.PI);
       const liftL = Math.max(0, sL);
@@ -2105,32 +2112,141 @@ window.Cinema3D = (() => {
         rig.rBrow.rotation.z = -0.22 * fatigue;
         rig.mouth.scale.set(1.1, 0.35 + fatigue * 0.55, 0.6);
       }
+    } else if (mode === "walk") {
+      // Natural brisk or shuffling flat-ground walking gait (`opts.stride` scales energy!)
+      const stride = opts.stride !== undefined ? opts.stride : 0.72;
+      const sL = Math.sin(phase);
+      const sR = Math.sin(phase + Math.PI);
+      rig.hips.position.y = 0.92 + Math.abs(sL) * 0.045 * stride - fatigue * 0.06;
+      rig.hips.rotation.y = sL * 0.10 * stride;
+      rig.torsoPivot.rotation.x = 0.08 + fatigue * 0.38;
+      rig.headPivot.rotation.x  = -0.04 + fatigue * 0.20;
+
+      rig.leftLeg.hip.rotation.x   = -sL * 0.62 * stride;
+      rig.leftLeg.knee.rotation.x  = Math.max(0, sL) * 0.55 * stride + fatigue * 0.22;
+      rig.rightLeg.hip.rotation.x  = -sR * 0.62 * stride;
+      rig.rightLeg.knee.rotation.x = Math.max(0, sR) * 0.55 * stride + fatigue * 0.22;
+
+      rig.leftArm.shoulder.rotation.x  =  sL * 0.68 * stride;
+      rig.leftArm.elbow.rotation.x     = -0.35 - Math.max(0, -sL) * 0.48 * stride;
+      rig.rightArm.shoulder.rotation.x =  sR * 0.68 * stride;
+      rig.rightArm.elbow.rotation.x    = -0.35 - Math.max(0, -sR) * 0.48 * stride;
+      if (fatigue > 0.3) {
+        rig.lBrow.rotation.z =  0.24 * fatigue;
+        rig.rBrow.rotation.z = -0.24 * fatigue;
+      }
     } else if (mode === "huff") {
-      // Exhausted HANDS-ON-KNEES huffing & puffing pose with heavy chest heave!
-      const pant = Math.sin(phase); // fast labored inhale/exhale cycle
+      const pant = Math.sin(phase);
       const heave = 0.5 + 0.5 * pant;
       rig.hips.position.y = 0.80 + heave * 0.035;
       rig.torsoPivot.rotation.x = 0.86 - heave * 0.12;
       rig.headPivot.rotation.x  = 0.18 + heave * 0.16;
 
-      // Slightly staggered braced athletic stance
       rig.leftLeg.hip.rotation.x   = -0.58;
       rig.leftLeg.knee.rotation.x  =  0.76;
       rig.rightLeg.hip.rotation.x  = -0.44;
       rig.rightLeg.knee.rotation.x =  0.62;
 
-      // Arms angled firmly down onto bent knees!
       rig.leftArm.shoulder.rotation.set(-0.56 - heave * 0.08, 0, 0.16);
       rig.leftArm.elbow.rotation.x  = -0.28;
       rig.rightArm.shoulder.rotation.set(-0.56 - heave * 0.08, 0, -0.16);
       rig.rightArm.elbow.rotation.x = -0.28;
 
-      // Visibly distressed furrowed brow + gasping open mouth!
       rig.lBrow.rotation.z =  0.34;
       rig.rBrow.rotation.z = -0.34;
       rig.mouth.scale.set(1.25, 0.65 + heave * 0.65, 0.7);
+    } else if (mode === "sit_desk") {
+      // Hunched office desk worker typing on keyboard (`fatigue` deepens slump!)
+      const typ = Math.sin(phase);
+      rig.hips.position.y = 0.58;
+      rig.torsoPivot.rotation.x = 0.14 + fatigue * 0.34;
+      rig.headPivot.rotation.x  = 0.08 + fatigue * 0.24;
+      rig.leftLeg.hip.rotation.x = -1.48;  rig.leftLeg.knee.rotation.x = 1.48;
+      rig.rightLeg.hip.rotation.x = -1.48; rig.rightLeg.knee.rotation.x = 1.48;
+      rig.leftArm.shoulder.rotation.set(-0.78 + typ * 0.06, 0.14, 0.08);
+      rig.rightArm.shoulder.rotation.set(-0.78 - typ * 0.06, -0.14, -0.08);
+      rig.leftArm.elbow.rotation.x  = -0.92 + typ * 0.12;
+      rig.rightArm.elbow.rotation.x = -0.92 - typ * 0.12;
+      if (fatigue > 0.3) {
+        rig.lBrow.rotation.z = 0.26 * fatigue; rig.rBrow.rotation.z = -0.26 * fatigue;
+      }
+    } else if (mode === "sit_couch") {
+      // Slouched back deeply on TV sofa!
+      const bob = Math.sin(phase);
+      rig.hips.position.y = 0.50;
+      rig.torsoPivot.rotation.x = -0.32;
+      rig.headPivot.rotation.x  = 0.26 + bob * 0.04;
+      rig.leftLeg.hip.rotation.x = -1.15;  rig.leftLeg.knee.rotation.x = 0.85;
+      rig.rightLeg.hip.rotation.x = -1.10; rig.rightLeg.knee.rotation.x = 0.80;
+      rig.leftArm.shoulder.rotation.set(-0.35, 0.1, -0.22);
+      rig.rightArm.shoulder.rotation.set(-0.55, -0.15, 0.18);
+      rig.leftArm.elbow.rotation.x = -0.65;
+      rig.rightArm.elbow.rotation.x = -0.85;
+      rig.lBrow.rotation.z = 0.22; rig.rBrow.rotation.z = -0.22;
+    } else if (mode === "drive") {
+      // Sitting inside commuter car gripping steering wheel!
+      const steer = Math.sin(phase) * 0.14;
+      rig.hips.position.y = 0.56;
+      rig.torsoPivot.rotation.x = 0.08 + fatigue * 0.28;
+      rig.headPivot.rotation.x  = fatigue * 0.20 + Math.sin(phase * 0.7) * 0.05;
+      rig.leftLeg.hip.rotation.x = -1.38;  rig.leftLeg.knee.rotation.x = 1.25;
+      rig.rightLeg.hip.rotation.x = -1.35; rig.rightLeg.knee.rotation.x = 1.20;
+      rig.leftArm.shoulder.rotation.set(-1.12 + steer, 0.18, 0.08);
+      rig.rightArm.shoulder.rotation.set(-1.12 - steer, -0.18, -0.08);
+      rig.leftArm.elbow.rotation.x  = -0.52;
+      rig.rightArm.elbow.rotation.x = -0.52;
+      if (fatigue > 0.35) {
+        rig.lBrow.rotation.z = 0.28 * fatigue; rig.rBrow.rotation.z = -0.28 * fatigue;
+        rig.mouth.scale.set(1.15, 0.38 + fatigue * 0.45, 0.6);
+      }
+    } else if (mode === "sleep_bed") {
+      // Lying flat in bed (`opts.sitUp` 0=asleep flat, 1=bolted upright groggy!)
+      const sit = opts.sitUp || 0;
+      const breath = Math.sin(phase);
+      rig.hips.position.y = 0.24;
+      rig.hips.rotation.x = lerp(-Math.PI * 0.48, 0.0, sit);
+      rig.torsoPivot.rotation.x = lerp(0.0, 0.22 + fatigue * 0.25, sit) + breath * 0.025;
+      rig.headPivot.rotation.x  = lerp(0.10, 0.18 * fatigue, sit);
+      rig.leftLeg.hip.rotation.x  = lerp(0.04, -1.45, sit);
+      rig.rightLeg.hip.rotation.x = lerp(-0.04, -1.40, sit);
+      rig.leftLeg.knee.rotation.x = lerp(0.12, 0.35, sit);
+      rig.rightLeg.knee.rotation.x = lerp(0.08, 0.30, sit);
+      if (sit > 0.4 && fatigue > 0.4) {
+        // Exhausted hands rubbing head/temples!
+        rig.leftArm.shoulder.rotation.set(-2.05, 0.32, 0.35);
+        rig.rightArm.shoulder.rotation.set(-2.05, -0.32, -0.35);
+        rig.leftArm.elbow.rotation.x = -1.65;
+        rig.rightArm.elbow.rotation.x = -1.65;
+        rig.lBrow.rotation.z = 0.32; rig.rBrow.rotation.z = -0.32;
+        rig.mouth.scale.set(1.2, 0.65, 0.6);
+      } else {
+        rig.leftArm.shoulder.rotation.set(-0.25, 0, -0.18);
+        rig.rightArm.shoulder.rotation.set(-0.35, 0, 0.18);
+        rig.leftArm.elbow.rotation.x = -0.55;
+        rig.rightArm.elbow.rotation.x = -0.65;
+      }
+    } else if (mode === "stand_measure") {
+      // Standing tall with arms opened cleanly outward while glowing 0.5 string wraps around waist!
+      const bob = Math.sin(phase) * 0.02;
+      rig.hips.position.y = 0.94 + bob;
+      rig.leftArm.shoulder.rotation.set(-0.10, 0, -0.46 - fatigue * 0.14);
+      rig.rightArm.shoulder.rotation.set(-0.10, 0,  0.46 + fatigue * 0.14);
+      rig.leftArm.elbow.rotation.x = -0.18;
+      rig.rightArm.elbow.rotation.x = -0.18;
+      if (fatigue > 0.3) {
+        rig.lBrow.rotation.z = 0.28 * fatigue; rig.rBrow.rotation.z = -0.28 * fatigue;
+        rig.mouth.scale.set(1.15, 0.45 + fatigue * 0.35, 0.6);
+      }
+    } else if (mode === "present") {
+      // Confident presenter gesturing outward toward rising 3D crowds/towers!
+      const g = Math.sin(phase);
+      rig.hips.position.y = 0.94 + Math.abs(g) * 0.03;
+      rig.torsoPivot.rotation.y = g * 0.18;
+      rig.leftArm.shoulder.rotation.set(-0.45, 0.12, -0.24);
+      rig.rightArm.shoulder.rotation.set(-1.35 - g * 0.28, -0.25, 0.34);
+      rig.leftArm.elbow.rotation.x = -0.55;
+      rig.rightArm.elbow.rotation.x = -0.40;
     } else if (mode === "brick_stack") {
-      // Articulated brick-piling cycle: bend & grab -> hoist -> lean & slam brick onto tower!
       const cyc = ((phase % 1) + 1) % 1;
       const lift = Math.sin(cyc * Math.PI);
       const slam = cyc > 0.55 ? Math.sin(((cyc - 0.55) / 0.45) * Math.PI) : 0;
@@ -2144,7 +2260,6 @@ window.Cinema3D = (() => {
       rig.rightLeg.hip.rotation.x  = -0.18 - lift * 0.12;
       rig.rightLeg.knee.rotation.x =  0.32 + lift * 0.16;
 
-      // Both arms holding brick cleanly at left & right ends!
       const armPitch = -0.68 - lift * 0.62 + slam * 0.42;
       rig.leftArm.shoulder.rotation.set(armPitch,  0.08,  0.10);
       rig.rightArm.shoulder.rotation.set(armPitch, -0.08, -0.10);
@@ -2158,11 +2273,10 @@ window.Cinema3D = (() => {
         rig.mouth.scale.set(1.15, 0.35 + fatigue * 0.55, 0.6);
       }
     } else if (mode === "reach_burger") {
-      // Stretching high on tiptoes reaching up with both hands for the floating Big Mac!
       const bob = Math.sin(phase);
       rig.hips.position.y = 0.99 + Math.max(0, bob) * 0.06;
       rig.torsoPivot.rotation.x = -0.12 - Math.max(0, bob) * 0.06;
-      rig.headPivot.rotation.x  = -0.42; // looking straight up at the burger!
+      rig.headPivot.rotation.x  = -0.42;
 
       rig.leftLeg.hip.rotation.x  = -0.06;
       rig.rightLeg.hip.rotation.x =  0.08;
@@ -2174,14 +2288,15 @@ window.Cinema3D = (() => {
         rig.mouth.scale.set(1.2, 0.65, 0.6);
       }
     } else if (mode === "celebrate") {
+      // Triumphant wide V-arms cheer cleanly clear of face!
       const bob = Math.sin(phase);
       rig.hips.position.y = 0.94 + Math.abs(bob) * 0.08;
       rig.torsoPivot.rotation.x = -0.06;
       rig.headPivot.rotation.x  = -0.12;
-      rig.leftArm.shoulder.rotation.set(-2.35, 0,  0.42 + bob * 0.14);
-      rig.rightArm.shoulder.rotation.set(-2.35, 0, -0.42 - bob * 0.14);
-      rig.leftArm.elbow.rotation.x  = -0.35;
-      rig.rightArm.elbow.rotation.x = -0.35;
+      rig.leftArm.shoulder.rotation.set(-2.62, 0, -0.46 - bob * 0.14);
+      rig.rightArm.shoulder.rotation.set(-2.62, 0,  0.46 + bob * 0.14);
+      rig.leftArm.elbow.rotation.x  = -0.18;
+      rig.rightArm.elbow.rotation.x = -0.18;
     }
   }
 
@@ -2339,7 +2454,7 @@ def render_cinema3d_video(
 
     assert audio is not None, "audio array required for full video render"
     total_frames = int(round(total_dur * FPS))
-    n_workers = workers or min(2, max(1, (os.cpu_count() or 2) // 2))
+    n_workers = workers or min(3, max(1, (os.cpu_count() or 2) - 1))
     t0 = time.time()
     print(
         f"[cinema3d] Rendering {total_frames} frames ({total_dur:.2f}s @ {FPS}fps) "

@@ -1,0 +1,6 @@
+tier_key,label,ratio,years_lost_men,years_lost_women,source
+healthy,Under 0.50,0.48,0.0,0.0,"Ashwell et al., PLoS One 2014 (UK HALS 20-yr)"
+action,Ratio 0.52,0.52,1.7,1.4,"Ashwell et al., PLoS One 2014 (UK HALS 20-yr)"
+elevated,Ratio 0.60,0.60,4.2,3.4,"Ashwell et al., PLoS One 2014 (UK HALS 20-yr)"
+high,Ratio 0.70,0.70,14.0,9.0,"Ashwell et al., PLoS One 2014 (UK HALS 20-yr)"
+extreme,Ratio 0.80+,0.80,20.0,10.0,"Ashwell et al., PLoS One 2014 (UK HALS 20-yr)"

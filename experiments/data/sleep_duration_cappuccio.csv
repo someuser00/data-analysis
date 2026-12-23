@@ -1,0 +1,6 @@
+tier_key,label,hours_mid,risk_pct,note,source
+under_6h,Under 6 hrs,5.0,48,"CHD risk jump (+48%)","Cappuccio et al., Sleep 2010 & EHJ 2011 (n=474684)"
+six_h,6 hours,6.0,12,"Mildly elevated (+12%)","Cappuccio et al., Sleep 2010 & EHJ 2011 (n=474684)"
+seven_h,7 hours,7.0,0,"Lowest death curve (0% base)","Cappuccio et al., Sleep 2010 & EHJ 2011 (n=474684)"
+eight_h,8 hours,8.0,6,"Healthy upper edge (+6%)","Cappuccio et al., Sleep 2010 & EHJ 2011 (n=474684)"
+nine_plus,9+ hours,9.5,38,"CHD & silent illness signal (+38%)","Cappuccio et al., Sleep 2010 & EHJ 2011 (n=474684)"

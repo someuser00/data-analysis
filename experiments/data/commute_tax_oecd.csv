@@ -1,0 +1,6 @@
+country_key,country,code,daily_min,hours_per_yr,full_days_yr,source
+finland,Finland,FIN,42,175,7.3,"OECD Time Use / Work-Life Index 2025"
+usa,United States,USA,54,225,9.4,"OECD Time Use / Work-Life Index 2025 & US Census ACS"
+mexico,Mexico,MEX,72,300,12.5,"OECD Time Use / Work-Life Index 2025"
+japan,Japan,JPN,80,333,13.9,"OECD Time Use / Work-Life Index 2025"
+south_korea,South Korea,KOR,116,483,20.1,"OECD Time Use / Work-Life Index 2025"
