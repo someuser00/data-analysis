@@ -10,7 +10,9 @@
     "bt_04_resting_heart_rate",
     "ig_05_global_college_degree",
     "bt_05_vo2max_vs_smoking",
-    "ig_09_paid_vacation_days"
+    "ig_09_paid_vacation_days",
+    "bt_09_stair_climb_60s",
+    "ig_07_big_mac_work_minutes"
   ],
   "promotion_queue": [],
   "published": {
@@ -554,7 +556,46 @@
       "facebook_video_id": "4101992139941626",
       "facebook_post_id": "122112375123572486",
       "facebook_published_at_utc": "2026-12-22T04:49:31.338384+00:00"
+    },
+    "ep33_body_test_stair_climb_60s": {
+      "spec": "episodes/ep33_body_test_stair_climb_60s.json",
+      "privacy": "public",
+      "youtube": true,
+      "instagram": false,
+      "facebook": true,
+      "series": "BODY TEST #6",
+      "topic_bank_id": "bt_09_stair_climb_60s",
+      "assigned_platforms": [
+        "youtube",
+        "facebook"
+      ],
+      "track": "youtube",
+      "fb_source_track": "youtube",
+      "runtime_s": 37.25,
+      "youtube_id": "zbwxRMBerds",
+      "youtube_published_at_utc": "2026-12-23T15:14:30.255694+00:00",
+      "published_at_utc": "2026-12-23T15:14:36.192388+00:00",
+      "facebook_video_id": "2569616643527780",
+      "facebook_post_id": "122112870255572486",
+      "facebook_published_at_utc": "2026-12-23T15:14:36.192388+00:00"
+    },
+    "ep34_you_vs_8b_big_mac_minutes": {
+      "spec": "episodes/ep34_you_vs_8b_big_mac_minutes.json",
+      "privacy": "public",
+      "youtube": false,
+      "instagram": true,
+      "facebook": false,
+      "series": "YOU vs 8 BILLION #8",
+      "topic_bank_id": "ig_07_big_mac_work_minutes",
+      "assigned_platforms": [
+        "instagram"
+      ],
+      "track": "instagram",
+      "runtime_s": 35.54,
+      "instagram_media_id": "17929516347451022",
+      "instagram_published_at_utc": "2026-12-23T15:22:04.345879+00:00",
+      "published_at_utc": "2026-12-23T15:22:04.345879+00:00"
     }
   },
-  "last_fb_source_track": "instagram"
+  "last_fb_source_track": "youtube"
 }
