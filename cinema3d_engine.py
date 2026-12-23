@@ -1794,6 +1794,453 @@ window.Cinema3D = (() => {
     }
   }
 
+  // =========================================================================
+  // STUDIO v4: Articulated 3D Sim Character Rig + X-Ray Dissolve + Procedural Poses + Breath/Sweat FX
+  // =========================================================================
+  function makeCharacterShader(opts = {}) {
+    return new THREE.ShaderMaterial({
+      uniforms: {
+        uColor:   { value: new THREE.Color(opts.color !== undefined ? opts.color : 0x38bdf8) },
+        uRimCol:  { value: new THREE.Color(opts.rimColor !== undefined ? opts.rimColor : 0x38eff0) },
+        uXRay:    { value: 0.0 },
+        uXRayCol: { value: new THREE.Color(opts.xrayColor !== undefined ? opts.xrayColor : 0x22d3ee) },
+        uSpec:    { value: opts.spec !== undefined ? opts.spec : 0.34 },
+        uOpacity: { value: opts.opacity !== undefined ? opts.opacity : 1.0 },
+      },
+      vertexShader: `
+        varying vec3 vNorm; varying vec3 vViewPos; varying vec3 vWorldPos;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          vNorm = normalize(normalMatrix * normal);
+          vec4 mv = viewMatrix * wp;
+          vViewPos = -mv.xyz;
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uColor; uniform vec3 uRimCol; uniform float uXRay;
+        uniform vec3 uXRayCol; uniform float uSpec; uniform float uOpacity;
+        varying vec3 vNorm; varying vec3 vViewPos; varying vec3 vWorldPos;
+        void main() {
+          vec3 N = normalize(vNorm);
+          vec3 V = normalize(vViewPos);
+          vec3 L1 = normalize(vec3(0.55, 0.90, 0.72));
+          vec3 L2 = normalize(vec3(-0.75, 0.35, -0.45));
+          float diff = max(dot(N, L1), 0.0);
+          float wrap = max(0.0, (dot(N, L1) + 0.42) / 1.42);
+          float fill = max(dot(N, L2), 0.0);
+          vec3 H = normalize(L1 + V);
+          float sp = pow(max(dot(N, H), 0.0), 34.0) * uSpec;
+          float fres = pow(1.0 - abs(dot(N, V)), 2.4);
+
+          vec3 baseLin = pow(uColor, vec3(2.2));
+          vec3 rimLin  = pow(uRimCol, vec3(2.2));
+          vec3 solid = baseLin * (0.20 + 0.85 * diff + 0.22 * wrap + 0.22 * fill)
+                     + vec3(1.0, 0.97, 0.94) * sp * 0.55
+                     + rimLin * fres * 0.35;
+          solid = (solid * (2.51 * solid + 0.03)) / (solid * (2.43 * solid + 0.59) + 0.14);
+          solid = pow(clamp(solid, 0.0, 1.0), vec3(1.0 / 2.2));
+
+          // Seamless holographic X-Ray silhouette mode when camera dives into chest!
+          vec3 xray = uXRayCol * (0.28 + fres * 1.45);
+          float xrayAlpha = clamp(0.05 + fres * 0.68, 0.0, 0.82);
+
+          vec3 col = mix(solid, xray, uXRay);
+          float alpha = mix(uOpacity, xrayAlpha * uOpacity, uXRay);
+          gl_FragColor = vec4(col, alpha);
+        }
+      `,
+      transparent: (opts.opacity !== undefined && opts.opacity < 0.99),
+      depthWrite: !(opts.opacity !== undefined && opts.opacity < 0.99),
+      side: THREE.FrontSide,
+    });
+  }
+
+  function createSimCharacter(opts = {}) {
+    const isGhost = !!opts.ghost;
+    const baseOp = isGhost ? (opts.opacity || 0.42) : 1.0;
+    const shirtCol = opts.shirtColor !== undefined ? opts.shirtColor : 0x0ea5e9;
+    const pantsCol = opts.pantsColor !== undefined ? opts.pantsColor : 0x1e293b;
+    const skinCol  = opts.skinColor  !== undefined ? opts.skinColor  : 0xf2c29b;
+    const shoeCol  = opts.shoeColor  !== undefined ? opts.shoeColor  : 0xf8fafc;
+    const accentCol = opts.accentColor !== undefined ? opts.accentColor : 0x38eff0;
+
+    const torsoMat = makeCharacterShader({ color: shirtCol, rimColor: accentCol, opacity: baseOp, spec: 0.32 });
+    const limbMat  = makeCharacterShader({ color: skinCol,  rimColor: accentCol, opacity: baseOp, spec: 0.24 });
+    const pantsMat = makeCharacterShader({ color: pantsCol, rimColor: accentCol, opacity: baseOp, spec: 0.20 });
+    const shoeMat  = makeCharacterShader({ color: shoeCol,  rimColor: accentCol, opacity: baseOp, spec: 0.42 });
+    const darkMat  = makeCharacterShader({ color: 0x090f1d, rimColor: accentCol, opacity: baseOp, spec: 0.60 });
+    const accMat   = makeCharacterShader({ color: accentCol, rimColor: 0xffffff, opacity: baseOp, spec: 0.55 });
+
+    const root = new THREE.Group();
+    const hips = new THREE.Group();
+    hips.position.y = 0.94;
+    root.add(hips);
+
+    // Pelvis
+    const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 12), pantsMat);
+    pelvis.scale.set(1.18, 0.72, 0.85);
+    hips.add(pelvis);
+
+    // Spine / Torso (pivots at waist so runner can lean forward or hunch on knees!)
+    const torsoPivot = new THREE.Group();
+    torsoPivot.position.y = 0.06;
+    hips.add(torsoPivot);
+
+    // Tapered athletic torso shell (dissolves cleanly to X-Ray when uXRay -> 1!)
+    const torsoMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.165, 0.48, 18), torsoMat);
+    torsoMesh.position.y = 0.25;
+    torsoMesh.scale.set(1.06, 1.0, 0.78);
+    torsoPivot.add(torsoMesh);
+
+    const chestCap = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 12), torsoMat);
+    chestCap.position.y = 0.48;
+    chestCap.scale.set(1.06, 0.52, 0.78);
+    torsoPivot.add(chestCap);
+
+    // Sleek athletic chest stripe or builder high-vis vest stripes
+    const chestStripe = new THREE.Mesh(new THREE.CylinderGeometry(0.228, 0.205, 0.075, 18), accMat);
+    chestStripe.position.y = 0.34;
+    chestStripe.scale.set(1.06, 1.0, 0.80);
+    torsoPivot.add(chestStripe);
+
+    // Internal Heart Socket inside chest cavity (for X-Ray zoom reveal in ep33!)
+    const heartSocket = new THREE.Group();
+    heartSocket.position.set(0.03, 0.34, 0.02);
+    torsoPivot.add(heartSocket);
+
+    // Neck & Head
+    const headPivot = new THREE.Group();
+    headPivot.position.y = 0.56;
+    torsoPivot.add(headPivot);
+
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.08, 0.11, 12), limbMat);
+    neck.position.y = 0.04;
+    headPivot.add(neck);
+
+    const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.185, 20, 16), limbMat);
+    headMesh.position.y = 0.20;
+    headMesh.scale.set(0.94, 1.04, 0.98);
+    headPivot.add(headMesh);
+
+    // Expressive stylized face visor + bright eyes + brow (instantly shows direction & exhaustion!)
+    const eyeMat = new THREE.MeshBasicMaterial({ color: isGhost ? accentCol : 0x0b1224 });
+    const lEye = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8), eyeMat);
+    lEye.position.set(-0.062, 0.21, 0.165);
+    const rEye = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8), eyeMat);
+    rEye.position.set( 0.062, 0.21, 0.165);
+    const lBrow = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.015, 0.018), darkMat);
+    lBrow.position.set(-0.062, 0.258, 0.168);
+    const rBrow = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.015, 0.018), darkMat);
+    rBrow.position.set( 0.062, 0.258, 0.168);
+    // Expressive open-mouth gasp ring (scales up when huffing!)
+    const mouth = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), darkMat);
+    mouth.position.set(0, 0.132, 0.162);
+    mouth.scale.set(1.1, 0.25, 0.5);
+    headPivot.add(lEye, rEye, lBrow, rBrow, mouth);
+
+    // Mouth emitter anchor in local head space for 3D breath-puff clouds!
+    const mouthAnchor = new THREE.Object3D();
+    mouthAnchor.position.set(0, 0.13, 0.21);
+    headPivot.add(mouthAnchor);
+
+    // Headgear: Athletic headband (runner) OR sculpted yellow safety hard hat (brick worker)!
+    if (opts.hardHat) {
+      const hatMat = makeCharacterShader({ color: opts.hatColor || 0xf5b82e, rimColor: 0xfef08a, spec: 0.62, opacity: baseOp });
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.205, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.56), hatMat);
+      dome.position.y = 0.22;
+      const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.225, 0.235, 0.028, 20), hatMat);
+      brim.position.set(0, 0.225, 0.045);
+      brim.scale.set(1.0, 1.0, 1.18);
+      const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.048, 0.34), hatMat);
+      ridge.position.set(0, 0.41, 0.0);
+      headPivot.add(dome, brim, ridge);
+    } else if (opts.headband !== false) {
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.178, 0.024, 8, 24), accMat);
+      band.rotation.x = Math.PI * 0.5 - 0.16;
+      band.position.y = 0.28;
+      headPivot.add(band);
+      // Sleek sculpted hair cap above band
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.175, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.48), darkMat);
+      hair.position.y = 0.24;
+      headPivot.add(hair);
+    }
+
+    // Helper: articulated arm (shoulder -> upperArm -> elbow -> forearm -> hand)
+    function makeArm(side) {
+      const shoulder = new THREE.Group();
+      shoulder.position.set(side * 0.275, 0.46, 0);
+      torsoPivot.add(shoulder);
+
+      const sBall = new THREE.Mesh(new THREE.SphereGeometry(0.078, 12, 10), torsoMat);
+      shoulder.add(sBall);
+      const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.054, 0.28, 12), limbMat);
+      upper.position.y = -0.15;
+      shoulder.add(upper);
+
+      const elbow = new THREE.Group();
+      elbow.position.y = -0.29;
+      shoulder.add(elbow);
+      const eBall = new THREE.Mesh(new THREE.SphereGeometry(0.056, 10, 8), limbMat);
+      elbow.add(eBall);
+      const fore = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.044, 0.26, 12), limbMat);
+      fore.position.y = -0.14;
+      elbow.add(fore);
+
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.062, 12, 10), limbMat);
+      hand.position.y = -0.29;
+      elbow.add(hand);
+      return { shoulder, elbow, hand };
+    }
+
+    // Helper: articulated leg (hip -> thigh -> knee -> shin -> shoe)
+    function makeLeg(side) {
+      const hip = new THREE.Group();
+      hip.position.set(side * 0.115, -0.02, 0);
+      hips.add(hip);
+
+      const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.072, 0.40, 12), pantsMat);
+      thigh.position.y = -0.21;
+      hip.add(thigh);
+
+      const knee = new THREE.Group();
+      knee.position.y = -0.42;
+      hip.add(knee);
+      const kBall = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 8), opts.longPants ? pantsMat : limbMat);
+      knee.add(kBall);
+      const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.052, 0.40, 12), opts.longPants ? pantsMat : limbMat);
+      shin.position.y = -0.21;
+      knee.add(shin);
+
+      const foot = new THREE.Group();
+      foot.position.y = -0.42;
+      knee.add(foot);
+      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.125, 0.095, 0.24), shoeMat);
+      shoe.position.set(0, -0.035, 0.045);
+      const sole = new THREE.Mesh(new THREE.BoxGeometry(0.132, 0.030, 0.25), accMat);
+      sole.position.set(0, -0.075, 0.045);
+      foot.add(shoe, sole);
+      return { hip, knee, foot };
+    }
+
+    const leftArm = makeArm(-1), rightArm = makeArm(1);
+    const leftLeg = makeLeg(-1), rightLeg = makeLeg(1);
+
+    // Carried-object anchor attached to torsoPivot (hands grip left/right sides cleanly!)
+    const carrySocket = new THREE.Group();
+    carrySocket.position.set(0, 0.22, 0.44);
+    torsoPivot.add(carrySocket);
+
+    return {
+      root, hips, torsoPivot, headPivot, heartSocket, mouthAnchor, carrySocket,
+      leftArm, rightArm, leftLeg, rightLeg,
+      lBrow, rBrow, mouth,
+      chestStripe,
+      torsoMat, limbMat, pantsMat, shoeMat, accMat,
+      allMats: [torsoMat, limbMat, pantsMat, shoeMat, darkMat, accMat],
+      setXRay(v, colHex = 0x22d3ee) {
+        const isTr = v > 0.02 || isGhost;
+        torsoMat.uniforms.uXRay.value = v;
+        torsoMat.uniforms.uXRayCol.value.setHex(colHex);
+        torsoMat.transparent = isTr;
+        torsoMat.depthWrite = !isTr;
+        chestStripe.visible = v < 0.15;
+        // Gently fade limbs slightly during full chest X-Ray so heart dominates cleanly!
+        const lFade = v * 0.48;
+        for (const m of [limbMat, pantsMat, accMat]) {
+          m.uniforms.uXRay.value = lFade;
+          m.uniforms.uXRayCol.value.setHex(colHex);
+          m.transparent = (lFade > 0.02) || isGhost;
+          m.depthWrite = !((lFade > 0.02) || isGhost);
+        }
+      },
+    };
+  }
+
+  function poseSimCharacter(rig, mode, phase, opts = {}) {
+    const fatigue = opts.fatigue || 0;
+    // Reset defaults
+    rig.hips.position.set(0, 0.94, 0);
+    rig.hips.rotation.set(0, 0, 0);
+    rig.torsoPivot.rotation.set(0, 0, 0);
+    rig.headPivot.rotation.set(0, 0, 0);
+    rig.leftArm.shoulder.rotation.set(0, 0, 0.10);
+    rig.rightArm.shoulder.rotation.set(0, 0, -0.10);
+    rig.leftArm.elbow.rotation.set(-0.25, 0, 0);
+    rig.rightArm.elbow.rotation.set(-0.25, 0, 0);
+    rig.leftLeg.hip.rotation.set(0, 0, 0);
+    rig.rightLeg.hip.rotation.set(0, 0, 0);
+    rig.leftLeg.knee.rotation.set(0, 0, 0);
+    rig.rightLeg.knee.rotation.set(0, 0, 0);
+    rig.lBrow.rotation.z = 0;
+    rig.rBrow.rotation.z = 0;
+    rig.mouth.scale.set(1.1, 0.24, 0.5);
+
+    if (mode === "climb") {
+      // Dynamic articulated stair-climbing gait (high knee lift + opposite arm drive!)
+      const sL = Math.sin(phase);
+      const sR = Math.sin(phase + Math.PI);
+      const liftL = Math.max(0, sL);
+      const liftR = Math.max(0, sR);
+
+      rig.hips.position.y = 0.89 + Math.abs(Math.sin(phase)) * 0.055 - fatigue * 0.04;
+      rig.hips.rotation.y = sL * 0.14;
+      rig.torsoPivot.rotation.x = 0.24 + fatigue * 0.26 + Math.abs(sL) * 0.05;
+      rig.headPivot.rotation.x = -0.14 + fatigue * 0.22;
+
+      rig.leftLeg.hip.rotation.x   = -0.22 - liftL * 0.88 + Math.max(0, -sL) * 0.36;
+      rig.leftLeg.knee.rotation.x  =  0.18 + liftL * 1.05;
+      rig.rightLeg.hip.rotation.x  = -0.22 - liftR * 0.88 + Math.max(0, -sR) * 0.36;
+      rig.rightLeg.knee.rotation.x =  0.18 + liftR * 1.05;
+
+      const armAmp = 0.85 - fatigue * 0.30;
+      rig.leftArm.shoulder.rotation.x  =  sL * armAmp;
+      rig.leftArm.elbow.rotation.x     = -0.95 - Math.max(0, -sL) * 0.45;
+      rig.rightArm.shoulder.rotation.x =  sR * armAmp;
+      rig.rightArm.elbow.rotation.x    = -0.95 - Math.max(0, -sR) * 0.45;
+
+      if (fatigue > 0.3) {
+        rig.lBrow.rotation.z =  0.22 * fatigue;
+        rig.rBrow.rotation.z = -0.22 * fatigue;
+        rig.mouth.scale.set(1.1, 0.35 + fatigue * 0.55, 0.6);
+      }
+    } else if (mode === "huff") {
+      // Exhausted HANDS-ON-KNEES huffing & puffing pose with heavy chest heave!
+      const pant = Math.sin(phase); // fast labored inhale/exhale cycle
+      const heave = 0.5 + 0.5 * pant;
+      rig.hips.position.y = 0.80 + heave * 0.035;
+      rig.torsoPivot.rotation.x = 0.86 - heave * 0.12;
+      rig.headPivot.rotation.x  = 0.18 + heave * 0.16;
+
+      // Slightly staggered braced athletic stance
+      rig.leftLeg.hip.rotation.x   = -0.58;
+      rig.leftLeg.knee.rotation.x  =  0.76;
+      rig.rightLeg.hip.rotation.x  = -0.44;
+      rig.rightLeg.knee.rotation.x =  0.62;
+
+      // Arms angled firmly down onto bent knees!
+      rig.leftArm.shoulder.rotation.set(-0.56 - heave * 0.08, 0, 0.16);
+      rig.leftArm.elbow.rotation.x  = -0.28;
+      rig.rightArm.shoulder.rotation.set(-0.56 - heave * 0.08, 0, -0.16);
+      rig.rightArm.elbow.rotation.x = -0.28;
+
+      // Visibly distressed furrowed brow + gasping open mouth!
+      rig.lBrow.rotation.z =  0.34;
+      rig.rBrow.rotation.z = -0.34;
+      rig.mouth.scale.set(1.25, 0.65 + heave * 0.65, 0.7);
+    } else if (mode === "brick_stack") {
+      // Articulated brick-piling cycle: bend & grab -> hoist -> lean & slam brick onto tower!
+      const cyc = ((phase % 1) + 1) % 1;
+      const lift = Math.sin(cyc * Math.PI);
+      const slam = cyc > 0.55 ? Math.sin(((cyc - 0.55) / 0.45) * Math.PI) : 0;
+
+      rig.hips.position.y = 0.88 - (1 - lift) * 0.10 + slam * 0.04;
+      rig.torsoPivot.rotation.x = 0.42 - lift * 0.34 + slam * 0.38;
+      rig.headPivot.rotation.x  = -0.18 + slam * 0.15;
+
+      rig.leftLeg.hip.rotation.x   = -0.32 + lift * 0.18;
+      rig.leftLeg.knee.rotation.x  =  0.48 - lift * 0.28;
+      rig.rightLeg.hip.rotation.x  = -0.18 - lift * 0.12;
+      rig.rightLeg.knee.rotation.x =  0.32 + lift * 0.16;
+
+      // Both arms holding brick cleanly at left & right ends!
+      const armPitch = -0.68 - lift * 0.62 + slam * 0.42;
+      rig.leftArm.shoulder.rotation.set(armPitch,  0.08,  0.10);
+      rig.rightArm.shoulder.rotation.set(armPitch, -0.08, -0.10);
+      rig.leftArm.elbow.rotation.x  = -0.58;
+      rig.rightArm.elbow.rotation.x = -0.58;
+
+      rig.carrySocket.position.set(0, 0.18 + lift * 0.28 - slam * 0.14, 0.47 + slam * 0.10);
+      if (fatigue > 0.25) {
+        rig.lBrow.rotation.z =  0.25 * fatigue;
+        rig.rBrow.rotation.z = -0.25 * fatigue;
+        rig.mouth.scale.set(1.15, 0.35 + fatigue * 0.55, 0.6);
+      }
+    } else if (mode === "reach_burger") {
+      // Stretching high on tiptoes reaching up with both hands for the floating Big Mac!
+      const bob = Math.sin(phase);
+      rig.hips.position.y = 0.99 + Math.max(0, bob) * 0.06;
+      rig.torsoPivot.rotation.x = -0.12 - Math.max(0, bob) * 0.06;
+      rig.headPivot.rotation.x  = -0.42; // looking straight up at the burger!
+
+      rig.leftLeg.hip.rotation.x  = -0.06;
+      rig.rightLeg.hip.rotation.x =  0.08;
+      rig.leftArm.shoulder.rotation.set(-2.78 - bob * 0.12, 0.10,  0.18);
+      rig.rightArm.shoulder.rotation.set(-2.66 + bob * 0.12, -0.10, -0.18);
+      rig.leftArm.elbow.rotation.x  = -0.18;
+      rig.rightArm.elbow.rotation.x = -0.22;
+      if (fatigue > 0.3) {
+        rig.mouth.scale.set(1.2, 0.65, 0.6);
+      }
+    } else if (mode === "celebrate") {
+      const bob = Math.sin(phase);
+      rig.hips.position.y = 0.94 + Math.abs(bob) * 0.08;
+      rig.torsoPivot.rotation.x = -0.06;
+      rig.headPivot.rotation.x  = -0.12;
+      rig.leftArm.shoulder.rotation.set(-2.35, 0,  0.42 + bob * 0.14);
+      rig.rightArm.shoulder.rotation.set(-2.35, 0, -0.42 - bob * 0.14);
+      rig.leftArm.elbow.rotation.x  = -0.35;
+      rig.rightArm.elbow.rotation.x = -0.35;
+    }
+  }
+
+  // 3D Volumetric Breath-Puff Clouds + Flying Sweat Droplets for Exhausted Huffing!
+  function createBreathAndSweatFX(scene) {
+    const breathGroup = new THREE.Group();
+    scene.add(breathGroup);
+    const puffGeo = new THREE.SphereGeometry(0.062, 12, 10);
+    const puffs = [];
+    for (let i = 0; i < 12; i++) {
+      const mat = new THREE.MeshBasicMaterial({ color: 0xdff6ff, transparent: true, opacity: 0.0, depthWrite: false });
+      const m = new THREE.Mesh(puffGeo, mat);
+      breathGroup.add(m);
+      puffs.push({ mesh: m, mat, idx: i });
+    }
+    const sweatGeo = new THREE.SphereGeometry(0.028, 8, 6);
+    const sweats = [];
+    for (let i = 0; i < 10; i++) {
+      const mat = new THREE.MeshBasicMaterial({ color: 0x38eff0, transparent: true, opacity: 0.0 });
+      const m = new THREE.Mesh(sweatGeo, mat);
+      m.scale.set(0.78, 1.45, 0.78);
+      breathGroup.add(m);
+      sweats.push({ mesh: m, mat, idx: i });
+    }
+    return {
+      update(t, active, originWorld, forwardVec, intensity = 1.0, showBreath = true) {
+        breathGroup.visible = active;
+        if (!active) return;
+        for (const p of puffs) {
+          p.mesh.visible = showBreath;
+          if (!showBreath) continue;
+          const cycle = ((t * 1.25 + p.idx * 0.083) % 1.0);
+          const dist = 0.06 + cycle * 0.72 * intensity;
+          const spreadX = (0.14 + Math.sin(p.idx * 2.4) * 0.10) * cycle;
+          const riseY   = -0.14 * cycle + Math.cos(p.idx * 1.9) * 0.07 * cycle;
+          p.mesh.position.set(
+            originWorld.x + forwardVec.x * dist + spreadX,
+            originWorld.y + forwardVec.y * dist + riseY,
+            originWorld.z + forwardVec.z * dist
+          );
+          const sc = 0.42 + cycle * 1.45;
+          p.mesh.scale.setScalar(sc);
+          p.mat.opacity = Math.sin(cycle * Math.PI) * 0.36 * intensity;
+        }
+        for (const s of sweats) {
+          const cyc = ((t * 1.65 + s.idx * 0.13) % 1.0);
+          const ang = (s.idx / 10) * Math.PI * 2;
+          const r = 0.22 + cyc * 0.38;
+          s.mesh.position.set(
+            originWorld.x + Math.cos(ang) * r,
+            originWorld.y + 0.18 + cyc * 0.24 - cyc * cyc * 0.62,
+            originWorld.z + Math.sin(ang) * r
+          );
+          s.mat.opacity = (1.0 - cyc) * 0.90 * intensity;
+        }
+      },
+    };
+  }
+
   return {
     W, H, RW, RH,
     clamp, lerp, easeOutCubic, easeInOutCubic, easeOutBack,
@@ -1805,6 +2252,8 @@ window.Cinema3D = (() => {
     unpackBlenderMesh, createCinemaV3, compositeV3, evalCameraRigV3,
     makeXRayShader, makeCardiacOrganShader, makeCinemaMetalShader, makeOrganicFoodShader, makeEnergyRibbonShader,
     drawMinimalCinemaHeader, drawCinemaCallouts, drawCinemaCaptions,
+    // Studio v4 Articulated Sim Character Exports
+    makeCharacterShader, createSimCharacter, poseSimCharacter, createBreathAndSweatFX,
   };
 })();
 """
