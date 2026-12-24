@@ -12,7 +12,9 @@
     "bt_05_vo2max_vs_smoking",
     "ig_09_paid_vacation_days",
     "bt_09_stair_climb_60s",
-    "ig_07_big_mac_work_minutes"
+    "ig_07_big_mac_work_minutes",
+    "bt_07_sleep_duration",
+    "ig_13_daily_commute_tax"
   ],
   "promotion_queue": [],
   "published": {
@@ -595,7 +597,46 @@
       "instagram_media_id": "17929516347451022",
       "instagram_published_at_utc": "2026-12-23T15:22:04.345879+00:00",
       "published_at_utc": "2026-12-23T15:22:04.345879+00:00"
+    },
+    "ep35_body_test_sleep_duration": {
+      "spec": "episodes/ep35_body_test_sleep_duration.json",
+      "privacy": "public",
+      "youtube": true,
+      "instagram": false,
+      "facebook": false,
+      "series": "BODY TEST #7",
+      "topic_bank_id": "bt_07_sleep_duration",
+      "assigned_platforms": [
+        "youtube"
+      ],
+      "track": "youtube",
+      "runtime_s": 37.01,
+      "youtube_id": "52LPZg9XPfk",
+      "youtube_published_at_utc": "2026-12-24T15:47:29.085406+00:00",
+      "published_at_utc": "2026-12-24T15:47:29.085406+00:00"
+    },
+    "ep36_you_vs_8b_commute_tax": {
+      "spec": "episodes/ep36_you_vs_8b_commute_tax.json",
+      "privacy": "public",
+      "youtube": false,
+      "instagram": true,
+      "facebook": true,
+      "series": "YOU vs 8 BILLION #9",
+      "topic_bank_id": "ig_13_daily_commute_tax",
+      "assigned_platforms": [
+        "instagram",
+        "facebook"
+      ],
+      "track": "instagram",
+      "fb_source_track": "instagram",
+      "runtime_s": 35.04,
+      "instagram_media_id": "17973752130244488",
+      "instagram_published_at_utc": "2026-12-24T15:54:18.611345+00:00",
+      "published_at_utc": "2026-12-24T15:55:39.253422+00:00",
+      "facebook_video_id": "1660130128582987",
+      "facebook_post_id": "122113211247572486",
+      "facebook_published_at_utc": "2026-12-24T15:55:39.253422+00:00"
     }
   },
-  "last_fb_source_track": "youtube"
+  "last_fb_source_track": "instagram"
 }
