@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
 """
-MovingData Cinema3D Studio v4 — ep35: BODY TEST #7 — The Sleep Duration U-Curve Sim.
+MovingData Cinema3D Studio v4.2 (Retention Experiment #1) — ep35: BODY TEST #7 — Sleep Duration U-Curve Sim.
 
-Character-Driven Storytelling Arc:
-  - 3 studio bedrooms perched right on a giant glowing 3D U-Curve Risk Track:
-    1. Left Cliff (<=5h, +48% risk): Alarm blares crimson -> sleeper sim bolts upright
-       clutching his head groggily with sweat droplets.
-    2. Center Valley (7h, 0% baseline): Calm emerald morning -> sleeper sim jumps up
-       stretching happily right at the bottom sweet spot of the U-Curve!
-    3. Right Cliff (9h+, +38% twist): Heavy amber oversleep haze -> sleeper sim slumped
-       groggily -> camera X-Ray zooms into his chest revealing cardiac warning pulse,
-       then pulls back showing the full U-Curve with all 3 bedrooms side-by-side!
+Experiment v4.2 Retention Upgrades:
+  1. 2.5s Money-Shot Cold Open on Frame 0: Immediately shows ALL 3 elevated bedrooms on the
+     glowing 3D U-Curve with pulsing crimson <6h alarm AND glowing amber 9+h X-Ray heart tease!
+  2. Zero-Setup Personal Self-Check Hook (0.0s–2.6s): "If you slept nine hours last night,
+     your heart risk actually jumped thirty-eight percent." — zero academic preamble!
+  3. Snappy 0.85s whip-camera transitions every 4–5 seconds (6 dynamic compositions across ~36s).
+  4. Seamless Loop: Finale pullback lands on the exact Frame 0 full U-Curve composition.
 
 Verified primary source:
   Cappuccio et al., Sleep 2010 & EHJ 2011 (n=474,684); Yin et al., JAHA 2017
@@ -37,22 +35,23 @@ HTML_PATH = ROOT / "output" / "exp_sleep_duration_3d_canvas.html"
 QA_DIR = ROOT / "output" / "qa_ep35_sleep_duration_3d"
 TTS_CACHE = ROOT / "output" / "_tts_ep35_sleep_3d"
 
+# v4.2 Zero-Setup Personal Hook -> Extreme #1 -> Sweet Spot Valley -> 8h Edge -> 9h+ X-Ray Twist -> 1-Number CTA (~35.5s!)
 NARRATION_BEATS = [
-    "Sleeping nine hours can look riskier than six.",
-    "Researchers pooled nearly half a million adults and uncovered a sharp U-shaped sleep curve.",
-    "Sleeping under six hours spiked coronary heart disease risk by nearly fifty percent and left hearts racing under stress.",
-    "Right at the bottom of the valley, seven hours hit the lowest death risk across almost every cohort study.",
-    "Eight hours stayed steady and safe right near that baseline, keeping your body cleanly out of danger.",
+    "If you slept nine hours last night, your heart risk jumped thirty-eight percent.",
+    "Across nearly half a million tracked adults, under six hours spiked heart disease risk forty-eight percent.",
+    "Notice the red alarm cliff — chronic short sleep leaves your heart racing under constant stress.",
+    "Drop into the bottom valley: seven hours hit the lowest death risk in almost every single study.",
+    "Eight hours stayed steady and safe right near that baseline, keeping your heart cleanly out of danger.",
     "Now the twist: regularly sleeping nine hours or more jumped heart risk thirty-eight percent, often masking silent illness.",
     "How many hours did you sleep last night? Drop your number, save this, and follow for Body Test 8.",
 ]
-BEAT_GAPS = [0.30, 0.32, 0.32, 0.34, 0.32, 0.34]
+BEAT_GAPS = [0.20, 0.22, 0.22, 0.22, 0.22, 0.22]
 
 NUM_ALIASES = {
-    "fifty": ("fifty", "48", "forty-eight"),
+    "forty-eight": ("forty-eight", "forty", "48"),
     "seven": ("seven", "7"),
     "eight": ("eight", "8"),
-    "thirty-eight": ("thirty-eight", "thirty", "38", "nine"),
+    "thirty-eight": ("thirty-eight", "thirty", "38", "masking", "oversleeping"),
 }
 
 
@@ -75,17 +74,17 @@ def load_sleep_dataset() -> dict[str, dict]:
 
 def build_triggers(bw: list[tuple[float, float]], beat_words: list[list[dict]], total_dur: float) -> dict:
     b0, b1, b2, b3, b4, b5, b6 = beat_words
-    t_study = bw[1][0]
-    t_under6 = bw[2][0]
+    t_under6 = bw[1][0]
+    t_stress = bw[2][0]
     t_seven = bw[3][0]
     t_eight = bw[4][0]
     t_nine = bw[5][0]
-    t_xray = c3d.word_time(b5, ("thirty-eight", "masking", "heart"), bw[5][0] + 2.2, min_t=bw[5][0] + 1.4, aliases=NUM_ALIASES)
+    t_xray = c3d.word_time(b5, ("thirty-eight", "masking", "oversleeping"), bw[5][0] + 1.8, min_t=bw[5][0] + 1.1, aliases=NUM_ALIASES)
     t_cta = bw[6][0]
     t_follow = c3d.word_time(b6, ("follow", "body"), bw[6][1] - 1.7, min_t=t_cta + 1.0)
     tr = {
-        "t_study": t_study,
         "t_under6": t_under6,
+        "t_stress": t_stress,
         "t_seven": t_seven,
         "t_eight": t_eight,
         "t_nine": t_nine,
@@ -94,10 +93,10 @@ def build_triggers(bw: list[tuple[float, float]], beat_words: list[list[dict]], 
         "t_follow": t_follow,
         "total_dur": total_dur,
     }
-    print(f"[sleep3d-v4] Total duration = {total_dur:.2f}s | Final hold after t_follow = {total_dur - t_follow:.2f}s")
+    print(f"[sleep3d-v4.2] Total duration = {total_dur:.2f}s | Final hold after t_follow = {total_dur - t_follow:.2f}s")
     for k, v in tr.items():
         print(f"  {k:12s} = {v:.2f}s")
-    assert 35.0 <= total_dur <= 42.5, f"Runtime {total_dur:.2f}s outside 35-42.5s"
+    assert 34.0 <= total_dur <= 42.5, f"Runtime {total_dur:.2f}s outside 34-42.5s"
     assert total_dur - t_follow <= 3.5, f"Final hold too long: {total_dur - t_follow:.2f}s"
     return tr
 
@@ -141,10 +140,10 @@ def build_html(sim: dict) -> str:
   const {{ ctx, renderer, scene, camera }} = studio;
 
   // -------------------------------------------------------------------------
-  // 1. Giant Luminous 3D U-Curve Risk Track + 3 Sculpted Studio Bedrooms!
-  //    Left Cliff (-5.2, +3.6): <=5h (+48% Crimson)
+  // 1. Giant Luminous 3D U-Curve Risk Track + 3 Elevated Studio Bedrooms!
+  //    Left Cliff (-3.4, +3.8): <=5h (+48% Crimson)
   //    Center Valley (0.0, 0.0): 7h (0% Emerald Sweet Spot)
-  //    Right Cliff (+5.2, +2.85): 9h+ (+38% Amber Twist!)
+  //    Right Cliff (+3.4, +3.0): 9h+ (+38% Amber Twist!)
   // -------------------------------------------------------------------------
   function uCurveY(x) {{
     const nx = x / 3.4;
@@ -157,7 +156,7 @@ def build_html(sim: dict) -> str:
     curvePts.push(new THREE.Vector3(x, uCurveY(x) + 0.15, -1.35));
   }}
   const uCurve = new THREE.CatmullRomCurve3(curvePts);
-  const tubeGeo = new THREE.TubeGeometry(uCurve, 120, 0.15, 10, false);
+  const tubeGeo = new THREE.TubeGeometry(uCurve, 120, 0.17, 10, false);
   const tPos = tubeGeo.attributes.position;
   const tCols = new Float32Array(tPos.count * 3);
   const cTmp = new THREE.Color();
@@ -172,6 +171,15 @@ def build_html(sim: dict) -> str:
   tubeGeo.setAttribute("color", new THREE.BufferAttribute(tCols, 3));
   const uCurveMesh = new THREE.Mesh(tubeGeo, new THREE.MeshBasicMaterial({{ vertexColors: true }}));
   scene.add(uCurveMesh);
+
+  // Glowing Emerald "SAFE SWEET SPOT (7-8 HRS)" baseline ring/marker on the valley floor!
+  const safeBeacon = new THREE.Mesh(
+    new THREE.TorusGeometry(1.95, 0.055, 10, 48),
+    new THREE.MeshBasicMaterial({{ color: 0x22c55e, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending }})
+  );
+  safeBeacon.rotation.x = Math.PI * 0.5;
+  safeBeacon.position.set(0, 0.06, 0);
+  scene.add(safeBeacon);
 
   const obsMat   = C.makeCinemaMetalShader({{ color: 0x0b1324, metalness: 0.78, roughness: 0.30, rimLeft: 0x38eff0, rimRight: 0xf59e0b }});
   const woodMat  = C.makeOrganicFoodShader({{ topColor: 0x5c361d, botColor: 0x3b2110, spec: 0.25, rough: 0.65, grain: 0.08 }});
@@ -190,7 +198,7 @@ def build_html(sim: dict) -> str:
 
     const disc = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.65, 0.20, 32), obsMat);
     disc.position.y = -0.10;
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(1.60, 0.045, 10, 42), new THREE.MeshBasicMaterial({{ color: colHex }}));
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(1.60, 0.048, 10, 42), new THREE.MeshBasicMaterial({{ color: colHex }}));
     rim.rotation.x = Math.PI * 0.5;
     rim.position.y = 0.01;
     const hCol = y + 0.8;
@@ -225,7 +233,7 @@ def build_html(sim: dict) -> str:
     clockBody.rotation.x = Math.PI * 0.5;
     clockBody.position.set(1.02, 0.65, -0.54);
     const alarmRing = new THREE.Mesh(
-      new THREE.TorusGeometry(0.26, 0.024, 8, 28),
+      new THREE.TorusGeometry(0.26, 0.028, 8, 28),
       new THREE.MeshBasicMaterial({{ color: colHex, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending }})
     );
     alarmRing.position.copy(clockBody.position);
@@ -257,6 +265,7 @@ def build_html(sim: dict) -> str:
   simLong.root.position.set(3.4, podLong.y + 0.42, -0.14);
   scene.add(simLong.root);
 
+  // Sculpted Blender 3D Cardiac Organ tucked inside 9h+ sleeper (teased on Cold Open AND full X-Ray zoomed on Climax!)
   const innerHeart = new THREE.Group();
   innerHeart.visible = false;
   innerHeart.scale.setScalar(0.16);
@@ -269,6 +278,14 @@ def build_html(sim: dict) -> str:
     new THREE.Mesh(C.unpackBlenderMesh(ASSETS.ribcage), C.makeXRayShader({{ color: 0xf59e0b, core: 0x2b1404, opacity: 0.36, power: 2.2 }}))
   );
 
+  // Also add pulsing crimson cardiac teaser inside <6h sleeper for extra visual electricity on Beat 1-2!
+  const shortHeart = new THREE.Group();
+  shortHeart.visible = false;
+  shortHeart.scale.setScalar(0.15);
+  simShort.heartSocket.add(shortHeart);
+  const shMat = C.makeCardiacOrganShader({{ baseColor: 0x9e1b32, stressColor: 0xff2a4d, rimColor: 0xff5c77, beatAmp: 0.10 }});
+  shortHeart.add(new THREE.Mesh(C.unpackBlenderMesh(ASSETS.heart), shMat));
+
   const zOrbs = [];
   const zGeo = new THREE.SphereGeometry(0.12, 12, 10);
   for (let i = 0; i < 6; i++) {{
@@ -278,77 +295,116 @@ def build_html(sim: dict) -> str:
   }}
 
   const breathShort = C.createBreathAndSweatFX(scene);
-  const shardLong = C.createShardBurst(scene, new THREE.Vector3(3.4, podLong.y + 1.4, 0.2), 48, [0xf59e0b, 0xff3b5c, 0xfde047]);
+  const shardLong = C.createShardBurst(scene, new THREE.Vector3(3.4, podLong.y + 1.4, 0.2), 52, [0xf59e0b, 0xff3b5c, 0xfde047]);
 
   const mouthPos = new THREE.Vector3();
   const chestPos = new THREE.Vector3();
+  const shortChestPos = new THREE.Vector3();
   const fwd = new THREE.Vector3(0, 0, 1);
 
   window.renderFrame = function(t) {{
-    const isLong  = t >= tr.t_nine;
-    const xrayU   = C.easeInOutCubic(C.clamp((t - tr.t_xray) / 1.1, 0, 1)) * (t < tr.t_cta ? 1.0 : 1.0 - C.easeInOutCubic(C.clamp((t - tr.t_cta) / 1.2, 0, 1)));
+    const isColdOpen = t < tr.t_under6;
+    const isLong = t >= tr.t_nine;
 
-    const sitShort = C.easeOutBack(C.clamp((t - 0.5) / 1.2, 0, 1));
-    C.poseSimCharacter(simShort, "sleep_bed", t * 4.5, {{ sitUp: sitShort, fatigue: 1.0 }});
-    const ringCyc = (t * 2.2) % 1.0;
-    podShort.alarmRing.scale.setScalar(0.8 + ringCyc * 2.4);
-    podShort.alarmRing.material.opacity = (1.0 - ringCyc) * 0.85;
-    podShort.clockBody.position.x = 1.02 + Math.sin(t * 48) * 0.04;
+    // X-Ray intensity: teased briefly on 9h+ sim during Cold Open + full dramatic reveal at t_xray!
+    const coldTeaseX = isColdOpen ? 0.65 * (0.5 + 0.5 * Math.sin(t * 5.0)) : 0.0;
+    const climaxX = C.easeInOutCubic(C.clamp((t - tr.t_xray) / 0.95, 0, 1)) * (t < tr.t_cta ? 1.0 : 1.0 - C.easeInOutCubic(C.clamp((t - tr.t_cta) / 1.1, 0, 1)));
+    const xrayU = Math.max(coldTeaseX, climaxX);
+
+    // Subtle crimson X-Ray flash on <6h sleeper during stress beat (`t_stress -> t_seven`)!
+    const shortX = (t >= tr.t_stress && t < tr.t_seven)
+      ? C.easeInOutCubic(C.clamp((t - tr.t_stress) / 0.8, 0, 1)) * (1.0 - C.clamp((t - (tr.t_seven - 0.5)) / 0.5, 0, 1))
+      : 0.0;
+
+    // 1. Short Sleeper (<6h): already sitting upright clutching temples from Frame 0!
+    const sitShort = isColdOpen ? 0.92 : C.easeOutBack(C.clamp((t - tr.t_under6) / 0.85, 0.35, 1));
+    C.poseSimCharacter(simShort, "sleep_bed", t * 5.2, {{ sitUp: sitShort, fatigue: 1.0 }});
+    simShort.setXRay(shortX * 0.82, 0xff3b5c);
+    shortHeart.visible = shortX > 0.12;
+    if (shortHeart.visible) {{
+      shMat.uniforms.uTime.value = t;
+      shMat.uniforms.uBeatPhase.value = (t * 2.65) % 1.0; // Racing 160 BPM alarm heart!
+      shMat.uniforms.uStress.value = 1.0;
+      shortHeart.scale.setScalar(C.lerp(0.08, 0.16, shortX));
+    }}
+    const ringCyc = (t * 2.6) % 1.0;
+    podShort.alarmRing.scale.setScalar(0.8 + ringCyc * 2.6);
+    podShort.alarmRing.material.opacity = (1.0 - ringCyc) * 0.90;
+    podShort.clockBody.position.x = 1.02 + Math.sin(t * 54) * 0.05;
 
     simShort.root.updateMatrixWorld(true);
     simShort.mouthAnchor.getWorldPosition(mouthPos);
-    breathShort.update(t, t < tr.t_seven, mouthPos, fwd, 0.9, false);
+    simShort.heartSocket.getWorldPosition(shortChestPos);
+    breathShort.update(t, t < tr.t_seven, mouthPos, fwd, 0.95, false);
 
-    C.poseSimCharacter(simSweet, "celebrate", t * 3.8);
+    // 2. Sweet-Spot 7h Sleeper: cheering triumphantly in the valley!
+    C.poseSimCharacter(simSweet, "celebrate", t * 4.2);
+    safeBeacon.scale.setScalar(1.0 + Math.sin(t * 4.0) * 0.06);
 
-    const sitLong = C.easeOutCubic(C.clamp((t - tr.t_nine) / 1.6, 0.15, 0.88));
-    C.poseSimCharacter(simLong, "sleep_bed", t * 2.4, {{ sitUp: sitLong, fatigue: 0.92 }});
+    // 3. Oversleep 9h+ Sim: slumped groggy + glowing amber X-Ray heart!
+    const sitLong = isColdOpen ? 0.82 : C.easeOutCubic(C.clamp((t - tr.t_nine) / 1.1, 0.25, 0.88));
+    C.poseSimCharacter(simLong, "sleep_bed", t * 2.6, {{ sitUp: sitLong, fatigue: 0.95 }});
     simLong.setXRay(xrayU, 0xf59e0b);
     innerHeart.visible = xrayU > 0.08;
     if (innerHeart.visible) {{
-      const bp = (t * 1.95) % 1.0;
-      hMat.uniforms.uTime.value = t; hMat.uniforms.uBeatPhase.value = bp; hMat.uniforms.uStress.value = 0.88;
-      vMat.uniforms.uTime.value = t; vMat.uniforms.uBeatPhase.value = bp; vMat.uniforms.uStress.value = 0.88;
-      innerHeart.scale.setScalar(C.lerp(0.08, 0.165, xrayU));
+      const bp = (t * 2.05) % 1.0;
+      hMat.uniforms.uTime.value = t; hMat.uniforms.uBeatPhase.value = bp; hMat.uniforms.uStress.value = 0.92;
+      vMat.uniforms.uTime.value = t; vMat.uniforms.uBeatPhase.value = bp; vMat.uniforms.uStress.value = 0.92;
+      innerHeart.scale.setScalar(C.lerp(0.09, 0.17, xrayU));
     }}
     simLong.root.updateMatrixWorld(true);
     simLong.heartSocket.getWorldPosition(chestPos);
 
     for (let i = 0; i < zOrbs.length; i++) {{
-      const cyc = (t * 0.45 + i / zOrbs.length) % 1.0;
+      const cyc = (t * 0.48 + i / zOrbs.length) % 1.0;
       zOrbs[i].position.set(3.4 + Math.sin(cyc * 5 + i) * 0.35, podLong.y + 1.1 + cyc * 2.1, -0.15);
       zOrbs[i].scale.setScalar(0.5 + cyc * 0.9);
-      zOrbs[i].material.opacity = Math.sin(cyc * Math.PI) * 0.48;
-      zOrbs[i].visible = xrayU < 0.4;
+      zOrbs[i].material.opacity = Math.sin(cyc * Math.PI) * 0.50;
+      zOrbs[i].visible = climaxX < 0.35;
     }}
     shardLong.update(t, tr.t_xray);
 
+    // 4. v4.2 Money-Shot Cold Open + Snappy 0.85s Whip-Camera Choreography + Seamless Loop!
     let camPos = new THREE.Vector3();
     let camTgt = new THREE.Vector3();
     if (t < tr.t_under6) {{
-      const u = C.easeInOutCubic(C.clamp(t / tr.t_under6, 0, 1));
-      camPos.set(C.lerp(-0.8, -2.8, u), C.lerp(4.4, podShort.y + 2.0, u), C.lerp(18.5, 5.2, u));
-      camTgt.set(C.lerp(0.0, -3.3, u), C.lerp(2.2, podShort.y + 1.0, u), 0);
+      // MONEY-SHOT COLD OPEN: Full glowing 3-bedroom U-Curve right on Frame 0 (matches finale for seamless loop!)
+      const u = C.easeOutCubic(C.clamp(t / Math.max(0.4, tr.t_under6), 0, 1));
+      camPos.set(C.lerp(0.0, 0.9, u), C.lerp(4.8, 4.5, u), C.lerp(25.0, 22.8, u));
+      camTgt.set(C.lerp(0.0, 0.5, u), C.lerp(2.2, 2.3, u), 0.0);
+    }} else if (t < tr.t_stress) {{
+      // Whip-zoom straight into <6 HRS Crimson Alarm Cliff!
+      const u = C.easeInOutCubic(C.clamp((t - tr.t_under6) / 0.85, 0, 1));
+      camPos.lerpVectors(new THREE.Vector3(0.9, 4.5, 22.8), new THREE.Vector3(-2.5, podShort.y + 1.9, 5.1), u);
+      camTgt.lerpVectors(new THREE.Vector3(0.5, 2.3, 0.0), new THREE.Vector3(-3.3, podShort.y + 1.0, -0.1), u);
     }} else if (t < tr.t_seven) {{
-      const u = C.easeInOutCubic(C.clamp((t - tr.t_under6) / Math.max(0.5, tr.t_seven - tr.t_under6), 0, 1));
-      camPos.set(C.lerp(-2.8, -2.0, u), podShort.y + 1.9, C.lerp(5.2, 5.5, u));
-      camTgt.set(-3.3, podShort.y + 1.0, -0.1);
+      // Tight push onto <6h racing crimson heart X-Ray!
+      const u = C.easeInOutCubic(C.clamp((t - tr.t_stress) / 0.85, 0, 1));
+      camPos.lerpVectors(new THREE.Vector3(-2.5, podShort.y + 1.9, 5.1), new THREE.Vector3(shortChestPos.x + 0.4, shortChestPos.y + 0.3, shortChestPos.z + 2.6), u);
+      camTgt.lerpVectors(new THREE.Vector3(-3.3, podShort.y + 1.0, -0.1), shortChestPos, u);
+    }} else if (t < tr.t_eight) {{
+      // Whip-glide straight down the U-Curve into the 7h Emerald Valley!
+      const u = C.easeInOutCubic(C.clamp((t - tr.t_seven) / 0.95, 0, 1));
+      camPos.lerpVectors(new THREE.Vector3(shortChestPos.x + 0.4, shortChestPos.y + 0.3, shortChestPos.z + 2.6), new THREE.Vector3(0.4, 2.15, 5.9), u);
+      camTgt.lerpVectors(shortChestPos, new THREE.Vector3(0.0, 1.15, 0.3), u);
     }} else if (t < tr.t_nine) {{
-      // Swift 1.2s glide straight into the calm 7h emerald bottom valley!
-      const u = C.easeInOutCubic(C.clamp((t - tr.t_seven) / 1.35, 0, 1));
-      camPos.set(C.lerp(-2.0, 0.5, u), C.lerp(podShort.y + 1.9, 2.2, u), C.lerp(5.5, 6.2, u));
-      camTgt.set(C.lerp(-3.3, 0.0, u), C.lerp(podShort.y + 1.0, 1.15, u), 0.3);
+      // Orbit smoothly across 7h -> 8h glowing cyan safe zone toward the right cliff!
+      const u = C.easeInOutCubic(C.clamp((t - tr.t_eight) / 1.1, 0, 1));
+      camPos.lerpVectors(new THREE.Vector3(0.4, 2.15, 5.9), new THREE.Vector3(2.2, 3.2, 8.8), u);
+      camTgt.lerpVectors(new THREE.Vector3(0.0, 1.15, 0.3), new THREE.Vector3(1.6, 1.8, -0.4), u);
     }} else if (t < tr.t_xray) {{
-      const u = C.easeInOutCubic(C.clamp((t - tr.t_nine) / Math.max(0.5, tr.t_xray - tr.t_nine), 0, 1));
-      camPos.set(C.lerp(0.5, 3.8, u), C.lerp(2.2, podLong.y + 2.0, u), C.lerp(6.2, 5.2, u));
-      camTgt.set(C.lerp(0.0, 3.4, u), C.lerp(1.15, podLong.y + 1.0, u), -0.1);
+      // Whip up onto 9+ HRS Amber Cliff bedroom!
+      const u = C.easeInOutCubic(C.clamp((t - tr.t_nine) / 0.85, 0, 1));
+      camPos.lerpVectors(new THREE.Vector3(2.2, 3.2, 8.8), new THREE.Vector3(3.8, podLong.y + 1.95, 5.0), u);
+      camTgt.lerpVectors(new THREE.Vector3(1.6, 1.8, -0.4), new THREE.Vector3(3.4, podLong.y + 1.0, -0.1), u);
     }} else if (t < tr.t_cta) {{
-      const u = C.easeInOutCubic(C.clamp((t - tr.t_xray) / 1.2, 0, 1));
-      camPos.lerpVectors(new THREE.Vector3(3.8, podLong.y + 2.0, 5.2), new THREE.Vector3(chestPos.x + 0.3, chestPos.y + 0.15, chestPos.z + 2.05), u);
+      // Dramatic X-Ray Dive straight into 9h+ chest showing pulsing amber heart!
+      const u = C.easeInOutCubic(C.clamp((t - tr.t_xray) / 0.95, 0, 1));
+      camPos.lerpVectors(new THREE.Vector3(3.8, podLong.y + 1.95, 5.0), new THREE.Vector3(chestPos.x + 0.3, chestPos.y + 0.15, chestPos.z + 2.05), u);
       camTgt.lerpVectors(new THREE.Vector3(3.4, podLong.y + 1.0, -0.1), chestPos, u);
     }} else {{
-      // Epic pullback framing ALL 3 BEDROOMS + THE ENTIRE GLOWING 3D U-CURVE INSIDE 9:16!
-      const u = C.easeInOutCubic(C.clamp((t - tr.t_cta) / 1.4, 0, 1));
+      // Seamless Loop Pullback -> exact Frame 0 full 3-bedroom U-Curve position (0, 4.8, 25.0)!
+      const u = C.easeInOutCubic(C.clamp((t - tr.t_cta) / 1.25, 0, 1));
       camPos.lerpVectors(new THREE.Vector3(chestPos.x + 0.3, chestPos.y + 0.15, chestPos.z + 2.05), new THREE.Vector3(0.0, 4.8, 25.0), u);
       camTgt.lerpVectors(chestPos, new THREE.Vector3(0.0, 2.2, 0.0), u);
     }}
@@ -358,20 +414,21 @@ def build_html(sim: dict) -> str:
     renderer.render(scene, camera);
     C.compositeV3(studio, 0.16, 4);
 
+    // Callouts — Frame 0 Cold Open IMMEDIATELY labels all 3 cliffs so viewer locates themselves in 0.5 seconds!
     const tags = [];
-    if (t < tr.t_seven) {{
-      const p1 = C.project3D(new THREE.Vector3(-3.4, podShort.y + 2.15, 0), camera);
-      tags.push({{ pt: p1, title: "UNDER 6 HOURS: +48% RISK", sub: "CORONARY HEART DISEASE SPIKE", borderCol: "#FF3B5C", fillCol: "rgba(68, 8, 22, 0.86)" }});
+    if (isColdOpen || t >= tr.t_cta) {{
+      tags.push({{ pt: C.project3D(new THREE.Vector3(-3.4, podShort.y + 2.2, 0), camera), title: "<6 HRS: +48%", sub: "HIGH RISK", borderCol: "#FF3B5C", fillCol: "rgba(68, 8, 22, 0.86)" }});
+      tags.push({{ pt: C.project3D(new THREE.Vector3( 0.0, 2.35, 0.6), camera), title: "7 HRS: 0% BASE", sub: "OPTIMAL SWEET SPOT", borderCol: "#22C55E", fillCol: "rgba(6, 36, 20, 0.86)" }});
+      tags.push({{ pt: C.project3D(new THREE.Vector3( 3.4, podLong.y + 2.2, 0), camera), title: "9+ HRS: +38%?!", sub: "SILENT HEART SIGNAL", borderCol: "#F59E0B", fillCol: "rgba(56, 28, 6, 0.88)" }});
+    }} else if (t < tr.t_seven) {{
+      const p1 = C.project3D(t >= tr.t_stress ? shortChestPos.clone().add(new THREE.Vector3(0, 0.88, 0.1)) : new THREE.Vector3(-3.4, podShort.y + 2.15, 0), camera);
+      tags.push({{ pt: p1, title: "UNDER 6 HOURS: +48% RISK", sub: "CORONARY HEART DISEASE SPIKE", borderCol: "#FF3B5C", fillCol: "rgba(68, 8, 22, 0.88)" }});
     }} else if (t < tr.t_nine) {{
       const p2 = C.project3D(new THREE.Vector3(0.0, 2.25, 0.9), camera);
       tags.push({{ pt: p2, title: t >= tr.t_eight ? "7–8 HOURS: SWEET SPOT" : "7 HOURS: 0% BASELINE", sub: t >= tr.t_eight ? "8 HRS STAYS SAFE (+6%)" : "LOWEST DEATH RISK VALLEY", borderCol: "#22C55E", fillCol: "rgba(6, 36, 20, 0.86)" }});
-    }} else if (t < tr.t_cta) {{
-      const p3 = C.project3D(chestPos.clone().add(new THREE.Vector3(0, 0.35, 0.1)), camera);
-      tags.push({{ pt: p3, title: "9+ HOURS: +38% HEART RISK", sub: "OFTEN MASKS SILENT ILLNESS", borderCol: "#F59E0B", fillCol: "rgba(56, 28, 6, 0.88)" }});
     }} else {{
-      tags.push({{ pt: C.project3D(new THREE.Vector3(-3.4, podShort.y + 2.2, 0), camera), title: "<6 HRS: +48%", sub: "HIGH RISK", borderCol: "#FF3B5C" }});
-      tags.push({{ pt: C.project3D(new THREE.Vector3( 0.0, 2.3, 0.6), camera), title: "7 HRS: 0% BASE", sub: "OPTIMAL", borderCol: "#22C55E" }});
-      tags.push({{ pt: C.project3D(new THREE.Vector3( 3.4, podLong.y + 2.2, 0), camera), title: "9+ HRS: +38%", sub: "SILENT SIGNAL", borderCol: "#F59E0B" }});
+      const p3 = C.project3D(chestPos.clone().add(new THREE.Vector3(0, 0.88, 0.1)), camera);
+      tags.push({{ pt: p3, title: "9+ HOURS: +38% HEART RISK", sub: "OFTEN MASKS SILENT ILLNESS", borderCol: "#F59E0B", fillCol: "rgba(56, 28, 6, 0.88)" }});
     }}
     C.drawCinemaCallouts(ctx, tags);
 
@@ -379,18 +436,18 @@ def build_html(sim: dict) -> str:
       seriesBadge: "BODY TEST #7",
       badgeColor: "#22C55E",
       badgeW: 214,
-      liveStat: isLong ? "9+ HRS · +38% RISK" : (t >= tr.t_seven ? "7 HRS · 0% BASE" : "<6 HRS · +48% RISK"),
-      liveStatColor: isLong ? "#F59E0B" : (t >= tr.t_seven ? "#22C55E" : "#FF3B5C"),
-      leftStat: "7 HOURS",
-      leftColor: "#22C55E",
-      rightStat: "9+ HOURS",
+      liveStat: isColdOpen ? "9+ HRS · +38% RISK?!" : (isLong ? "9+ HRS · +38% RISK" : (t >= tr.t_seven ? "7 HRS · 0% BASE" : "<6 HRS · +48% RISK")),
+      liveStatColor: (isColdOpen || isLong) ? "#F59E0B" : (t >= tr.t_seven ? "#22C55E" : "#FF3B5C"),
+      leftStat: "<6H +48%",
+      leftColor: "#FF3B5C",
+      rightStat: "9H+ +38%",
       rightColor: "#F59E0B",
-      subhead: "THE SLEEP DURATION U-CURVE (n = 474,684 ADULTS)",
+      subhead: "WHERE WERE YOU LAST NIGHT? SLEEP U-CURVE (n = 474,684)",
     }});
     C.drawCinemaCaptions(
       ctx, t, subs,
-      isLong ? "#F59E0B" : (t >= tr.t_seven ? "#22C55E" : "#FF5C77"),
-      t >= tr.t_cta ? "DROP YOUR SLEEP HOURS · SAVE · FOLLOW #8" : null
+      (isColdOpen || isLong) ? "#F59E0B" : (t >= tr.t_seven ? "#22C55E" : "#FF5C77"),
+      t >= tr.t_cta ? "HOW MANY HOURS LAST NIGHT? DROP IT · FOLLOW #8" : null
     );
     C.drawFooter(ctx, "Sources: Cappuccio et al., Sleep 2010 & EHJ 2011; Yin et al., JAHA 2017 | @movingdata_k6q");
   }};
@@ -413,10 +470,11 @@ def main() -> None:
     )
     tr = build_triggers(bw, beat_words, total_dur)
     html = build_html({"tr": tr, "subtitles": subtitles, "data": data})
+    # ALWAYS inspect Frame 0 Cold Open (`t = 0.35s`) as qa_01!
     qa_times = [
-        ("qa_01_frame0_under6_alarm.png", tr["t_under6"] + 1.2),
-        ("qa_02_7h_emerald_valley.png", tr["t_seven"] + 2.0),
-        ("qa_03_9h_xray_heart_twist.png", tr["t_xray"] + 1.4),
+        ("qa_01_frame0_cold_open_ucurve.png", 0.35),
+        ("qa_02_under6_alarm_xray.png", tr["t_stress"] + 1.2),
+        ("qa_03_9h_xray_heart_twist.png", tr["t_xray"] + 1.3),
         ("qa_04_full_ucurve_finale.png", tr["t_cta"] + 1.6),
     ]
     if args.qa:
@@ -424,14 +482,15 @@ def main() -> None:
         return
 
     chime_events = [
-        (tr["t_under6"], 392.0, 0.85),
+        (0.05, 587.33, 0.72),
+        (tr["t_under6"], 392.0, 0.86),
         (tr["t_seven"], 659.25, 0.85),
         (tr["t_eight"], 587.33, 0.72),
-        (tr["t_nine"], 440.0, 0.85),
+        (tr["t_nine"], 440.0, 0.86),
         (tr["t_cta"], 698.46, 0.82),
     ]
     audio = c3d.synthesize_cinema_mix(
-        voice_stereo, chime_events=chime_events, shatter_times=[tr["t_xray"]], bpm=116.0
+        voice_stereo, chime_events=chime_events, shatter_times=[tr["t_xray"]], bpm=118.0
     )
     c3d.render_cinema3d_video(html, HTML_PATH, OUT_VIDEO, QA_DIR, qa_times, audio, total_dur, workers=args.workers)
 

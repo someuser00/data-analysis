@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-MovingData Cinema3D Studio v4 — ep36: YOU vs 8 BILLION #9 — The Daily Commute Tax Sim.
+MovingData Cinema3D Studio v4.2 (Retention Experiment #1) — ep36: YOU vs 8 BILLION #9 — Daily Commute Tax Sim.
 
-Character-Driven Storytelling Arc:
-  - 5 illuminated highway lanes (Finland 42m, USA 54m, Mexico 72m, Japan 80m, South Korea 116m)
-    with articulated 3D commuter sims driving sleek miniature glowing commuter cars while
-    a physical 3D Calendar-Day Block Tower (1 block = 1 FULL 24-HOUR DAY lost per year!)
-    stacks sky-high behind each commuter's lane!
-  - Climax: South Korea commuter exits bumper-to-bumper crimson gridlock exhausted & huffing
-    beside a towering 20-DAY calendar skyscraper, pulling back to compare all 5 nations!
+Experiment v4.2 Retention Upgrades:
+  1. 2.5s Money-Shot Cold Open on Frame 0: Opens WIDE on all 5 glowing neon highway lanes,
+     all 5 seated commuter sims, all 5 Day-Block skyscrapers (7d -> 20d) erupting upward,
+     sliced by a glowing GOLD "YOU? 60 MIN = 10 FULL DAYS/YR" laser benchmark plane!
+  2. Zero-Setup Self-Location Hook (0.0s–2.8s): "If your daily commute hits one hour, you
+     just lost ten full days of your life this year." — instant math every viewer tests on themselves!
+  3. Snappy 0.85s whip-camera dives lane-by-lane + South Korea 20-Day Huffing Climax + Seamless Loop!
 
 Verified primary source:
   OECD Time Use / Work-Life Index 2025 & US Census ACS
@@ -34,22 +34,23 @@ HTML_PATH = ROOT / "output" / "exp_commute_tax_3d_canvas.html"
 QA_DIR = ROOT / "output" / "qa_ep36_commute_tax_3d"
 TTS_CACHE = ROOT / "output" / "_tts_ep36_commute_3d"
 
+# v4.2 Zero-Setup Self-Location Hook -> Finland -> USA Personal Anchor -> Mexico/Japan Cross 10-Day Line -> South Korea 20-Day Shock -> 1-Number CTA (~35.5s!)
 NARRATION_BEATS = [
-    "Your commute silently steals weeks of your life.",
-    "OECD time-use surveys measured how many minutes workers burn commuting round-trip every workday.",
-    "Finland keeps the daily commute short at just forty-two minutes round-trip — about seven full days a year.",
-    "Americans average fifty-four minutes a day, losing over two hundred unpaid hours every year.",
-    "Mexico crosses an hour at seventy-two minutes every workday, and Japan climbs all the way to eighty minutes.",
-    "Here is the shock: South Korea averages nearly two hours a day — twenty full twenty-four-hour days lost every single year.",
+    "If your daily commute hits one hour, you just lost ten full days this year.",
+    "Finland escapes fastest at forty-two minutes a day — still seven full days in transit.",
+    "Americans average fifty-four minutes, burning over two hundred unpaid hours right below that ten-day line.",
+    "Mexico breaks past an hour at seventy-two minutes, losing thirteen full days.",
+    "Japan climbs to eighty minutes a day — fourteen nonstop days gone every year.",
+    "Now the shock: South Korea averages nearly two hours a day — twenty full twenty-four-hour days erased from your calendar.",
     "What is your daily round-trip commute in minutes? Drop it or zero if remote, and follow for part 10.",
 ]
-BEAT_GAPS = [0.30, 0.30, 0.32, 0.32, 0.32, 0.32]
+BEAT_GAPS = [0.18, 0.20, 0.20, 0.20, 0.20, 0.22]
 
 NUM_ALIASES = {
     "forty-two": ("forty-two", "forty", "42"),
     "fifty-four": ("fifty-four", "fifty", "54"),
     "seventy-two": ("seventy-two", "seventy", "72"),
-    "twenty": ("twenty", "20", "korea"),
+    "twenty": ("twenty", "20", "korea", "shock"),
 }
 
 
@@ -76,21 +77,21 @@ def load_commute_dataset() -> dict[str, dict]:
 def build_triggers(bw: list[tuple[float, float]], beat_words: list[list[dict]], total_dur: float) -> dict:
     b0, b1, b2, b3, b4, b5, b6 = beat_words
     tr = {
-        "t_oecd": bw[1][0],
-        "t_fin": bw[2][0],
-        "t_usa": bw[3][0],
-        "t_mex_jpn": bw[4][0],
+        "t_fin": bw[1][0],
+        "t_usa": bw[2][0],
+        "t_mex": bw[3][0],
+        "t_jpn": bw[4][0],
         "t_kor": bw[5][0],
-        "t_shatter": c3d.word_time(b5, ("twenty", "korea", "shock"), bw[5][0] + 1.8, min_t=bw[5][0] + 1.0, aliases=NUM_ALIASES),
+        "t_shatter": c3d.word_time(b5, ("twenty", "korea", "shock"), bw[5][0] + 1.6, min_t=bw[5][0] + 0.9, aliases=NUM_ALIASES),
         "t_cta": bw[6][0],
         "t_follow": c3d.word_time(b6, ("follow", "part"), bw[6][1] - 1.6, min_t=bw[6][0] + 1.0),
         "total_dur": total_dur,
     }
-    print(f"[commute3d-v4] Total duration = {total_dur:.2f}s | Final hold after t_follow = {total_dur - tr['t_follow']:.2f}s")
+    print(f"[commute3d-v4.2] Total duration = {total_dur:.2f}s | Final hold after t_follow = {total_dur - tr['t_follow']:.2f}s")
     for k, v in tr.items():
         print(f"  {k:12s} = {v:.2f}s")
-    assert 35.0 <= total_dur <= 42.5, f"Runtime {total_dur:.2f}s outside 35-42.5s"
-    assert total_dur - tr["t_follow"] <= 3.5, f"Final hold too long"
+    assert 34.0 <= total_dur <= 42.5, f"Runtime {total_dur:.2f}s outside 34-42.5s"
+    assert total_dur - tr["t_follow"] <= 3.5, "Final hold too long"
     return tr
 
 
@@ -156,7 +157,6 @@ def build_html(sim: dict) -> str:
 
   for (let i = 0; i < LANES.length; i++) {{
     const ln = LANES[i];
-    // Highway strip + neon shoulder borders
     const strip = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.08, 22.0), roadMat);
     strip.position.set(ln.x, 0.0, 2.0);
     const borderL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.10, 22.0), new THREE.MeshBasicMaterial({{ color: ln.col }}));
@@ -169,7 +169,6 @@ def build_html(sim: dict) -> str:
       scene.add(dash);
     }}
 
-    // Sleek Open-Cockpit Commuter Car + Seated Articulated 3D Commuter Sim!
     const car = new THREE.Group();
     const bodyMat = C.makeCinemaMetalShader({{ color: ln.col, metalness: 0.78, roughness: 0.22, rimLeft: 0x38eff0, rimRight: 0xfde047 }});
     const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.42, 2.20), bodyMat);
@@ -199,7 +198,6 @@ def build_html(sim: dict) -> str:
       }}
     }}
 
-    // Seated Commuter Sim inside open-cockpit car facing -Z (down the highway)!
     const driver = C.createSimCharacter({{
       shirtColor: i === 4 ? 0xe11d48 : (i === 0 ? 0x16a34a : 0x0284c7),
       pantsColor: 0x0f172a,
@@ -218,7 +216,7 @@ def build_html(sim: dict) -> str:
     carUnits.push({{ car, driver, ln, idx: i }});
   }}
 
-  // Exhausted South Korea Commuter who steps OUT beside the 20-Day Calendar Skyscraper at Climax!
+  // Exhausted South Korea Commuter stepping OUT beside the 20-Day Calendar Skyscraper!
   const korHuffer = C.createSimCharacter({{
     shirtColor: 0xe11d48, pantsColor: 0x0f172a, skinColor: 0xf1c29b, accentColor: 0xff3b5c, headband: false, longPants: true,
   }});
@@ -230,7 +228,6 @@ def build_html(sim: dict) -> str:
 
   // -------------------------------------------------------------------------
   // 2. Physical 3D "STOLEN CALENDAR DAYS / YEAR" Block Towers (1 Block = 1 Full 24h Day!)
-  //    Single InstancedMesh stacked right behind each commuter's lane!
   // -------------------------------------------------------------------------
   const BLOCK_H = 0.52;
   const blockEntries = [];
@@ -258,6 +255,21 @@ def build_html(sim: dict) -> str:
   blkInst.instanceMatrix.needsUpdate = true;
   scene.add(blkInst);
 
+  // Glowing GOLD "1 HR/DAY = 10 FULL DAYS/YR" Horizontal Laser Benchmark Bar slicing across ALL 5 Lanes!
+  const benchY = 0.08 + 10.4 * BLOCK_H;
+  const benchBeam = new THREE.Mesh(
+    new THREE.BoxGeometry(10.8, 0.11, 0.14),
+    new THREE.MeshBasicMaterial({{ color: 0xfacc15 }})
+  );
+  benchBeam.position.set(0.0, benchY, -1.65);
+  const benchPlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(10.8, 1.85),
+    new THREE.MeshBasicMaterial({{ color: 0xfacc15, transparent: true, opacity: 0.14, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }})
+  );
+  benchPlane.rotation.x = Math.PI * 0.5;
+  benchPlane.position.set(0.0, benchY, -2.4);
+  scene.add(benchBeam, benchPlane);
+
   // Red brake-light traffic jam cars packed ahead of South Korea's lane!
   for (let k = 0; k < 3; k++) {{
     const jam = new THREE.Mesh(new THREE.BoxGeometry(1.10, 0.52, 1.95), roadMat);
@@ -267,44 +279,53 @@ def build_html(sim: dict) -> str:
     scene.add(jam, tl);
   }}
 
-  const shardKor = C.createShardBurst(scene, new THREE.Vector3(4.2, 0.08 + 20 * BLOCK_H, -2.4), 52, [0xff3b5c, 0xfde047, 0xf97316]);
+  const shardKor = C.createShardBurst(scene, new THREE.Vector3(4.2, 0.08 + 20 * BLOCK_H, -2.4), 56, [0xff3b5c, 0xfde047, 0xf97316]);
   const mouthW = new THREE.Vector3();
   const fwd = new THREE.Vector3(-0.3, -0.2, 1.0).normalize();
 
   function evalBuiltDays(t) {{
-    const d0 = C.lerp(2.0, 7.0, C.easeOutCubic(C.clamp(t / (tr.t_usa - 0.3), 0, 1)));
-    const d1 = t < tr.t_usa - 0.2 ? 0 : C.lerp(0.0, 9.0, C.easeOutCubic(C.clamp((t - (tr.t_usa - 0.2)) / 2.6, 0, 1)));
-    const d2 = t < tr.t_mex_jpn - 0.2 ? 0 : C.lerp(0.0, 13.0, C.easeOutCubic(C.clamp((t - (tr.t_mex_jpn - 0.2)) / 2.2, 0, 1)));
-    const d3 = t < tr.t_mex_jpn + 1.4 ? 0 : C.lerp(0.0, 14.0, C.easeOutCubic(C.clamp((t - (tr.t_mex_jpn + 1.4)) / 2.2, 0, 1)));
-    const d4 = t < tr.t_kor - 0.2 ? 0 : C.lerp(0.0, 20.0, C.easeOutCubic(C.clamp((t - (tr.t_kor - 0.2)) / 2.6, 0, 1)));
+    // MONEY-SHOT COLD OPEN (t < t_fin): All 5 towers surge up dramatically on Frame 0 so viewers instantly see 7d -> 20d!
+    if (t < tr.t_fin) {{
+      const u = C.easeOutCubic(C.clamp(0.42 + (t / Math.max(0.5, tr.t_fin)) * 0.58, 0, 1));
+      return [7 * u, 9 * u, 13 * u, 14 * u, 20 * u];
+    }}
+    // Then snap-build each nation cleanly as we tour lane-by-lane!
+    const d0 = C.lerp(2.0, 7.0, C.easeOutCubic(C.clamp((t - tr.t_fin) / 1.4, 0, 1)));
+    const d1 = t < tr.t_usa - 0.1 ? 0 : C.lerp(1.0, 9.0, C.easeOutCubic(C.clamp((t - (tr.t_usa - 0.1)) / 1.6, 0, 1)));
+    const d2 = t < tr.t_mex - 0.1 ? 0 : C.lerp(1.0, 13.0, C.easeOutCubic(C.clamp((t - (tr.t_mex - 0.1)) / 1.6, 0, 1)));
+    const d3 = t < tr.t_jpn - 0.1 ? 0 : C.lerp(1.0, 14.0, C.easeOutCubic(C.clamp((t - (tr.t_jpn - 0.1)) / 1.6, 0, 1)));
+    const d4 = t < tr.t_kor - 0.1 ? 0 : C.lerp(2.0, 20.0, C.easeOutCubic(C.clamp((t - (tr.t_kor - 0.1)) / 1.8, 0, 1)));
     return [d0, d1, d2, d3, d4];
   }}
 
   window.renderFrame = function(t) {{
+    const isColdOpen = t < tr.t_fin;
     const built = evalBuiltDays(t);
-    const isClimax = t >= tr.t_shatter;
+    const isClimax = t >= tr.t_shatter || isColdOpen;
 
     // 1. Animate 5 Commuter Cars + Seated Drivers!
     for (const u of carUnits) {{
       const jamVib = u.idx >= 2 ? Math.sin(t * 24 + u.idx) * 0.025 : 0;
-      const glide = u.idx === 0 ? Math.sin(t * 1.4) * 0.6 : (u.idx === 4 ? 0.0 : Math.sin(t * 0.9 + u.idx) * 0.3);
+      const glide = u.idx === 0 ? Math.sin(t * 1.6) * 0.65 : (u.idx === 4 ? 0.0 : Math.sin(t * 1.0 + u.idx) * 0.35);
       u.car.position.z = 3.8 + glide + jamVib;
       const fat = u.idx === 4 ? 1.0 : (u.idx >= 2 ? 0.65 : 0.0);
-      C.poseSimCharacter(u.driver, "drive", t * (3.2 - fat * 1.5) + u.idx, {{ fatigue: fat }});
-      // Hide driver inside South Korea car once he steps out huffing beside the 20-day skyscraper!
+      C.poseSimCharacter(u.driver, "drive", t * (3.4 - fat * 1.5) + u.idx, {{ fatigue: fat }});
       if (u.idx === 4) u.driver.root.visible = !isClimax;
     }}
 
-    // Exhausted South Korea commuter huffing beside his 20-day skyscraper!
+    // Exhausted South Korea commuter huffing beside the 20-day skyscraper (teased on Cold Open + full Climax!)
     korHuffer.root.visible = isClimax;
     if (isClimax) {{
       C.poseSimCharacter(korHuffer, "huff", t * 7.5, {{ fatigue: 1.0 }});
       korHuffer.root.updateMatrixWorld(true);
       korHuffer.mouthAnchor.getWorldPosition(mouthW);
-      breathFX.update(t, t < tr.t_cta, mouthW, fwd, 0.95, true);
+      breathFX.update(t, t >= tr.t_shatter && t < tr.t_cta, mouthW, fwd, 0.95, true);
     }} else {{
       breathFX.update(t, false, mouthW, fwd, 0, false);
     }}
+
+    // Pulse golden 10-Day laser benchmark plane!
+    benchPlane.material.opacity = 0.12 + 0.07 * Math.sin(t * 4.5);
 
     // 2. Stack Physical Calendar-Day Blocks!
     for (let i = 0; i < blockEntries.length; i++) {{
@@ -327,28 +348,42 @@ def build_html(sim: dict) -> str:
     blkInst.instanceMatrix.needsUpdate = true;
     shardKor.update(t, tr.t_shatter);
 
-    // 3. Snappy Camera Choreography (1.1s pans so each subject lands dead-center right on beat!):
+    // 3. v4.2 Money-Shot Cold Open + Snappy 0.85s Whip-Pans + Seamless Loop!
     let camPos = new THREE.Vector3();
     let camTgt = new THREE.Vector3();
-    if (t < tr.t_usa) {{
-      const u = C.easeInOutCubic(C.clamp(t / Math.max(0.5, tr.t_usa), 0, 1));
-      camPos.set(C.lerp(-2.2, -2.8, u), C.lerp(2.5, 3.4, u), C.lerp(8.6, 9.6, u));
-      camTgt.set(-4.2, C.lerp(1.4, 2.2, u), 0.6);
-    }} else if (t < tr.t_mex_jpn) {{
-      const u = C.easeInOutCubic(C.clamp((t - tr.t_usa) / 1.15, 0, 1));
-      camPos.set(C.lerp(-2.8, -0.5, u), C.lerp(3.4, 4.2, u), C.lerp(9.6, 10.6, u));
-      camTgt.set(C.lerp(-4.2, -2.1, u), C.lerp(2.2, 2.8, u), 0.2);
+    if (t < tr.t_fin) {{
+      // MONEY-SHOT COLD OPEN: Exact wide 5-lane highway + 20-Day Skyscraper + Gold 10-Day Laser!
+      const u = C.easeOutCubic(C.clamp(t / Math.max(0.4, tr.t_fin), 0, 1));
+      camPos.set(0.0, C.lerp(7.2, 6.9, u), C.lerp(29.8, 27.6, u));
+      camTgt.set(0.0, C.lerp(5.0, 5.1, u), -1.0);
+    }} else if (t < tr.t_usa) {{
+      // Whip-dive onto Finland Lane 1 (42m / 7.3 days)!
+      const u = C.easeInOutCubic(C.clamp((t - tr.t_fin) / 0.85, 0, 1));
+      camPos.lerpVectors(new THREE.Vector3(0.0, 6.9, 27.6), new THREE.Vector3(-2.6, 3.2, 9.4), u);
+      camTgt.lerpVectors(new THREE.Vector3(0.0, 5.1, -1.0), new THREE.Vector3(-4.2, 2.0, 0.4), u);
+    }} else if (t < tr.t_mex) {{
+      // Snappy pan to USA Lane 2 (54m / 9.4 days right below the gold 10-day laser!)
+      const u = C.easeInOutCubic(C.clamp((t - tr.t_usa) / 0.85, 0, 1));
+      camPos.lerpVectors(new THREE.Vector3(-2.6, 3.2, 9.4), new THREE.Vector3(-0.4, 4.1, 10.6), u);
+      camTgt.lerpVectors(new THREE.Vector3(-4.2, 2.0, 0.4), new THREE.Vector3(-2.1, 2.8, 0.1), u);
+    }} else if (t < tr.t_jpn) {{
+      // Snappy pan to Mexico Lane 3 smashing ABOVE the 10-day laser (72m / 13 days)!
+      const u = C.easeInOutCubic(C.clamp((t - tr.t_mex) / 0.85, 0, 1));
+      camPos.lerpVectors(new THREE.Vector3(-0.4, 4.1, 10.6), new THREE.Vector3(1.1, 5.0, 11.8), u);
+      camTgt.lerpVectors(new THREE.Vector3(-2.1, 2.8, 0.1), new THREE.Vector3(0.0, 3.6, -0.3), u);
     }} else if (t < tr.t_kor) {{
-      const u = C.easeInOutCubic(C.clamp((t - tr.t_mex_jpn) / 1.15, 0, 1));
-      camPos.set(C.lerp(-0.5, 1.8, u), C.lerp(4.2, 5.4, u), C.lerp(10.6, 12.6, u));
-      camTgt.set(C.lerp(-2.1, 0.9, u), C.lerp(2.8, 3.9, u), -0.4);
+      // Snappy pan to Japan Lane 4 (80m / 14 days)!
+      const u = C.easeInOutCubic(C.clamp((t - tr.t_jpn) / 0.85, 0, 1));
+      camPos.lerpVectors(new THREE.Vector3(1.1, 5.0, 11.8), new THREE.Vector3(3.1, 5.5, 12.8), u);
+      camTgt.lerpVectors(new THREE.Vector3(0.0, 3.6, -0.3), new THREE.Vector3(2.1, 4.0, -0.4), u);
     }} else if (t < tr.t_cta) {{
-      const u = C.easeInOutCubic(C.clamp((t - tr.t_kor) / 1.15, 0, 1));
-      camPos.set(C.lerp(1.8, 5.4, u), C.lerp(5.4, 6.8, u), C.lerp(12.6, 15.2, u));
-      camTgt.set(C.lerp(0.9, 4.4, u), C.lerp(3.9, 5.0, u), -0.6);
+      // Dramatic whip into South Korea Lane 5 (116m / 20 FULL DAYS + Huffing Commuter)!
+      const u = C.easeInOutCubic(C.clamp((t - tr.t_kor) / 0.90, 0, 1));
+      camPos.lerpVectors(new THREE.Vector3(3.1, 5.5, 12.8), new THREE.Vector3(5.4, 6.8, 15.2), u);
+      camTgt.lerpVectors(new THREE.Vector3(2.1, 4.0, -0.4), new THREE.Vector3(4.4, 5.0, -0.6), u);
     }} else {{
-      // Epic 5-Nation Pullback fitting ALL 5 Cars + 7-Day Finland vs 20-Day South Korea Skyscraper inside 9:16!
-      const u = C.easeInOutCubic(C.clamp((t - tr.t_cta) / 1.45, 0, 1));
+      // Seamless Loop Pullback -> exact Frame 0 wide 5-nation position (0.0, 7.2, 29.8)!
+      const u = C.easeInOutCubic(C.clamp((t - tr.t_cta) / 1.25, 0, 1));
       camPos.lerpVectors(new THREE.Vector3(5.4, 6.8, 15.2), new THREE.Vector3(0.0, 7.2, 29.8), u);
       camTgt.lerpVectors(new THREE.Vector3(4.4, 5.0, -0.6), new THREE.Vector3(0.0, 5.0, -1.0), u);
     }}
@@ -358,21 +393,31 @@ def build_html(sim: dict) -> str:
     renderer.render(scene, camera);
     C.compositeV3(studio, 0.16, 4);
 
-    // Callouts
-    let actIdx = 0;
-    if (t >= tr.t_kor) actIdx = 4;
-    else if (t >= tr.t_mex_jpn + 1.4) actIdx = 3;
-    else if (t >= tr.t_mex_jpn) actIdx = 2;
-    else if (t >= tr.t_usa) actIdx = 1;
+    // Callouts — Frame 0 IMMEDIATELY anchors the gold 10-DAY self-location laser + 7d vs 20d contrast!
+    let actIdx = 4;
+    if (!isColdOpen) {{
+      if (t >= tr.t_kor) actIdx = 4;
+      else if (t >= tr.t_jpn) actIdx = 3;
+      else if (t >= tr.t_mex) actIdx = 2;
+      else if (t >= tr.t_usa) actIdx = 1;
+      else actIdx = 0;
+    }}
     const al = LANES[actIdx];
 
     const tags = [];
-    if (t < tr.t_cta) {{
-      const topY = 0.08 + built[actIdx] * BLOCK_H + 0.6;
-      tags.push({{ pt: C.project3D(new THREE.Vector3(al.x, topY, -2.2), camera), title: `${{al.name}}: ${{al.min}} MIN/DAY`, sub: al.sub, borderCol: al.hex }});
+    if (isColdOpen) {{
+      tags.push({{ pt: C.project3D(new THREE.Vector3(-4.2, 0.08 + 7 * BLOCK_H + 0.6, -2.4), camera), title: "FINLAND: 42m", sub: "7.3 DAYS/YR", borderCol: "#22C55E" }});
+      tags.push({{ pt: C.project3D(new THREE.Vector3( 0.0, benchY + 0.25, -1.65), camera), title: "60 MIN = 10 FULL DAYS/YR", sub: "WHERE DO YOU SIT?", borderCol: "#FACC15", fillCol: "rgba(56, 38, 4, 0.90)" }});
+      tags.push({{ pt: C.project3D(new THREE.Vector3( 3.6, 0.08 + 20 * BLOCK_H + 0.5, -2.4), camera), title: "SOUTH KOREA: 116m", sub: "20 FULL 24H DAYS/YR!", borderCol: "#FF3B5C", fillCol: "rgba(68, 8, 22, 0.90)" }});
+    }} else if (t < tr.t_cta) {{
+      const topY = 0.08 + built[actIdx] * BLOCK_H + 0.55;
+      tags.push({{ pt: C.project3D(new THREE.Vector3(al.x + 0.35, topY, -2.2), camera), title: `${{al.name}}: ${{al.min}} MIN/DAY`, sub: al.sub, borderCol: al.hex }});
+      if (actIdx === 1 || actIdx === 2) {{
+        tags.push({{ pt: C.project3D(new THREE.Vector3(al.x - 1.9, benchY + 0.35, -1.65), camera), title: "1 HR/DAY = 10 FULL DAYS", sub: "BENCHMARK LINE", borderCol: "#FACC15" }});
+      }}
     }} else {{
       tags.push({{ pt: C.project3D(new THREE.Vector3(-4.2, 0.08 + 7 * BLOCK_H + 0.7, -2.4), camera), title: "FINLAND: 42m", sub: "7.3 DAYS/YR", borderCol: "#22C55E" }});
-      tags.push({{ pt: C.project3D(new THREE.Vector3(-2.1, 0.08 + 9 * BLOCK_H + 0.7, -2.4), camera), title: "USA: 54m", sub: "9.4 DAYS/YR", borderCol: "#38EFF0" }});
+      tags.push({{ pt: C.project3D(new THREE.Vector3(-1.4, benchY + 0.35, -1.65), camera), title: "1 HR = 10 DAYS/YR", sub: "USA: 54m (9.4 DAYS)", borderCol: "#FACC15" }});
       tags.push({{ pt: C.project3D(new THREE.Vector3( 3.2, 0.08 + 20 * BLOCK_H + 0.5, -2.4), camera), title: "SOUTH KOREA: 116m", sub: "20 FULL 24H DAYS/YR!", borderCol: "#FF3B5C", fillCol: "rgba(68, 8, 22, 0.88)" }});
     }}
     C.drawCinemaCallouts(ctx, tags);
@@ -381,17 +426,17 @@ def build_html(sim: dict) -> str:
       seriesBadge: "YOU vs 8 BILLION #9",
       badgeColor: "#F5B82E",
       badgeW: 292,
-      liveStat: `${{al.min}} MIN · ${{Math.round(built[actIdx])}} DAYS/YR`,
-      liveStatColor: al.hex,
-      leftStat: "42 MIN",
+      liveStat: isColdOpen ? "60 MIN = 10 FULL DAYS" : `${{al.min}} MIN · ${{Math.round(built[actIdx])}} DAYS/YR`,
+      liveStatColor: isColdOpen ? "#FACC15" : al.hex,
+      leftStat: "7 DAYS",
       leftColor: "#22C55E",
-      rightStat: "116 MIN",
+      rightStat: "20 DAYS LOST",
       rightColor: "#FF3B5C",
       subhead: "1 BLOCK = 1 FULL 24-HOUR DAY LOST COMMUTING EVERY YEAR",
     }});
     C.drawCinemaCaptions(
       ctx, t, subs,
-      isClimax ? "#FF5C77" : "#F5B82E",
+      isColdOpen ? "#FACC15" : (isClimax ? "#FF5C77" : "#F5B82E"),
       t >= tr.t_cta ? "DROP YOUR COMMUTE MIN (OR 0 REMOTE) · FOLLOW #10" : null
     );
     C.drawFooter(ctx, "Source: OECD Time Use / Work-Life Index 2025 & US Census ACS | @movingdata_k6q");
@@ -415,20 +460,23 @@ def main() -> None:
     )
     tr = build_triggers(bw, beat_words, total_dur)
     html = build_html({"tr": tr, "subtitles": subtitles, "data": data})
+    # ALWAYS inspect Frame 0 Cold Open (`t = 0.35s`) as qa_01!
     qa_times = [
-        ("qa_01_frame0_finland_car.png", tr["t_fin"] + 1.0),
-        ("qa_02_usa_mexico_lanes.png", tr["t_mex_jpn"] + 1.0),
+        ("qa_01_frame0_cold_open_5lanes.png", 0.35),
+        ("qa_02_usa_10day_laser.png", tr["t_usa"] + 1.5),
         ("qa_03_korea_20day_huff.png", tr["t_shatter"] + 1.2),
-        ("qa_04_5nation_pullback.png", tr["t_cta"] + 1.8),
+        ("qa_04_5nation_pullback.png", tr["t_cta"] + 1.6),
     ]
     if args.qa:
         c3d.render_cinema3d_video(html, HTML_PATH, OUT_VIDEO, QA_DIR, qa_times, None, total_dur, qa_only=args.qa)
         return
 
     chime_events = [
+        (0.05, 587.33, 0.72),
         (tr["t_fin"], 523.25, 0.78),
         (tr["t_usa"], 587.33, 0.80),
-        (tr["t_mex_jpn"], 659.25, 0.84),
+        (tr["t_mex"], 659.25, 0.82),
+        (tr["t_jpn"], 698.46, 0.84),
         (tr["t_kor"], 440.0, 0.90),
         (tr["t_cta"], 783.99, 0.85),
     ]
