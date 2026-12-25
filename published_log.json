@@ -14,7 +14,9 @@
     "bt_09_stair_climb_60s",
     "ig_07_big_mac_work_minutes",
     "bt_07_sleep_duration",
-    "ig_13_daily_commute_tax"
+    "ig_13_daily_commute_tax",
+    "bt_08_sitting_vs_exercise",
+    "ig_11_water_and_electricity"
   ],
   "promotion_queue": [],
   "published": {
@@ -636,7 +638,46 @@
       "facebook_video_id": "1660130128582987",
       "facebook_post_id": "122113211247572486",
       "facebook_published_at_utc": "2026-12-24T15:55:39.253422+00:00"
+    },
+    "ep37_body_test_sitting_vs_exercise": {
+      "spec": "episodes/ep37_body_test_sitting_vs_exercise.json",
+      "privacy": "public",
+      "youtube": true,
+      "instagram": false,
+      "facebook": true,
+      "series": "BODY TEST #8",
+      "topic_bank_id": "bt_08_sitting_vs_exercise",
+      "assigned_platforms": [
+        "youtube",
+        "facebook"
+      ],
+      "track": "youtube",
+      "fb_source_track": "youtube",
+      "runtime_s": 35.09,
+      "youtube_id": "fpGDtazUqjE",
+      "youtube_published_at_utc": "2026-12-25T16:41:19.198133+00:00",
+      "published_at_utc": "2026-12-25T16:41:25.920507+00:00",
+      "facebook_video_id": "1595934809031085",
+      "facebook_post_id": "122113650981572486",
+      "facebook_published_at_utc": "2026-12-25T16:41:25.920507+00:00"
+    },
+    "ep38_you_vs_8b_basic_utilities": {
+      "spec": "episodes/ep38_you_vs_8b_basic_utilities.json",
+      "privacy": "public",
+      "youtube": false,
+      "instagram": true,
+      "facebook": false,
+      "series": "YOU vs 8 BILLION #10",
+      "topic_bank_id": "ig_11_water_and_electricity",
+      "assigned_platforms": [
+        "instagram"
+      ],
+      "track": "instagram",
+      "runtime_s": 38.17,
+      "instagram_media_id": "17982861429161748",
+      "instagram_published_at_utc": "2026-12-25T16:46:46.558464+00:00",
+      "published_at_utc": "2026-12-25T16:46:46.558464+00:00"
     }
   },
-  "last_fb_source_track": "instagram"
+  "last_fb_source_track": "youtube"
 }
