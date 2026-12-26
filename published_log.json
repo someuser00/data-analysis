@@ -16,7 +16,9 @@
     "bt_07_sleep_duration",
     "ig_13_daily_commute_tax",
     "bt_08_sitting_vs_exercise",
-    "ig_11_water_and_electricity"
+    "ig_11_water_and_electricity",
+    "bt_12_waist_to_height_05",
+    "ig_12_top_languages"
   ],
   "promotion_queue": [],
   "published": {
@@ -677,7 +679,46 @@
       "instagram_media_id": "17982861429161748",
       "instagram_published_at_utc": "2026-12-25T16:46:46.558464+00:00",
       "published_at_utc": "2026-12-25T16:46:46.558464+00:00"
+    },
+    "ep39_body_test_waist_to_height": {
+      "spec": "episodes/ep39_body_test_waist_to_height.json",
+      "privacy": "public",
+      "youtube": true,
+      "instagram": false,
+      "facebook": false,
+      "series": "BODY TEST #9",
+      "topic_bank_id": "bt_12_waist_to_height_05",
+      "assigned_platforms": [
+        "youtube"
+      ],
+      "track": "youtube",
+      "runtime_s": 37.76,
+      "youtube_id": "dL8xRurBJNY",
+      "youtube_published_at_utc": "2026-12-26T15:52:57.475475+00:00",
+      "published_at_utc": "2026-12-26T15:52:57.475475+00:00"
+    },
+    "ep40_you_vs_8b_top_languages": {
+      "spec": "episodes/ep40_you_vs_8b_top_languages.json",
+      "privacy": "public",
+      "youtube": false,
+      "instagram": true,
+      "facebook": true,
+      "series": "YOU vs 8 BILLION #11",
+      "topic_bank_id": "ig_12_top_languages",
+      "assigned_platforms": [
+        "instagram",
+        "facebook"
+      ],
+      "track": "instagram",
+      "fb_source_track": "instagram",
+      "runtime_s": 38.14,
+      "instagram_media_id": "18352869397281617",
+      "instagram_published_at_utc": "2026-12-26T16:02:31.442490+00:00",
+      "published_at_utc": "2026-12-26T16:04:12.014720+00:00",
+      "facebook_video_id": "1479403424356346",
+      "facebook_post_id": "122113955169572486",
+      "facebook_published_at_utc": "2026-12-26T16:04:12.014720+00:00"
     }
   },
-  "last_fb_source_track": "youtube"
+  "last_fb_source_track": "instagram"
 }
