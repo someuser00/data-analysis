@@ -1,0 +1,31 @@
+{
+  "snapshots": [
+    {
+      "timestamp_utc": "2026-12-27T17:00:12.475862+00:00",
+      "yt": {
+        "subscribers": "0",
+        "channel_views": "3373",
+        "videos": "25",
+        "recent_views_sum": 3167,
+        "items_checked": 20
+      },
+      "ig": {
+        "followers": 3,
+        "media_count": 36,
+        "recent_views_sum": 12319,
+        "recent_reach_sum": 10429,
+        "avg_watch_pct_median": 29.5,
+        "gate1_pass_count": 2,
+        "gate1_total": 13,
+        "sends_per_reach_median": 0.0,
+        "saves_per_reach_median": 0.0,
+        "items_checked": 20
+      },
+      "fb": {
+        "followers": 2,
+        "recent_views_sum": 2725,
+        "items_checked": 18
+      }
+    }
+  ]
+}
