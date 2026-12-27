@@ -718,9 +718,33 @@
       "facebook_video_id": "1479403424356346",
       "facebook_post_id": "122113955169572486",
       "facebook_published_at_utc": "2026-12-26T16:04:12.014720+00:00"
+    },
+    "ep41_2026_wrapped_8760_hours": {
+      "spec": "episodes/ep41_2026_wrapped_8760_hours.json",
+      "privacy": "public",
+      "youtube": true,
+      "instagram": true,
+      "facebook": true,
+      "series": "2026 WRAPPED",
+      "assigned_platforms": [
+        "youtube",
+        "instagram",
+        "facebook"
+      ],
+      "track": "youtube",
+      "fb_source_track": "youtube",
+      "runtime_s": 37.47,
+      "youtube_id": "xIzXMickO3o",
+      "youtube_published_at_utc": "2026-12-27T16:13:53.551526+00:00",
+      "published_at_utc": "2026-12-27T16:14:40.302956+00:00",
+      "instagram_media_id": "18148413532611429",
+      "instagram_published_at_utc": "2026-12-27T16:13:58.725488+00:00",
+      "facebook_video_id": "4462802420521223",
+      "facebook_post_id": "122114293191572486",
+      "facebook_published_at_utc": "2026-12-27T16:14:40.302956+00:00"
     }
   },
-  "last_fb_source_track": "instagram",
+  "last_fb_source_track": "youtube",
   "disable_auto_generate": true,
   "pause_after_utc": "2026-12-30T00:00:00+00:00"
 }
