@@ -774,7 +774,13 @@ def ensure_rendered(
             shutil.copy2(custom_out, video_path)
         import render_short
 
-        render_short.render_thumbnail(spec, video_path)
+        custom_thumb_rel = spec.get("custom_thumbnail")
+        if custom_thumb_rel and (ROOT / custom_thumb_rel).exists():
+            custom_thumb = ROOT / custom_thumb_rel
+            if custom_thumb.resolve() != thumb_path.resolve():
+                shutil.copy2(custom_thumb, thumb_path)
+        else:
+            render_short.render_thumbnail(spec, video_path)
         render_short.write_metadata_file(spec, video_path)
     elif spec.get("renderer") == "arena_v2" or "arena" in spec:
         run_cmd([sys.executable, "render_arena_short.py", "--spec", str(spec_path), "--out", str(video_path)])

@@ -1,0 +1,56 @@
+{
+  "slug": "ep44_brain_test_reaction_time",
+  "track": "youtube",
+  "target_platforms": [
+    "youtube",
+    "instagram"
+  ],
+  "sync_launch": true,
+  "publish_not_before_utc": "2026-12-29T00:00:00+00:00",
+  "series": "BRAIN TEST #1",
+  "custom_script": "experiments/reaction_time_2d_v4.py",
+  "custom_output": "output/exp_reaction_time_2d_v4.mp4",
+  "custom_thumbnail": "output/exp_reaction_time_2d_v4_thumbnail.jpg",
+  "source_footer": "Sources: Woods et al. 2015 (Front. Hum. Neurosci., n=1,469) & Human Benchmark (81M+ clicks)",
+  "youtube": {
+    "title": "Can You Pause This Under 200 ms? #shorts",
+    "description": "Tap to pause the second the screen snaps green — this 60 FPS video turns your phone into a real millisecond reaction-time test.\n\nVerified benchmarks:\n• < 100 ms: World Athletics false-start limit\n• 200 ms: Calibrated lab average for ages 18-24 (Woods et al. 2015, n=1,469)\n• 213 ms: Calibrated all-adult lab mean (ages 18-65)\n• 221 ms: Ages 59-65 — only +21 ms slower across 45 years of aging\n• 273 ms: Global online median across 81M+ clicks (Human Benchmark, incl. ~30 ms device lag)\n• 131 ms: Brain visual detection time (SDT) — completely unchanged from age 18 to 65. Only finger motor execution slows down.\n\nDrop your exact millisecond score below and replay to beat 200 ms!\n\nSubscribe to @movingdata-k6q for Brain Test 2.",
+    "pinned_comment": "Be honest — what exact millisecond did you freeze on in Round 1 vs Round 2? Drop your number below!",
+    "hashtags": [
+      "#ReactionTime",
+      "#BrainTest",
+      "#Neuroscience",
+      "#DataVisualization",
+      "#Shorts"
+    ],
+    "tags": [
+      "reaction time test",
+      "tap to pause challenge",
+      "can you beat 200ms",
+      "human benchmark reaction time",
+      "brain speed vs age",
+      "movingdata",
+      "shorts"
+    ],
+    "category_id": "27"
+  },
+  "instagram": {
+    "caption": "Tap to pause the second it turns green — what millisecond did you freeze on?\n\nVerified benchmarks (Woods et al. 2015, n=1,469 + Human Benchmark, 81M+ clicks):\n• < 200 ms: Elite / top lab tier (ages 18-24 lab mean = 200 ms)\n• 213 ms: Calibrated all-adult lab average\n• 221 ms: Ages 59-65 (just +21 ms over 45 years)\n• 273 ms: Global online median (includes ~30 ms phone/screen lag)\n• 131 ms: Your brain's visual detection floor — unchanged from age 18 to 65. Only your finger slows down.\n\nDrop your exact millisecond score below, save this to test a friend, and follow @movingdata_k6q for Brain Test 2.",
+    "hashtags": [
+      "#ReactionTime",
+      "#BrainTest",
+      "#Neuroscience",
+      "#DataVisualization",
+      "#MovingData"
+    ]
+  },
+  "facebook": {
+    "title": "Tap to Pause on Green: Can You Beat 200 ms?",
+    "caption": "Turn your phone into a 60 FPS reaction-time stopwatch: tap to pause the instant the screen snaps green! Global online median is 273 ms (81M+ clicks) and calibrated lab mean is 213 ms (Woods et al. 2015) — and your brain still detects the flash in 131 ms at age 65. Drop your exact millisecond score below!",
+    "hashtags": [
+      "#ReactionTime",
+      "#BrainTest",
+      "#MovingData"
+    ]
+  }
+}
