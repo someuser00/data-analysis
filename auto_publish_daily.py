@@ -607,7 +607,7 @@ def select_parallel_plan(
                     ),
                     None,
                 )
-            if yt_choice is None:
+            if yt_choice is None and not log.get("disable_auto_generate"):
                 gen_path = generate_episode.generate_next_episode(
                     published=published,
                     log=log,
@@ -675,7 +675,7 @@ def select_parallel_plan(
                         ),
                         None,
                     )
-                if ig_choice is None:
+                if ig_choice is None and not log.get("disable_auto_generate"):
                     gen_path = generate_episode.generate_next_episode(
                         published=published,
                         log=log,
@@ -1346,6 +1346,14 @@ def main():
         resume_dt = dt.datetime.fromisoformat(pause_until)
         if now_utc < resume_dt:
             print(f"Publishing paused until {pause_until} (current UTC: {now_utc.isoformat()}). Skipping today's upload.")
+            return
+
+    pause_after = log.get("pause_after_utc")
+    if pause_after and not args.dry_run and not args.ignore_pause:
+        now_utc = dt.datetime.now(dt.timezone.utc)
+        cutoff_dt = dt.datetime.fromisoformat(pause_after)
+        if now_utc >= cutoff_dt:
+            print(f"Publishing paused as of {pause_after} (current UTC: {now_utc.isoformat()}). Skipping today's upload.")
             return
 
     published = log.setdefault("published", {})

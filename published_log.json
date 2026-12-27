@@ -720,5 +720,7 @@
       "facebook_published_at_utc": "2026-12-26T16:04:12.014720+00:00"
     }
   },
-  "last_fb_source_track": "instagram"
+  "last_fb_source_track": "instagram",
+  "disable_auto_generate": true,
+  "pause_after_utc": "2026-12-29T00:00:00+00:00"
 }

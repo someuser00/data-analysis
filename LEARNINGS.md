@@ -282,4 +282,65 @@ Pulled via `Check Upload Performance` (Run `#50970347399`, `2026-12-22 04:15 UTC
 4. **GitHub Actions Cron Drift Compensation:** Free-tier `13:17 UTC` crons lagged `4.4–8.5h` (`17:39–21:46 UTC` = `11 PM–3:17 AM IST`). Schedule [`daily_publish.yml`](.github/workflows/daily_publish.yml) at `17 9 * * *` (primary) and `47 11 * * *` (backup) so real publish times land in `12:00–14:30 UTC` (`5:30–8:00 PM IST`).
 5. **Tightened IG→YT Auto-Queue + Day-0 `sync_launch`:** Only auto-queue IG→YT if `views >= 3,000` or (`avg_watch_pct >= 60%` + strong sends/comments). Use `"sync_launch": true` + `"publish_not_before_utc"` in [`auto_publish_daily.py`](auto_publish_daily.py) for Day-0 multi-platform timely specials (`2026 Wrapped` on Dec 27).
 
+---
+
+### 6.12 Dec 27, 2026 Audit (`ep31`–`ep40`) — `cinema_3d` Retired & Daily Template Pause
+Pulled via `Check Upload Performance` (Run `#52120813089`, `2026-12-27 14:12 UTC`): YT **`0` subs** / `3,359` total views (`24` vids); IG **`3` followers** (`+1` in 2 wks) / `25,092` recent views (`30` reels); FB **`2` followers** / `2,724` recent views (`17` reels).
+
+#### Era-by-Era Benchmark Comparison (`ep05`–`ep40`, excluding `ep01`–`ep04` legacy slides)
+| Format Era | Platform | Count | Views (Med / Avg / Max) | Med Watch | IG Gate-1 (`>=1K` reach) | Total L / C / Sh / Sv |
+|---|---|---:|---:|---:|---:|---:|
+| **Custom 2D Physics** *(IG-fit: `ep05, 07–09, 11–12, 14, 16, 30`)* | IG | 9 | **`1,326` / `1,976` / `6,460`** | **`17.2s`** | **`9/9` (`100%`)** | **`145 / 12 / 14 / 15`** |
+| **`arena_v2` 2D Glass** *(`ep20, 22, 24, 26, 28, 32`)* | IG | 6 | `1,221` / `938` / `1,514` | `14.0s` (`38.9%`) | `4/6` (`67%`; `4/5` non-fin) | `34 / 2 / 6 / 6` |
+| **`cinema_3d` v4 / v4.2** *(`ep34, 36, 38, 40`)* | IG | 4 | **`152` / `167` / `243`** | **`8.4s` (`23.6%`)** | **`0/4` (`0%`)** | **`2 / 1 / 0 / 0`** |
+| **Custom 2D Physics** *(`ep05–17, 29`)* | YT | 11 | **`122` / `210` / `679`** | **`55.9%`** | — | **`16 / 5 / 5 / 0`** |
+| **`arena_v2` 2D Glass** *(`ep21, 23, 25, 27, 31`)* | YT | 5 | `95` / `121` / `233` | `44.4%` | — | `4 / 0 / 0 / 0` |
+| **`cinema_3d` v4 / v4.2** *(`ep33, 35, 37, 39`)* | YT | 4 | **`107` / `97` / `156`** | **`37.2%`** *(n=2)* | — | **`2 / 0 / 0 / 0`** |
+
+#### `ep31`–`ep40` Episode Log
+| Episode | Renderer | Published (UTC) | YT Views (AVP) | IG Views / Reach | IG Avg Watch | L/C/Sh/Sv | Takeaway |
+|---|---|---|---:|---:|---:|---:|---|
+| `ep31` VO2max vs Smoking | `arena_v2` | Dec 22 `04:47` | `57` (`39.8%`) | — | — | `0/0/0/0` | Off-peak `10:17 AM IST` upload + template fatigue. |
+| `ep32` Paid Vacation | `arena_v2` | Dec 22 `04:49` | — | `205` / `187` | `11.0s` (`28.4%`) | `0/0/0/1` | Off-peak `10:19 AM IST` upload failed IG Gate 1. |
+| `ep33` Stair Climb 60s | `cinema_3d` v4 | Dec 23 `15:15` | `19` (`33.2%`) | — | — | `0/0/0/0` | Worst Body Test YT result (`216` FB / `3.4s`). |
+| `ep34` Big Mac Minutes | `cinema_3d` v4 | Dec 23 `15:22` | — | `122` / `115` | `7.9s` (`22.2%`) | `0/0/0/0` | Hard IG Gate-1 fail. |
+| `ep35` Sleep Duration | `cinema_3d` v4.2 | Dec 24 `15:47` | `143` (`41.1%`) | — | — | `2/0/0/0` | Cold-open fix lifted v4 slightly, still far below 2D peaks. |
+| `ep36` Commute Tax | `cinema_3d` v4.2 | Dec 24 `15:55` | — | `173` / `168` | `8.8s` (`25.0%`) | `0/0/0/0` | Cold-open still failed IG Gate 1 (`18` FB). |
+| `ep37` Sitting vs Exercise | `cinema_3d` v4 | Dec 25 `16:41` | `71` *(proc.)* | — | — | `0/0/0/0` | Stalled in Tier 0/1 (`25` FB / `2.9s`). |
+| `ep38` Basic Utilities | `cinema_3d` v4 | Dec 25 `16:47` | — | `130` / `118` | `8.1s` (`21.1%`) | `0/0/0/0` | Hard IG Gate-1 fail. |
+| `ep39` Waist-to-Height | `cinema_3d` v4 | Dec 26 `15:53` | `156` *(22h)* | — | — | `0/0/0/0` | Zero engagement at 22h. |
+| `ep40` Top Languages | `cinema_3d` v4 | Dec 26 `16:04` | — | `243` / `213` | `11.2s` (`29.3%`) | `2/1/0/0` | Best 3D IG reel, still failed Gate 1 (`205` FB / `3L`). |
+
+**Dec 27 Hard Decisions (Enforced in Code):**
+1. **Hard Ban #6 — Retire `cinema_3d` permanently [PROVEN, `0/4` IG Gate 1, `23.6%` med IG watch, `37.2%` YT AVP]:** 3D character scenes hurt instant visual scannability on mute and underperformed both `custom_2d` and `arena_v2` on every platform. `ep42_body_test_walking_speed.json` reverted off `cinema_3d` and deferred.
+2. **Pause daily template auto-publish after Dec 28 (`ep41` + `ep43` ship first):** `published_log.json` sets `"disable_auto_generate": true` and `"pause_after_utc": "2026-12-29T00:00:00+00:00"` so today's bespoke 2D `ep41` (`2026 Wrapped`) and tomorrow's bespoke 2D `ep43` (`Dunesday Box Office #2`) still ship on time, then daily cron pauses cleanly while we build the 2D v4 format.
+3. **2-Week §6.8 Scorecard Verdict:** Missed the primary follower target (`+1 IG / +0 YT` vs `+25 IG / +10 YT` target), `0` IG Gate-2 breakouts (`>=3K`), and `0/9` YT Body Tests above `250` views. Per §6.8's decision rule, series badges + flat neural TTS + repetitive templates are **not enough** — pivot to bespoke 2D v4 formats with stronger mechanics and a distinct voice/character identity.
+
+---
+
+## 7. 2026 Global Short-Form Research & MovingData 2D v4 Blueprint (Dec 27, 2026)
+
+Synthesized from 2025–2026 cross-platform empirical studies (Revid 176K-video study, Socialinsider 69M-video study, Everpop/Metricool 2026 Shorts benchmarks, Meta Q1 2026 Reels updates, YouTube July 2025 / Nov 2026 "Inauthentic Content" enforcement) paired with our own 40-episode data:
+
+### 7.1 Six Proven Global Levers to Integrate into Our 2D Engine
+1. **Interactive "Play Along" Screen-as-Instrument Tests (`#1` Global Format: `182K` med views, `25.6%` `>1M`):**
+   - Don't just *graph* a human-limit stat — make the 9:16 screen an **actual live test** the viewer plays right now (live 10-second balance/breath timer, reaction-time flash gauge, peripheral-vision / blind-spot test, rapid memory flash, pitch/hearing-age frequency sweep, color-shade discrimination, "hold thumb on circle" endurance).
+   - Pair live interaction (`0:00–0:15`) with the real clinical/global cohort distribution (`0:15–0:26`) so the viewer scores themselves and immediately comments their exact result.
+2. **Physics Elimination Funnels & Continuous Scale-Zooms (Hypnotic 2D Mechanics > Static Bar Charts):**
+   - **8-Billion Elimination Gauntlet ("Survivor Funnel"):** Drop 1,000–2,000 crisp 2D dots/silhouettes (representing 8.3B humans) through 4–5 real-data filter gates (*"Have clean water" → "Flown once" → "College degree" → "Earn $50K+"*). Eliminated dots fall off-screen with tactile SFX while the **"YOU" dot** survives gate after gate down to the final `Top 1%`! Combines `ep05`'s hypnotic pouring (`6,460` IG) with instant personal suspense.
+   - **Continuous Camera Scale-Zoom / Scroll (Neal.fun style):** Seamless zoom/pan across logarithmic scale (`$1 → $100K → $1B → $400B` or `1 second → 80 years → 10,000 years`) where stopping mid-zoom feels unfinished, driving `>90%` completion.
+3. **Tighter Runtime (`22–32s`) & Less Wall-to-Wall Narration ("Visuals Carry, Voice Punches"):**
+   - 2026 data: Shorts under `25s` (~55–70 words) capture ~68% of Shorts views and the highest shares/view; videos with tight, punchy speech (`<40` chars/beat, zero narration describing what's already visible) hit `123K` median vs `68K` for wall-to-wall narration.
+   - Zero-lag `t = 0.00s` first syllable + bold `4–7`-word upper-safe-zone hook headline that does NOT duplicate bottom subtitles + pattern interrupt every `2.5–3.5s`.
+4. **Break "AI Dark-Neon Slop" Fatigue — Test Tactile Editorial 2D ("Paper & Ink"):**
+   - Dark navy + glowing neon bars + flat TTS now triggers instant "AI template" swipe-away on cold feeds (and risks YouTube's "Inauthentic / Repetitive Content" demonetization rules enforced in Nov 2026).
+   - Test a **Light Editorial Tactile 2D** aesthetic: warm archival paper `#F4F1EA` with subtle film/paper grain, crisp charcoal ink `#121417`, vermilion red `#E63946`, cobalt `#1D4ED8`, animated highlighter swipes, hand-drawn ink circle/arrow callouts, and kinetic typography. Massive visual contrast inside dark-mode Reels/Shorts feeds.
+5. **Solve the `0`-Follower Wall with a Recurring 2D Character + Expressive Deadpan Voice:**
+   - Replace flat `en-US-AndrewNeural` with an expressive, calm, slightly deadpan storyteller voice (Zack D. Films / Kurzgesagt cadence — test Gemini expressive audio in `experiments/takeshi_gemini_audio.py` or distinct character cadence).
+   - Introduce a **tiny recurring 2D minimalist character/stickman ("Stick-YOU")** that physically experiences every stat (sweating on the treadmill, shrinking in the elimination funnel, holding up a giant house on its back, surviving the 10-second balance wobble). Gives viewers a recognizable, subscribable mascot without needing a face on camera.
+6. **Freshness Multiplier — Same-Day Cultural & Real-World Data Drops:**
+   - Meta confirmed `>30%` of recommended Reels in 2026 are **same-day posts**; our own data showed `ep30` (Doomsday Box Office → `#1` all-time `1.61%` IG like rate) and `ep14` (Spotify Wrapped → `#1` all-time `8` IG comments) dramatically outperformed generic evergreen charts on engagement.
+   - Cadence shift: **2–3 bespoke 2D episodes/week** (no daily template filler): `1` Interactive Live Test + `1` 8B Elimination/Scale-Zoom + `1` Same-Day Cultural/News Data Drop.
+
+
 
