@@ -1,0 +1,12 @@
+category,label,raw_ms,calibrated_ms,brain_sdt_ms,motor_mit_ms,source,notes
+false_start,World Athletics False-Start Limit,100,100,100,0,"World Athletics Technical Rules","Any reaction <100 ms flagged as false start"
+brain_floor,Brain Visual Detection (SDT),131,131,131,0,"Woods et al. 2015 (Front Hum Neurosci n=1469)","Flat across ages 18-65; perception does not slow with age"
+age_18_24,Ages 18-24 (Lab),218,200,131,69,"Woods et al. 2015 Table 2 (n=1469)","Calibrated SRT = raw - 18 ms hardware delay"
+age_25_31,Ages 25-31 (Lab),221,203,131,72,"Woods et al. 2015 Table 2 (n=1469)","Age slope +0.55 ms/year"
+age_32_38,Ages 32-38 (Lab),225,207,131,76,"Woods et al. 2015 Table 2 (n=1469)","Age slope +0.55 ms/year"
+age_39_45,Ages 39-45 (Lab),228,210,131,79,"Woods et al. 2015 Table 2 (n=1469)","Age slope +0.55 ms/year"
+age_46_51,Ages 46-51 (Lab),234,216,131,85,"Woods et al. 2015 Table 2 (n=1469)","Age slope +0.55 ms/year"
+age_52_58,Ages 52-58 (Lab),236,218,131,87,"Woods et al. 2015 Table 2 (n=1469)","Age slope +0.55 ms/year"
+age_59_65,Ages 59-65 (Lab),239,221,131,90,"Woods et al. 2015 Table 2 (n=1469)","Only +21 ms slower than ages 18-24; entire slowdown is motor output"
+lab_mean,All Adults 18-65 (Lab Mean),231,213,131,82,"Woods et al. 2015 Exp 1 (n=1469)","Calibrated mean 213 ms (231 ms raw); unafffected by sex or education"
+web_median,Global Online Median (81M+ Clicks),273,243,131,112,"Human Benchmark Statistics (81M+ clicks)","Web median 273 ms (mean 284 ms); includes ~30 ms typical screen/input lag"
