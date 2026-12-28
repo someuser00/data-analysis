@@ -742,9 +742,30 @@
       "facebook_video_id": "4462802420521223",
       "facebook_post_id": "122114293191572486",
       "facebook_published_at_utc": "2026-12-27T16:14:40.302956+00:00"
+    },
+    "ep43_dunesday_global_box_office": {
+      "spec": "episodes/ep43_dunesday_global_box_office.json",
+      "privacy": "public",
+      "youtube": false,
+      "instagram": true,
+      "facebook": true,
+      "series": "BOX OFFICE #2",
+      "assigned_platforms": [
+        "instagram",
+        "facebook"
+      ],
+      "track": "instagram",
+      "fb_source_track": "instagram",
+      "runtime_s": 39.97,
+      "instagram_media_id": "18123583711797001",
+      "instagram_published_at_utc": "2026-12-28T20:05:30.068835+00:00",
+      "published_at_utc": "2026-12-28T20:06:59.832882+00:00",
+      "facebook_video_id": "2666774880412216",
+      "facebook_post_id": "122114759559572486",
+      "facebook_published_at_utc": "2026-12-28T20:06:59.832882+00:00"
     }
   },
-  "last_fb_source_track": "youtube",
+  "last_fb_source_track": "instagram",
   "disable_auto_generate": true,
   "pause_after_utc": "2027-01-01T00:00:00+00:00"
 }
