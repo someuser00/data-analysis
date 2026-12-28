@@ -1,0 +1,56 @@
+{
+  "slug": "ep45_survivor_funnel_8b",
+  "track": "instagram",
+  "target_platforms": [
+    "youtube",
+    "instagram"
+  ],
+  "sync_launch": true,
+  "publish_not_before_utc": "2026-12-31T00:00:00+00:00",
+  "series": "8B SURVIVOR #1",
+  "custom_script": "experiments/survivor_funnel_2d_v4.py",
+  "custom_output": "output/exp_survivor_funnel_2d_v4.mp4",
+  "custom_thumbnail": "output/exp_survivor_funnel_2d_v4_thumbnail.jpg",
+  "source_footer": "Sources: UN WPP / World Bank · ITU (Nov 2026) · WHO/UNICEF JMP · Gossling & Humpe (2020)",
+  "youtube": {
+    "title": "How Many of 5 Global Gates Do You Survive? #shorts",
+    "description": "Every dot in this physics funnel represents 8.28 million living humans. Count how many of these 5 verified global gates you survive:\n\n• Gate 1 — Online right now: 74% of Earth (6.13B online · 2.1B still offline — ITU Facts & Figures, Nov 2026)\n• Gate 2 — Power, clean cooking, safe water & sanitation: 57% of Earth (3.5B+ lack full basic utilities — WHO/UNICEF JMP & World Bank SDG7)\n• Gate 3 — Flew on a plane this year: 11% of Earth (nearly 9 in 10 take zero flights in a year — Gossling & Humpe 2020)\n• Gate 4 — Flew internationally this year: 4% of Earth (at most 2%–4% cross a border by air in a year)\n• Gate 5 — The 1% Twist: Just 1% of humanity (83M frequent flyers) generates over 50% of all commercial aviation CO2\n\nDrop your exact score out of 5 below, save this to test a friend, and subscribe to @movingdata-k6q for Survivor 2!",
+    "pinned_comment": "Be honest — what is your score out of 5 gates (1 to 5)? Drop your number below!",
+    "hashtags": [
+      "#8Billion",
+      "#GlobalData",
+      "#HowRareAreYou",
+      "#DataVisualization",
+      "#Shorts"
+    ],
+    "tags": [
+      "how rare are you",
+      "8 billion people",
+      "global population funnel",
+      "you vs 8 billion",
+      "global inequality data",
+      "movingdata",
+      "shorts"
+    ],
+    "category_id": "27"
+  },
+  "instagram": {
+    "caption": "Watch 8.3 billion humans drop through 5 global gates — how many do YOU survive?\n\nEach dot = 8.28 million people (verified primary sources):\n• Gate 1 — Online right now: 74% of Earth (2.1B still offline, ITU Nov 2026)\n• Gate 2 — All 4 basic utilities (power, clean cooking, safe water, sanitation): 57% (WHO/UNICEF JMP)\n• Gate 3 — Flew on a plane this year: 11% (nearly 9 in 10 grounded, Gossling & Humpe 2020)\n• Gate 4 — Flew internationally this year: 4% (~330M people)\n• Gate 5 — The Twist: Just 1% of humanity causes 50% of ALL flight emissions.\n\nComment your score out of 5 below, save this to compare with a friend, and follow @movingdata_k6q for Survivor 2.",
+    "hashtags": [
+      "#8Billion",
+      "#GlobalData",
+      "#HowRareAreYou",
+      "#DataVisualization",
+      "#MovingData"
+    ]
+  },
+  "facebook": {
+    "title": "8.3 Billion Humans vs 5 Global Gates: How Many Do You Survive?",
+    "caption": "Every dot is 8.28 million humans (UN, ITU Nov 2026, WHO/UNICEF JMP, Gossling & Humpe 2020): 74% are online, 57% have all 4 basic utilities, 11% flew this year, 4% flew internationally, and 1% cause half of all flight CO2. Drop your score out of 5 below!",
+    "hashtags": [
+      "#8Billion",
+      "#GlobalData",
+      "#MovingData"
+    ]
+  }
+}

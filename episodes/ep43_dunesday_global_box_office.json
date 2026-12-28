@@ -1,6 +1,9 @@
 {
   "slug": "ep43_dunesday_global_box_office",
   "track": "instagram",
+  "target_platforms": [
+    "instagram"
+  ],
   "publish_not_before_utc": "2026-12-28T00:00:00+00:00",
   "series": "BOX OFFICE #2",
   "custom_script": "experiments/dunesday_week2_box_office.py",
