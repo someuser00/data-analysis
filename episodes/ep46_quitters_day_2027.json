@@ -1,0 +1,56 @@
+{
+  "slug": "ep46_quitters_day_2027",
+  "track": "youtube",
+  "target_platforms": [
+    "youtube",
+    "instagram"
+  ],
+  "sync_launch": true,
+  "publish_not_before_utc": "2027-01-02T00:00:00+00:00",
+  "series": "2027 SPECIAL",
+  "custom_script": "experiments/quitters_day_2d_v4.py",
+  "custom_output": "output/exp_quitters_day_2027_2d_v4.mp4",
+  "custom_thumbnail": "output/exp_quitters_day_2027_2d_v4_thumbnail.jpg",
+  "source_footer": "Sources: Norcross 1988 & 2002 (J. Clin. Psychol.) · Oscarsson et al. 2020 (PLOS ONE) · Strava",
+  "youtube": {
+    "title": "Will Your 2027 Goal Survive Friday, Jan 8? #shorts",
+    "description": "Friday, January 8, 2027 is Quitter's Day — the second Friday of January, when Strava's 31.5M-upload analysis saw the sharpest drop in activity. Here is what peer-reviewed resolution studies actually show:\n\n• 2-Year Tracked Survival (Norcross & Vangarelli, n=200): 77% survive Week 1 (Jan 8), 55% at 1 month, 43% at 3 months, 19% at 2 years — and 53% of winners slipped without quitting!\n• Making a Resolution Works (Norcross et al. 2002, J. Clin. Psychol.): 46% of resolvers vs just 4% of non-resolvers succeeded at 6 months (11.5x odds).\n• How to Beat Jan 8 (Oscarsson et al. 2020, PLOS ONE, n=1,066): Approach goals (\"Start a habit\") beat Avoidance goals (\"Quit a habit\") 58.9% to 47.1% at 1 year (p=0.002).\n\nDrop your 2027 goal below, save this before Jan 8, and subscribe to @movingdata-k6q!",
+    "pinned_comment": "What is your #1 goal for 2027 — and can you rewrite it as a START habit instead of a QUIT habit? Drop it below!",
+    "hashtags": [
+      "#QuittersDay",
+      "#NewYearsResolutions",
+      "#2027Goals",
+      "#HabitScience",
+      "#Shorts"
+    ],
+    "tags": [
+      "quitters day 2027",
+      "january 8 quitters day",
+      "new years resolutions statistics",
+      "how to keep new years resolutions",
+      "habit science",
+      "movingdata",
+      "shorts"
+    ],
+    "category_id": "27"
+  },
+  "instagram": {
+    "caption": "Friday, January 8 is Quitter's Day 2027 — will your goal survive it?\n\nPeer-reviewed resolution data (Norcross 1988/2002 + Oscarsson et al. 2020, PLOS ONE, n=1,066):\n• Week 1 (Jan 8): 77% still alive · Month 1: 55% · Month 3: 43% · Year 2: 19%\n• 53% of 2-year winners slipped along the way — missing one day is NOT quitting.\n• Formal resolvers beat non-resolvers 46% to 4% at 6 months (11.5x higher odds).\n• The Winning Flip: Approach goals (\"Start / Add X\") beat Avoidance goals (\"Quit / Stop X\") 58.9% to 47.1% at 1 year.\n\nDrop your 2027 goal below, save this before Jan 8, and follow @movingdata_k6q for more live data tests.",
+    "hashtags": [
+      "#QuittersDay",
+      "#2027Goals",
+      "#HabitScience",
+      "#DataVisualization",
+      "#MovingData"
+    ]
+  },
+  "facebook": {
+    "title": "Quitter's Day 2027 (Jan 8): What 2-Year Resolution Data Really Shows",
+    "caption": "77% survive Week 1, 55% reach Month 1, and resolvers beat non-resolvers 46% to 4% at 6 months (11.5x odds). Best tip from a 1,066-person PLOS ONE study: flip your goal from 'quit X' (47.1%) to 'start X' (58.9%). Drop your 2027 goal below!",
+    "hashtags": [
+      "#QuittersDay",
+      "#2027Goals",
+      "#MovingData"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+metric_type,key,label,pct,sample_n,source,notes
+curve,day_1,Jan 1 Start,100.0,200,"Norcross & Vangarelli 1988 (J. Subst. Abuse)","Baseline cohort of 200 New Year's resolvers"
+curve,week_1,Week 1 (Jan 8 Quitter's Day),77.0,200,"Norcross & Vangarelli 1988; Strava 2018 (31.5M Jan uploads)","77% still keeping pledge at 1 week; Jan 8 2027 is 2nd Friday of January"
+curve,month_1,1 Month (Feb 1),55.0,200,"Norcross & Vangarelli 1988","Steepest drop occurs in the first 30 days"
+curve,month_3,3 Months (Apr 1),43.0,200,"Norcross & Vangarelli 1988","Curve flattens significantly after 90 days"
+curve,month_6,6 Months (Jul 1),40.0,200,"Norcross & Vangarelli 1988","40% in 1988 cohort (46% in 2002 cohort)"
+curve,year_2,2 Years,19.0,200,"Norcross & Vangarelli 1988","19% continuously successful at 2 years; 53% of winners slipped without quitting"
+compare_6m,resolvers_6m,Resolvers at 6 Months,46.0,159,"Norcross et al. 2002 (J. Clin. Psychol.)","46% continuous 6-month success vs 4% for comparable non-resolvers (11.5x)"
+compare_6m,nonresolvers_6m,Non-Resolvers at 6 Months,4.0,123,"Norcross et al. 2002 (J. Clin. Psychol.)","Wanted same change without making a formal New Year's resolution"
+twist_1y,approach_1y,Approach Goals (Start a Habit),58.9,1066,"Oscarsson et al. 2020 (PLOS ONE, n=1,066)","58.9% succeeded at 1 year (p=0.002 vs avoidance)"
+twist_1y,avoidance_1y,Avoidance Goals (Quit a Habit),47.1,1066,"Oscarsson et al. 2020 (PLOS ONE, n=1,066)","47.1% succeeded at 1 year (+11.8pp advantage for approach goals)"
