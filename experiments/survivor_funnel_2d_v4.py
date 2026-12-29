@@ -43,7 +43,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA_CSV = ROOT / "experiments" / "data" / "survivor_funnel_8b_2026.csv"
 OUT_DIR = ROOT / "output"
 QA_DIR = OUT_DIR / "qa_survivor_funnel_2d_v4"
-TTS_CACHE = OUT_DIR / "cache_survivor_funnel_v4_tts"
+TTS_CACHE = ROOT / "experiments" / "tts_cache" / "survivor_funnel_v4"
 OUT_VIDEO = OUT_DIR / "exp_survivor_funnel_2d_v4.mp4"
 OUT_THUMB = OUT_DIR / "exp_survivor_funnel_2d_v4_thumbnail.jpg"
 

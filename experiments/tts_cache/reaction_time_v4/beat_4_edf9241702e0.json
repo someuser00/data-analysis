@@ -1,0 +1,57 @@
+[
+  {
+    "text": "In",
+    "start": 0.1,
+    "end": 0.30000000000000004
+  },
+  {
+    "text": "calibrated",
+    "start": 0.3125,
+    "end": 0.8875
+  },
+  {
+    "text": "labs",
+    "start": 0.9,
+    "end": 1.4125
+  },
+  {
+    "text": "twenty-year-olds",
+    "start": 1.575,
+    "end": 2.2375
+  },
+  {
+    "text": "hit",
+    "start": 2.25,
+    "end": 2.4
+  },
+  {
+    "text": "two",
+    "start": 2.4125,
+    "end": 2.575
+  },
+  {
+    "text": "hundred",
+    "start": 2.5875,
+    "end": 2.9875
+  },
+  {
+    "text": "and",
+    "start": 3.2125,
+    "end": 3.3375
+  },
+  {
+    "text": "sixty-five-year-olds",
+    "start": 3.35,
+    "end": 4.475
+  },
+  {
+    "text": "hit",
+    "start": 4.4875,
+    "end": 4.6375
+  },
+  {
+    "text": "two-twenty-one",
+    "start": 4.65,
+    "end": 5.3875
+  }
+]

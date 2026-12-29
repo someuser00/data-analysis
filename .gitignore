@@ -4,6 +4,7 @@ instagram_config.json
 token.json
 *.mp4
 *.mp3
+!experiments/tts_cache/**/*.mp3
 *.png
 __pycache__/
 .venv/

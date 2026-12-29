@@ -1,0 +1,42 @@
+[
+  {
+    "text": "Tap",
+    "start": 0.1,
+    "end": 0.4
+  },
+  {
+    "text": "to",
+    "start": 0.4125,
+    "end": 0.475
+  },
+  {
+    "text": "pause",
+    "start": 0.4875,
+    "end": 0.7625
+  },
+  {
+    "text": "the",
+    "start": 0.775,
+    "end": 0.875
+  },
+  {
+    "text": "second",
+    "start": 0.8875,
+    "end": 1.275
+  },
+  {
+    "text": "this",
+    "start": 1.2875,
+    "end": 1.425
+  },
+  {
+    "text": "turns",
+    "start": 1.4375,
+    "end": 1.7625
+  },
+  {
+    "text": "green",
+    "start": 1.775,
+    "end": 2.1374999999999997
+  }
+]

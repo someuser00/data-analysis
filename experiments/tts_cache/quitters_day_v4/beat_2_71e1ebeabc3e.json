@@ -1,0 +1,67 @@
+[
+  {
+    "text": "At",
+    "start": 0.1,
+    "end": 0.30000000000000004
+  },
+  {
+    "text": "week",
+    "start": 0.3125,
+    "end": 0.5
+  },
+  {
+    "text": "one",
+    "start": 0.5125,
+    "end": 0.7875
+  },
+  {
+    "text": "seventy-seven",
+    "start": 1.0875,
+    "end": 1.7249999999999999
+  },
+  {
+    "text": "survive",
+    "start": 1.7375,
+    "end": 2.225
+  },
+  {
+    "text": "By",
+    "start": 2.5875,
+    "end": 2.775
+  },
+  {
+    "text": "month",
+    "start": 2.7875,
+    "end": 3.0125
+  },
+  {
+    "text": "one",
+    "start": 3.025,
+    "end": 3.2624999999999997
+  },
+  {
+    "text": "nearly",
+    "start": 3.6625,
+    "end": 3.9375
+  },
+  {
+    "text": "half",
+    "start": 3.95,
+    "end": 4.2625
+  },
+  {
+    "text": "are",
+    "start": 4.275,
+    "end": 4.362500000000001
+  },
+  {
+    "text": "already",
+    "start": 4.375,
+    "end": 4.6625
+  },
+  {
+    "text": "gone",
+    "start": 4.675,
+    "end": 5.0874999999999995
+  }
+]

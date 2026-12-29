@@ -39,7 +39,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA_CSV = ROOT / "experiments" / "data" / "quitters_day_2027.csv"
 OUT_DIR = ROOT / "output"
 QA_DIR = OUT_DIR / "qa_quitters_day_2d_v4"
-TTS_CACHE = OUT_DIR / "cache_quitters_day_v4_tts"
+TTS_CACHE = ROOT / "experiments" / "tts_cache" / "quitters_day_v4"
 OUT_VIDEO = OUT_DIR / "exp_quitters_day_2027_2d_v4.mp4"
 OUT_THUMB = OUT_DIR / "exp_quitters_day_2027_2d_v4_thumbnail.jpg"
 

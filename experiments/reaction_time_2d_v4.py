@@ -41,7 +41,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA_CSV = ROOT / "experiments" / "data" / "reaction_time_woods_2015.csv"
 OUT_DIR = ROOT / "output"
 QA_DIR = OUT_DIR / "qa_reaction_time_2d_v4"
-TTS_CACHE = OUT_DIR / "cache_reaction_time_v4_tts"
+TTS_CACHE = ROOT / "experiments" / "tts_cache" / "reaction_time_v4"
 OUT_VIDEO = OUT_DIR / "exp_reaction_time_2d_v4.mp4"
 OUT_THUMB = OUT_DIR / "exp_reaction_time_2d_v4_thumbnail.jpg"
 

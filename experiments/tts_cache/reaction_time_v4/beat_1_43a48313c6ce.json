@@ -1,0 +1,22 @@
+[
+  {
+    "text": "Get",
+    "start": 0.1,
+    "end": 0.3375
+  },
+  {
+    "text": "ready",
+    "start": 0.35,
+    "end": 0.675
+  },
+  {
+    "text": "Eyes",
+    "start": 1.0375,
+    "end": 1.3
+  },
+  {
+    "text": "locked",
+    "start": 1.3125,
+    "end": 1.675
+  }
+]

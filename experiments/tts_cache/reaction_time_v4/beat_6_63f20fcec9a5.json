@@ -1,0 +1,52 @@
+[
+  {
+    "text": "Drop",
+    "start": 0.1,
+    "end": 0.4
+  },
+  {
+    "text": "your",
+    "start": 0.4125,
+    "end": 0.5125
+  },
+  {
+    "text": "millisecond",
+    "start": 0.525,
+    "end": 1.1
+  },
+  {
+    "text": "score",
+    "start": 1.1125,
+    "end": 1.3875000000000002
+  },
+  {
+    "text": "below",
+    "start": 1.4,
+    "end": 1.7625
+  },
+  {
+    "text": "Replay",
+    "start": 2.125,
+    "end": 2.5875
+  },
+  {
+    "text": "to",
+    "start": 2.6,
+    "end": 2.6625
+  },
+  {
+    "text": "beat",
+    "start": 2.675,
+    "end": 2.8499999999999996
+  },
+  {
+    "text": "two",
+    "start": 2.8625,
+    "end": 3.05
+  },
+  {
+    "text": "hundred",
+    "start": 3.0625,
+    "end": 3.4625
+  }
+]
