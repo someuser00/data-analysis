@@ -763,6 +763,21 @@
       "facebook_video_id": "2666774880412216",
       "facebook_post_id": "122114759559572486",
       "facebook_published_at_utc": "2026-12-28T20:06:59.832882+00:00"
+    },
+    "ep44_brain_test_reaction_time": {
+      "spec": "episodes/ep44_brain_test_reaction_time.json",
+      "privacy": "public",
+      "youtube": false,
+      "instagram": false,
+      "facebook": false,
+      "series": "BRAIN TEST #1",
+      "assigned_platforms": [
+        "youtube",
+        "instagram",
+        "facebook"
+      ],
+      "track": "youtube",
+      "fb_source_track": "youtube"
     }
   },
   "last_fb_source_track": "instagram",
