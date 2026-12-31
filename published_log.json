@@ -787,9 +787,33 @@
       "facebook_video_id": "1203331695779642",
       "facebook_post_id": "122114972787572486",
       "facebook_published_at_utc": "2026-12-29T14:19:33.127028+00:00"
+    },
+    "ep45_survivor_funnel_8b": {
+      "spec": "episodes/ep45_survivor_funnel_8b.json",
+      "privacy": "public",
+      "youtube": true,
+      "instagram": true,
+      "facebook": true,
+      "series": "8B SURVIVOR #1",
+      "assigned_platforms": [
+        "youtube",
+        "instagram",
+        "facebook"
+      ],
+      "track": "instagram",
+      "fb_source_track": "instagram",
+      "runtime_s": 28.25,
+      "youtube_id": "xXXAbK7INJE",
+      "youtube_published_at_utc": "2026-12-31T17:13:29.311810+00:00",
+      "published_at_utc": "2026-12-31T17:15:15.206311+00:00",
+      "instagram_media_id": "18387671797213463",
+      "instagram_published_at_utc": "2026-12-31T17:13:34.305365+00:00",
+      "facebook_video_id": "4633396390245080",
+      "facebook_post_id": "122115609381572486",
+      "facebook_published_at_utc": "2026-12-31T17:15:15.206311+00:00"
     }
   },
-  "last_fb_source_track": "youtube",
+  "last_fb_source_track": "instagram",
   "disable_auto_generate": true,
   "pause_after_utc": "2027-01-03T00:00:00+00:00"
 }
