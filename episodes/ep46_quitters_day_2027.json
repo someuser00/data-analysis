@@ -6,7 +6,7 @@
     "instagram"
   ],
   "sync_launch": true,
-  "publish_not_before_utc": "2027-01-02T00:00:00+00:00",
+  "publish_not_before_utc": "2027-01-01T00:00:00+00:00",
   "series": "2027 SPECIAL",
   "custom_script": "experiments/quitters_day_2d_v4.py",
   "custom_output": "output/exp_quitters_day_2027_2d_v4.mp4",
